@@ -1,0 +1,222 @@
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
+import {AlertTriangle, ArrowUpRight, BookOpen,ChartNoAxesColumn,Check,ChevronDown,Clock3,Download,FlaskConical,LayoutGrid,LoaderCircle,RefreshCw,ScanSearch,ShieldCheck,Sparkles,Upload, X} from 'lucide-react'
+import {EXAMPLES} from '../shared/input'
+import {results} from '../shared/checks'
+import {contracts,telemetryReport} from '../shared/reference'
+import type {Report} from '../shared/types'
+import {base,asset,repository,loadExample,includesAI,requestAnalysis,titles,count,type Draft,type Page,type Session,type Pane} from './data'
+import {CodeModal,ExportModal,ProgressModal,UploadModal,Modal,type ActivityInfo,type ProgramInfo} from './Dialog'
+import {RolloutStrip,Viewer,type Cue} from './Viewer'
+import {Panels} from './Panels'
+import {Timeline} from './Timeline'
+import {Evaluation,Method} from './Learn'
+
+const available=EXAMPLES.filter(id=>import.meta.env.VITE_CASES.split(',').includes(id))
+const nav=[['workspace','Workspace',LayoutGrid],['evaluation','Evaluation',ChartNoAxesColumn],['method','Method',BookOpen]] as const
+function readRoute(){
+  const key=window.location.hash.slice(1)
+  return {page:(key==='evaluation'||key==='method'?key:'workspace') as Page,example:available.find(id=>key===id)}
+}
+function Header({page,open,go}:{page:Page;open:()=>void;go:(p:Page)=>void}){
+  return <header className="header"><div className="shell head-inner">
+    <button onClick={()=>go('workspace')} className="brand"><img src={base('lens.svg')} alt=""/>Failure Lens</button>
+    <nav aria-label="Main navigation">{nav.map(([id,label,Icon])=>
+      <button key={id} onClick={()=>go(id)} aria-current={id===page?'page':undefined}><Icon size={16}/>{label}</button>)}
+    </nav>
+    <div className="head-actions"><a href={repository} target="_blank" rel="noreferrer" className="github">GitHub <ArrowUpRight size={15}/></a>
+      <button className="dark-btn" onClick={open}><Upload size={15}/><span>Upload <span>rollouts</span></span></button></div>
+  </div></header>
+}
+function Choose({session,choose}:{session:Session;choose:(id:string)=>void}){
+  const [show,set]=useState(false)
+  const ref=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    if(!show)return
+    const outside=(e:MouseEvent)=>{if(!ref.current?.contains(e.target as Node))set(false)}
+    const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')set(false)}
+    document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape)
+    return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)}
+  },[show])
+  return <div className="chooser" ref={ref}>
+    <h1>{available.length===1&&session.example?session.title:<button onClick={()=>set(v=>!v)} aria-label={session.title+', choose example'} aria-expanded={show}>{session.title}<ChevronDown size={21}/></button>}</h1>
+    {show&&<div className="choices">
+      <p>Example batches</p>
+      {available.map((id,i)=><button key={id} onClick={()=>{set(false);choose(id)}}><img src={asset(id,'1.webp')} alt=""/>
+        <div><b>{titles[id]}</b><span>{[6,5,4][i]} rollouts</span></div>
+        {id===session.example?.id&&<Check size={16}/>}</button>)}
+    </div>}
+  </div>
+}
+
+function Workspace({session,choose,live,rerun,onReplace}:{session:Session;choose:(id:string)=>void;live:boolean;rerun:()=>void;onReplace:(report:Report)=>void}){
+  const {batch,report,example}=session
+  const rows=useMemo(()=>results(batch,report),[batch,report])
+  const initial=rows.find(r=>r.falseWin)??rows.find(r=>r.events.length)??rows[0]
+  const pos=example?.id==="place"?5.08:example?.posterTime??initial.events[0]?.start??0
+  const [cue,setCue]=useState<Cue>({i:initial.index,t:pos,play:false,preview:true})
+  const [time,setTime]=useState(pos)
+  const [open,setOpen]=useState(0)
+  const [pane,setPane]=useState<Pane>('map')
+  const [code,setCode]=useState<ProgramInfo|null>(null),[exporting,setExport]=useState(false),[evidence,setEvidence]=useState(false)
+  const focus=useCallback((i:number,t?:number,play=false)=>{
+    const row=rows[i]
+    const when=Math.min(batch.episodes[i].duration,Math.max(0,t??row.events[0]?.start??example?.posterTime??0))
+    setTime(when);setCue({i,t:when,play,preview:t===undefined})
+    if(i!==cue.i){
+      const g=report.clusters.findIndex(group=>row.events.some(e=>group.events.includes(e.id)))
+      setOpen(g)
+    }
+  },[rows,batch,example,report,cue.i])
+  const row=rows[cue.i]
+  const [notice,setNotice]=useState('')
+  const [testId,setTest]=useState(0)
+  function showReplay(){
+    const n=rows.filter(r=>r.success!==null&&r.success===r.fixed.success).length
+    const verified=rows.filter(r=>r.success!==null).length
+    setPane('audit');setTest(v=>v+1)
+    setNotice(verified?`Replay finished · ${n} of ${verified} outcomes matched`:'Replay finished · no independent labels')
+    setTimeout(()=>setNotice(''),4000)
+  }
+  return <main className="shell workspace">
+    <div className="summary">
+      <div className="intro">
+        <div className="title-line"><Choose session={session} choose={choose}/><span className="meta-count">{count(batch.episodes.length,'rollout')}</span></div>
+        <p>{batch.task||report.observation.task}</p>
+      </div>
+      <div className="run-actions">
+        <button className="secondary" onClick={()=>setExport(true)}><Download size={16}/>Export</button>
+        {live?<button className="primary" onClick={rerun}><Sparkles size={16}/>{session.source==='live'?'Reanalyze':'Run with Gemini'}</button>
+          :<button className="primary" onClick={showReplay}><FlaskConical size={16}/>Test reward fix</button>}
+      </div>
+    </div>
+    <div className="layout">
+      <div className="playback">
+        <Viewer {...{cue,focus,session,rows,time}} onTime={setTime}/>
+        <Timeline session={session} row={row} time={time} focus={focus} patched={pane==='audit'}/>
+        <div className="evidence-bar">
+          <button onClick={()=>setEvidence(true)}>{report.model?<Sparkles size={14}/>:<ShieldCheck size={14}/>}
+            {report.model?`${session.source==='saved'?'Saved':'Live'} · ${report.model}`:example?'Simulation checks':'Local checks'}
+            <span>View evidence</span><ArrowUpRight size={13}/></button>
+          <span><Clock3 size={13}/>{batch.episodes[cue.i].duration.toFixed(1)} s · {example?'Simulation':session.playback[cue.i]?'Video':'Log'}</span>
+        </div>
+      </div>
+      <Panels {...{session,rows,pane,setPane,focus,open,setOpen,testId}} index={cue.i} showCode={(name,rules,reward)=>setCode({name,rules,reward})}/>
+    </div>
+    <RolloutStrip session={session} rows={rows} focus={focus} index={cue.i}/>
+    {(available.length>1||!example)&&<section className="example-bottom"><h2>Explore examples</h2>
+      <div>{available.map((id,i)=><button key={id} onClick={()=>choose(id)} aria-pressed={id===example?.id}><img src={asset(id,'1.webp')} loading="lazy" alt=""/>
+        <div><strong>{titles[id]}</strong><span>{['Horizontal distance','Object identity','Peak closure'][i]}</span></div>
+        {id===example?.id?<Check size={16}/>:<ArrowUpRight size={16}/>}</button>)}</div></section>}
+    {code&&<CodeModal source={code} session={session} close={()=>setCode(null)}/>}
+    {exporting&&<ExportModal session={session} close={()=>setExport(false)}/>}
+    {evidence&&<Modal title="Evidence and provenance" onClose={()=>setEvidence(false)}>
+      <div className="reading">
+        <b>Success criterion</b>
+        <p>{example?.criterion||report.observation.criterion}</p>
+        {report.model?<><b>{report.model} · {session.source==='live'?'Live':'Saved'} analysis</b>
+          <p>{report.usage.calls} calls · {new Date(report.generatedAt).toLocaleString()} · {(report.elapsedMs/1000).toFixed(1)} s</p>
+          <b>Observation · {report.observation.readings[cue.i].probability}% estimated success</b>
+          <p>{report.observation.readings[cue.i].outcome}</p>
+          <b>Second inspection · {report.reviews[cue.i].probability}%</b><p>{report.reviews[cue.i].outcome}</p>
+          {row.uncertain&&<p>The judges disagree or the estimate is borderline. Inspect the clip before training.</p>}
+          {example&&<button className="secondary" onClick={()=>onReplace(telemetryReport(batch,contracts[example.id],example))}>Compare with simulator checks</button>}
+        </>:<>
+          <b>{example?'Simulator measurements':'Trace measurements'}</b>
+          <p>{report.observation.readings[cue.i].outcome}</p>
+          <p>{example?'These original Blender clips share a clock with the 12 Hz simulator telemetry. Failure labels and drills come from explicit task rules.':'The checks run locally on the supplied signals and conditions.'} This analysis made no model calls.</p>
+        </>}
+        <b>Reward gap</b><p>A gap occurs when the last logged payout crosses {formatThreshold(batch.threshold)} on an unsuccessful rollout, or stays below it on a success. A mismatch alone cannot establish intent.</p>
+      </div>
+    </Modal>}
+    {notice&&<div className="toast" role="status"><Check size={16}/>{notice}</div>}
+  </main>
+}
+function formatThreshold(v:number){return Number(v.toFixed(4)).toString()}
+
+export default function App(){
+  const [page,setPage]=useState<Page>(readRoute().page)
+  const [session,setSession]=useState<Session>()
+  const [live,setLive]=useState(false)
+  const [upload,setUpload]=useState(false)
+  const [lastDraft,setLastDraft]=useState<Draft>()
+  const [progress,setProgress]=useState<ActivityInfo>()
+  const [error,setError]=useState(''),[loading,setLoading]=useState(false)
+  const controller=useRef<AbortController|null>(null)
+  const [revision,setRevision]=useState(0)
+  const seq=useRef(0)
+  function replace(value:Session){
+    setSession(old=>{if(old&&!old.example&&old.playback!==value.playback)old.playback.forEach(url=>URL.revokeObjectURL(url));return value})
+    setRevision(n=>n+1);setPage('workspace')
+    window.history.replaceState(null,'',`#${value.example?.id??'workspace'}`)
+    window.scrollTo({top:0})
+  }
+  function choose(id:string){
+    const tag=++seq.current
+    setLoading(true);setError('')
+    loadExample(id).then(value=>{if(tag===seq.current)replace(value)}).catch(e=>setError(e.message)).finally(()=>{if(tag===seq.current)setLoading(false)})
+  }
+  function go(p:Page){
+    window.location.hash=p==='workspace'?(session?.example?.id??'workspace'):p
+    setPage(p)
+    window.scrollTo({top:0})
+  }
+  useEffect(()=>{
+    function onRoute(){
+      const r=readRoute();setPage(r.page)
+      if(r.page==='workspace'&&(!session||(r.example&&r.example!==session.example?.id)))choose(r.example??'place')
+    }
+    window.addEventListener('hashchange',onRoute)
+    return ()=>window.removeEventListener('hashchange',onRoute)
+  },[session])
+  useEffect(()=>{
+    const route=readRoute()
+    if(route.page==='workspace')choose(route.example??'place')
+    if(includesAI)fetch(base('api/health')).then(r=>r.json()).then(s=>setLive(!!s.live)).catch(()=>setLive(false))
+  },[])
+
+  async function analyze(draft?:Draft,ai=true){
+    const current=session
+    if(!current&&!draft)return
+    let report:Report
+    if(ai){
+      const control=new AbortController()
+      controller.current=control
+      setProgress({detail:'Preparing the batch',step:0});setError('');setUpload(false)
+      if(draft)setLastDraft(draft)
+      try{
+        report=await requestAnalysis(draft??{example:current!.example!.id},m=>{
+          if(m.type==='progress')setProgress(old=>({...old,step:m.step,detail:m.detail}))
+          if(m.type==='observations')setProgress(old=>({...old!,observation:m.observation}))
+        },control.signal)
+      }catch(e){
+        if(!control.signal.aborted)setError((e as Error).message)
+        return
+      }finally{if(controller.current===control)setProgress(undefined)}
+      if(control.signal.aborted)return
+    }else{
+      report=telemetryReport(draft!.batch,draft!.check)
+      setUpload(false)
+    }
+    if(draft){
+      const playback=draft.batch.episodes.map(ep=>{
+        const f=draft.files.find(file=>file.name===ep.video)
+        return f?URL.createObjectURL(f):''
+      })
+      replace({batch:draft.batch,report,playback,source:ai?'live':'local',files:draft.files,title:'Uploaded rollouts'})
+    } else if(current)replace({...current,report,source:'live'})
+    setLastDraft(undefined)
+  }
+  const start=()=>{setError('');setLastDraft(undefined);setUpload(true)}
+  return <>
+    <Header page={page} go={go} open={start}/>
+    {page==='workspace'?session?<Workspace key={revision} session={session} choose={choose} live={live}
+      onReplace={report=>replace({...session,report,source:'local'})}
+      rerun={()=>analyze(session.example?undefined:{batch:session.batch,files:session.files??[],check:undefined})}/>:
+      <div className="shell loading">{loading?<><LoaderCircle size={22} className="spin"/>Loading rollouts…</>:<button className="secondary" onClick={()=>choose('place')}><RefreshCw size={16}/>Reload example</button>}</div>:
+      page==='evaluation'?<Evaluation choose={choose}/>:<Method live={live} choose={choose}/>}
+    {upload&&<UploadModal live={live} previous={lastDraft} onClose={()=>setUpload(false)} onStart={analyze}/>}
+    {progress&&<ProgressModal progress={progress} close={()=>{controller.current?.abort();setProgress(undefined)}}/>}
+    {error&&<div className="toast error" role="alert"><AlertTriangle size={16}/>{error}
+      {lastDraft&&<button onClick={()=>{setError('');setUpload(true)}}>Reopen</button>}<button aria-label="Dismiss error" onClick={()=>setError('')}><X size={15}/></button></div>}
+  </>
+}

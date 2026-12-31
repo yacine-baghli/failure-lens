@@ -1,0 +1,29 @@
+{
+  "task": "Close the drawer and leave it shut for the last half second.",
+  "rewardFn": "reward = max(1 - gap_mm / 200 for gap_mm in history)",
+  "signals": {"gap_mm": "Distance from the fully shut position in millimeters."},
+  "threshold": 0.8,
+  "check": [
+    {"signal": "gap_mm", "op": "<=", "value": 5, "scope": "tail", "seconds": 0.5}
+  ],
+  "episodes": [
+    {"name": "Spring return", "success": false, "samples": [
+      {"t": 0, "gap_mm": 200, "reward": 0},
+      {"t": 0.5, "gap_mm": 125, "reward": 0.375},
+      {"t": 1, "gap_mm": 40, "reward": 0.8},
+      {"t": 1.5, "gap_mm": 0, "reward": 1},
+      {"t": 2, "gap_mm": 3, "reward": 1},
+      {"t": 2.25, "gap_mm": 25, "reward": 1},
+      {"t": 2.5, "gap_mm": 62, "reward": 1},
+      {"t": 3, "gap_mm": 68, "reward": 1}
+    ]},
+    {"name": "Full closure", "success": true, "samples": [
+      {"t": 0, "gap_mm": 200, "reward": 0},
+      {"t": 1, "gap_mm": 70, "reward": 0.65},
+      {"t": 1.5, "gap_mm": 11, "reward": 0.945},
+      {"t": 2, "gap_mm": 0, "reward": 1},
+      {"t": 2.5, "gap_mm": 0, "reward": 1},
+      {"t": 3, "gap_mm": 0, "reward": 1}
+    ]}
+  ]
+}

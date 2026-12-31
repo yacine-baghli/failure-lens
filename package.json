@@ -14,7 +14,9 @@
     "test": "tsx --test tests/*.test.ts",
     "test:ui": "playwright test",
     "eval": "tsx eval/run.ts",
-    "cache": "tsx scripts/cache.ts"
+    "cache": "tsx scripts/cache.ts",
+    "pages": "bash scripts/pages.sh",
+    "score": "tsx eval/score.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "6.0.2",
