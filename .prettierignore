@@ -1,0 +1,7 @@
+.work
+.venv
+dist
+node_modules
+public
+eval/*.json
+package-lock.json

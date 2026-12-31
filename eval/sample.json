@@ -1,0 +1,170 @@
+[
+  {
+    "index": 423,
+    "file": "berkeley_rpt_converted_externally_to_rlds/berkeley_rpt_converted_externally_to_rlds_originalsplit_train_index_517_1.mp4",
+    "task": "Stack cube.",
+    "grade": 5,
+    "duration": 58.0
+  },
+  {
+    "index": 535,
+    "file": "cmu_play_fusion/cmu_play_fusion_originalsplit_train_index_230_attempt_1_score_1.mp4",
+    "task": "Open grill, then pick carrot and place inside grill",
+    "grade": 1,
+    "duration": 6.0
+  },
+  {
+    "index": 1167,
+    "file": "robo_arena/19e58438-a098-4a35-a4e5-5aceaef53dae_F_left.mp4",
+    "task": "Place the eggplant between the scissors and the brush",
+    "grade": 2,
+    "duration": 20.5
+  },
+  {
+    "index": 694,
+    "file": "droid/droid_originalsplit_train_index_48730_attempt_1_score_3.mp4",
+    "task": "Put the black cloth inside the laundry basket. Then put the remote on the arm of the couch.",
+    "grade": 3,
+    "duration": 17.0
+  },
+  {
+    "index": 2071,
+    "file": "robo_arena/a574e65f-821d-49d1-90f0-90cdb0230749_G_left.mp4",
+    "task": "Erase the mark on the table",
+    "grade": 2,
+    "duration": 14.5
+  },
+  {
+    "index": 247,
+    "file": "berkeley_fanuc_manipulation/berkeley_fanuc_manipulation_originalsplit_train_index_153_attempt_1_score_4.mp4",
+    "task": "Pick up the toy duck and put it on the goal location represented using a cross.",
+    "grade": 4,
+    "duration": 26.5
+  },
+  {
+    "index": 64,
+    "file": "austin_sirius_dataset_converted_externally_to_rlds/austin_sirius_dataset_converted_externally_to_rlds_originalsplit_train_index_284_1.mp4",
+    "task": "Insert the blue gear onto the right peg, followed by the red gear, and finish with the gripper retracted at least 10 cm away.",
+    "grade": 4,
+    "duration": 50.4
+  },
+  {
+    "index": 69,
+    "file": "austin_sirius_dataset_converted_externally_to_rlds/austin_sirius_dataset_converted_externally_to_rlds_originalsplit_train_index_490.mp4",
+    "task": "Insert the blue gear onto the right peg, followed by the red gear.",
+    "grade": 5,
+    "duration": 41.8
+  },
+  {
+    "index": 2428,
+    "file": "tokyo_u_lsmo_converted_externally_to_rlds/tokyo_u_lsmo_converted_externally_to_rlds_originalsplit_train_index_7.mp4",
+    "task": "Avoid obstacle and reach the blue pen",
+    "grade": 5,
+    "duration": 23.9
+  },
+  {
+    "index": 1255,
+    "file": "robo_arena/8bb5fa58-3a5d-4416-af38-9f9c47189680_E_left.mp4",
+    "task": "Pick up the red tape",
+    "grade": 5,
+    "duration": 16.9
+  },
+  {
+    "index": 1561,
+    "file": "robo_arena/a035597b-a8fd-4d51-a417-2f2c57a02f50_A_right.mp4",
+    "task": "Put the left duck in the right cup.",
+    "grade": 5,
+    "duration": 17.7
+  },
+  {
+    "index": 1725,
+    "file": "robo_arena/0bef3871-51e4-4f00-9eff-de6fbcd96a29_F_wrist.mp4",
+    "task": "Place the cup on the yellow dish",
+    "grade": 4,
+    "duration": 36.2
+  },
+  {
+    "index": 582,
+    "file": "cmu_play_fusion/cmu_play_fusion_originalsplit_train_index_142.mp4",
+    "task": "Place the radish on the rim of the pink bowl",
+    "grade": 3,
+    "duration": 28.2
+  },
+  {
+    "index": 1554,
+    "file": "robo_arena/5a89344f-76e3-4bf7-9641-27934b3489f2_F_wrist.mp4",
+    "task": "Put the bolt in the gray box.",
+    "grade": 1,
+    "duration": 18.3
+  },
+  {
+    "index": 621,
+    "file": "cmu_play_fusion/cmu_play_fusion_originalsplit_train_index_21.mp4",
+    "task": "Pick orange cup and place on wooden hanger",
+    "grade": 5,
+    "duration": 23.7
+  },
+  {
+    "index": 812,
+    "file": "fractal20220817_data/fractal20220817_data_originalsplit_train_index_14734_attempt_1_score_4.mp4",
+    "task": "Place blue plastic bottle upright",
+    "grade": 4,
+    "duration": 2.6
+  },
+  {
+    "index": 1968,
+    "file": "robo_arena/8bb5fa58-3a5d-4416-af38-9f9c47189680_C_wrist.mp4",
+    "task": "Pick up the red tape",
+    "grade": 5,
+    "duration": 15.3
+  },
+  {
+    "index": 2680,
+    "file": "utokyo_pr2_tabletop_manipulation_converted_externally_to_rlds/utokyo_pr2_tabletop_manipulation_converted_externally_to_rlds_originalsplit_val_index_22.mp4",
+    "task": "Picking a bread",
+    "grade": 5,
+    "duration": 10.5
+  },
+  {
+    "index": 1807,
+    "file": "robo_arena/6662820c-8b40-4fde-bc2c-c9f8b7d207c9_D_wrist.mp4",
+    "task": "Put all carrots into the bowl",
+    "grade": 5,
+    "duration": 35.4
+  },
+  {
+    "index": 1744,
+    "file": "robo_arena/9e8c12d7-29d2-4148-ae08-b99e88c1f3a9_F_left.mp4",
+    "task": "Place the water bottle into the blue tray",
+    "grade": 4,
+    "duration": 40.1
+  },
+  {
+    "index": 2060,
+    "file": "robo_arena/e8b8e8d2-a165-462c-8f4c-0e88e2689af4_A_wrist.mp4",
+    "task": "Take the rag off the rack.",
+    "grade": 5,
+    "duration": 23.4
+  },
+  {
+    "index": 2669,
+    "file": "utokyo_pr2_tabletop_manipulation_converted_externally_to_rlds/utokyo_pr2_tabletop_manipulation_converted_externally_to_rlds_originalsplit_train_index_173.mp4",
+    "task": "Place the bread fully on the plate but with its long axis rotated 90 degrees.",
+    "grade": 4,
+    "duration": 12.1
+  },
+  {
+    "index": 2058,
+    "file": "robo_arena/214e965c-cfe4-418b-8f88-41ee94939fe4_D_wrist.mp4",
+    "task": "Pick up the red box",
+    "grade": 5,
+    "duration": 40.1
+  },
+  {
+    "index": 617,
+    "file": "cmu_play_fusion/cmu_play_fusion_originalsplit_train_index_270.mp4",
+    "task": "Pick radish and place in pink bowl",
+    "grade": 5,
+    "duration": 26.5
+  }
+]
