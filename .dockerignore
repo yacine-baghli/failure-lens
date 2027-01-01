@@ -1,0 +1,23 @@
+# Only inputs used by Dockerfile may enter the build.
+*
+!Dockerfile
+!.dockerignore
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!tsconfig.server.json
+!vite.config.ts
+!src/
+!src/**
+!server/
+!server/**
+!shared/
+!shared/**
+!public/
+!public/**
+**/.env*
+**/*.key
+**/*.pem
+**/*.local
+**/.DS_Store

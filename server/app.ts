@@ -1,3 +1,4 @@
+import {allowance} from './quota.js'
 import express, {type ErrorRequestHandler} from 'express'
 import {rateLimit} from 'express-rate-limit'
 import helmet from 'helmet'
@@ -38,7 +39,7 @@ export async function createApp(development=false){
     message:{message:'That is the limit for this connection. Wait a few minutes or open an example.'},
   })
   let active=0
-  let day='',runs=0
+  const claim=allowance()
   app.post('/api/analyze',limit,(req,res,next)=>{
     if(!enabled)throw new AnalysisError(503,'Live analysis is not configured on this server. You can still explore the examples.')
     if(req.get('sec-fetch-site')==='cross-site'||!req.is('application/json'))throw new AnalysisError(400,'Use the upload form or send a JSON request.')
@@ -56,12 +57,8 @@ export async function createApp(development=false){
     const data=await readInputs(req.body)
     req.body=null
     if(signal.aborted)return
-    const today=new Date().toISOString().slice(0,10)
-    if(day!==today){day=today;runs=0}
-    if(runs>=Number(process.env.RUN_LIMIT_PER_DAY||50)){
-      throw new AnalysisError(429,'The daily demo allowance has been reached. Saved examples still work. Please retry tomorrow.')
-    }
-    runs++
+    await claim()
+    signal.throwIfAborted()
     res.status(200).set({
       'Content-Type':'application/x-ndjson; charset=utf-8',
       'Cache-Control':'no-store, no-transform',
