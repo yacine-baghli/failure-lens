@@ -204,3 +204,33 @@ test('held-out simulation includes failures that disappear between sparse sample
   }
   assert.deepEqual(total,[14,3,0])
 })
+
+test('unknown and missing endpoint readings never produce a final pass and survive JSON',()=>{
+  const batch=parseBatch({episodes:[{video:'example.mp4',samples:[{t:0,reward:0},{t:2,reward:.93}]}]},[{name:'example.mp4',duration:2}])
+  const good={t:1,values:[1],progress:85}
+  const reading={id:0,outcome:'Last second is not observed.',probability:50,events:[],trace:[{t:.2,values:[.5],progress:0},good]}
+  const visual={task:'Check',criterion:'Lift',metrics:[{key:'height',definition:'above'}],readings:[reading]}
+  const session=structuredClone(telemetryReport(examples[0],contracts.place,examples[0]))
+  session.observation=visual
+  session.reviews=[{id:0,outcome:'possibly',probability:5}]
+  session.audit.check=[{...hold[0],scope:'last'}]
+  const row=results(batch,session)[0]
+  assert.equal(row.uncertain,true)
+  assert.equal(row.success,null)
+  assert.equal(row.fixed.success,false)
+  assert.equal(row.trace[0].height,null)
+  assert.equal(row.trace.at(-1)?.height,null)
+  assert.equal(row.trace.at(-1)?.reward,.93)
+  const parsed=parseBatch(JSON.parse(JSON.stringify(row.trace)))
+  assert.deepEqual(row.trace,parsed.episodes[0].samples)
+})
+
+test('violations at the start of a hold include the observation immediately before it',()=>{
+  const batch=parseBatch([{t:0,height:0},{t:.38,height:.4},{t:.66,height:.9},{t:1,height:1}])
+  const [issue]=telemetryReport(batch,hold).observation.readings[0].events
+  assert.equal(issue.start,.5)
+  assert.equal(issue.end,.66)
+  assert.match(issue.evidence,/0.4 at 0.38/)
+  const tooShort=telemetryReport(batch,[{...hold[0],seconds:3}])
+  assert.equal(tooShort.clusters[0].label,'Insufficient duration')
+})

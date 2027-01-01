@@ -59,7 +59,7 @@ export async function loadExample(id:string):Promise<Session>{
 export function readDuration(file:File):Promise<{name:string;duration:number}>{
   return new Promise((resolve,reject)=>{
     const v=document.createElement('video'),url=URL.createObjectURL(file)
-    const clean=()=>{clearTimeout(timeout);URL.revokeObjectURL(url);v.removeAttribute('src')}
+    const clean=()=>{v.onloadedmetadata=null;v.onerror=null;clearTimeout(timeout);URL.revokeObjectURL(url);v.removeAttribute('src')}
     const error=()=>{clean();reject(new InputError(`Could not read ${file.name}. Use a browser-compatible MP4 or WebM file.`))}
     const timeout=setTimeout(error,10000)
     v.preload='metadata'
@@ -73,7 +73,7 @@ export function readDuration(file:File):Promise<{name:string;duration:number}>{
   })
 }
 
-export type Draft={batch:Batch,files:File[],check:unknown}
+export type Draft={batch:Batch,files:File[],manifest?:File,check:unknown}
 export async function readDraft(inputs:File[],task:string,rewardFn:string):Promise<Draft>{
   const manifests=inputs.filter(f=>f.name.toLowerCase().endsWith('.json'))
   const videos=inputs.filter(f=>!manifests.includes(f))
@@ -88,7 +88,7 @@ export async function readDraft(inputs:File[],task:string,rewardFn:string):Promi
   if(task.trim())data.task=task.trim()
   if(rewardFn.trim())data.rewardFn=rewardFn.trim()
   const details=await Promise.all(videos.map(readDuration))
-  return {batch:parseBatch(data,details),files:videos,check:data.check}
+  return {batch:parseBatch(data,details),files:videos,manifest:json,check:data.check}
 }
 
 async function serialize(file:File){

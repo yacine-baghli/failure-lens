@@ -87,7 +87,7 @@ export function Viewer({session,rows,time,onTime,cue,focus}:Props){
       {!video&&<div className="signals">
         <div className="signal-title">{failed?<><AlertCircle size={16}/> Clip unavailable · showing recorded signals</>:'Trajectory signals'}</div>
         <div className="signals-list">{Object.entries(frame).filter(([k])=>k!=='t').map(([key,value])=>
-          <div key={key}><span>{key}</span><b>{value?.toFixed(3)}</b></div>)}</div>
+          <div key={key}><span>{key}</span><b>{value?.toFixed(3)??"Unknown"}</b></div>)}</div>
       </div>}
       <div className="shade" />
       <button className="viewport" aria-label={playing?'Pause video':'Play video'} onClick={toggle}/>

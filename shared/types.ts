@@ -1,5 +1,5 @@
 /** Portable input format. Seconds are relative to the start of each rollout. */
-export type Sample = { t: number; reward?: number; [key: string]: number | undefined }
+export type Sample = { t: number; reward?: number; [key: string]: number | null | undefined }
 export type Rollout = {
   name: string
   duration: number

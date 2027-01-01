@@ -54,7 +54,7 @@ export function Evaluation({choose}:LearnProps){
     <section className="reading">
       <h2>Scoring protocol</h2>
       <p>We fixed a seed of 20270101 and sampled 12 complete attempts (grade 5), six near misses (4) and two of each lower grade (1–3). Human-verified grades come from Lee et al., RoboReward, CC BY 4.0.</p>
-      <p>{external?'Each published 1–5 score becomes a binary vote. Only 5 counts as complete. A blank score or split vote triggers review.':'Success requires agreement above 50% on both inspections. Split votes and means from 40% to 60% inclusive trigger review.'} Reviewed clips count against coverage. Agreement uses only decided clips. Counting every review as a miss gives {s.correct}/{s.n} ({pct(s.correct/s.n)}).</p>
+      <p>{external?'Each published 1–5 score becomes a binary vote. Only 5 counts as complete. A blank score or split vote triggers review.':'Success requires agreement above 50% on both inspections. Split votes, a 50% reading, or means from 40% to 60% inclusive trigger review.'} Reviewed clips count against coverage. Agreement uses only decided clips. Counting every review as a miss gives {s.correct}/{s.n} ({pct(s.correct/s.n)}).</p>
       <div className="text-links"><a href={base('evaluation.json')} download><Download size={15}/>Download scores</a><a href={repository+'/tree/main/eval'} target="_blank" rel="noreferrer">Reproduce evaluation <ArrowUpRight size={15}/></a></div>
     </section>
     <button className="primary" onClick={()=>choose('place')}>Explore a failure <ArrowRight size={16}/></button>

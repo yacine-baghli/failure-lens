@@ -4,7 +4,7 @@ export const opText:Record<Rule['op'],string>={'>=':'≥','<=':'≤','==':'=','>
 
 function satisfies(row:Sample,rule:Rule) {
   const v=row[rule.signal]
-  if(v===undefined||!Number.isFinite(v)) return false
+  if(typeof v!=="number"||!Number.isFinite(v)) return false
   switch(rule.op){
     case '>=':return v>=rule.value
     case '<=':return v<=rule.value
@@ -80,7 +80,7 @@ export function python(check:Check,withReward=true) {
 export function summarizeVotes(primary:number,second:number) {
   const probability=(primary+second)/200
   const dissent=(primary>50)!==(second>50)
-  const uncertain=dissent || (probability>=.4&&probability<=.6)
+  const uncertain=primary===50||second===50||dissent || (probability>=.4&&probability<=.6)
   return {probability,dissent,uncertain,predicted:probability>.5}
 }
 
@@ -92,12 +92,20 @@ export function signals(batch:Batch,obs:Observation):Record<string,string> {
 export function measurements(batch:Batch,obs:Observation,index:number): Sample[]{
   const ep=batch.episodes[index]
   if(Object.keys(batch.signals).length) return ep.samples
-  // Unknown visual states are absent, never silently converted to false.
-  return obs.readings[index].trace.map(p=>{
+  // Preserve unknown measurements across JSON export. A missing visual
+  // endpoint cannot count as proof of sustained success.
+  const visual=obs.readings[index].trace.map(p=>{
     const row:Sample={t:p.t}
-    obs.metrics.forEach(({key},j)=>{if(p.values[j]===0||p.values[j]===1)row[key]=p.values[j]})
+    obs.metrics.forEach(({key},j)=>{row[key]=p.values[j]===0||p.values[j]===1?p.values[j]:null})
     return row
   })
+  const unknown=(t:number)=>({t,...Object.fromEntries(obs.metrics.map(m=>[m.key,null]))})
+  if(visual[0]?.t>0)visual.unshift(unknown(0))
+  if(visual.at(-1)!.t<ep.duration)visual.push(unknown(ep.duration))
+  // Preserve terminal payouts in the portable log without revealing them to a judge.
+  const payout=ep.samples.at(-1)?.reward
+  if(payout!==undefined)visual.at(-1)!.reward=payout
+  return visual
 }
 
 function decision(r:Observation['readings'][number],review:Judgement['reviews'][number]|undefined){

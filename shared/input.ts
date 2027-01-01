@@ -62,7 +62,8 @@ export function parseBatch(data:unknown,files:FileInfo[]=[]):Batch{
         if(key==='t')continue
         if(key!=='reward'){
           expect(channelName.test(key)&&!reserved.test(key),`Use numeric channel names like "gap_m". “${key.slice(0,40)}” is invalid or reserved.`)
-          signals[key]=string(hints[key],200,'Signal description')||key
+          signals[key]=string(Object.hasOwn(hints,key)?hints[key]:undefined,200,'Signal description')||key
+          if(v===null){sample[key]=null;continue}
         }
         expect(number(v)||typeof v==='boolean',`${label}, ${key} must be numeric or boolean.`)
         sample[key]=Number(v)

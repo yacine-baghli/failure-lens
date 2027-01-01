@@ -101,7 +101,7 @@ function makeLesson(label:string,check:Check):Lesson{
   return {...drill,check:[...check,...extra]}
 }
 
-function localCheck(batch:Batch,raw:unknown):Check{
+export function localCheck(batch:Batch,raw:unknown):Check{
   const bad='Supply a check array of 1–10 rules against your state channels.'
   if(!Array.isArray(raw)||raw.length<1||raw.length>10) throw new InputError(bad)
   return raw.map(r=>{
@@ -117,12 +117,18 @@ function violation(rows:Sample[],r:Rule):Incident{
   const last=rows.at(-1)!
   const test=(s:Sample)=>passes([s],{...r,scope:'last'})
   const from=r.scope==='tail'?last.t-r.seconds:r.scope==='always'?0:last.t
-  const first=rows.find(s=>s.t>=from&&!test(s))??last
+  const anchor=rows.findLastIndex(s=>s.t<=from+1e-7)
+  const first=rows.slice(Math.max(0,anchor)).find(s=>!test(s))??last
   const recovered=rows.find(s=>s.t>first.t&&test(s))
+  const evidence=first[r.signal]===null||first[r.signal]===undefined?
+    `${r.signal} has no measurement at ${first.t} s.`:`${r.signal} measured ${first[r.signal]} at ${first.t} s.`
+  if(from<0)return {title:'Insufficient duration',start:0,end:last.t,recovered:false,
+    evidence:`Only ${last.t} s of the required ${r.seconds} s were recorded.`,
+    cause:`Collect a longer trace to check “${describeRule(r)}”.`}
   const title=`${r.signal.replaceAll('_',' ')} ${r.op.startsWith('>')?'below target':r.op.startsWith('<')?'above target':'mismatch'}`
   return {
-    title:title.charAt(0).toUpperCase()+title.slice(1),start:first.t,end:recovered?.t??last.t,
-    evidence:`${r.signal} measured ${first[r.signal]} at ${first.t} s.`,
+    title:title.charAt(0).toUpperCase()+title.slice(1),start:Math.max(0,from,first.t),end:recovered?.t??last.t,
+    evidence,
     cause:`The trace did not satisfy “${describeRule(r)}”. Inspect the recorded transition to identify the physical cause.`,
     recovered:false,
   }

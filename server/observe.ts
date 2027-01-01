@@ -85,7 +85,7 @@ export async function observe(judge:Judge,inputs:Inputs):Promise<Observation>{
     const unique=new Map<number,typeof r.trace[number]>()
     for(const p of r.trace){
       if(needMetrics && p.values.length!==data.metrics.length) throw new AnalysisError(502,'Incomplete visual measurements. Try analyzing this clip again.')
-      p.t=clamp(p.t)
+      p.t=p.t<=.025?0:p.t>=dur-.025?dur:clamp(p.t)
       if(!needMetrics)p.values=[]
       unique.set(p.t,p)
     }

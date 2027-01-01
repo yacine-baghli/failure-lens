@@ -309,7 +309,16 @@ b,strong{font-weight:610}
 .field>span{color:var(--muted);font-weight:410;font-size:12px;margin-left:3px}
 .field textarea,.inline-rule input,.inline-rule select{display:block;resize:vertical;padding:10px 11px;border-radius:8px;border:1px solid #d7dae6;width:100%;font-size:13px;font-weight:420;line-height:1.45;margin-top:6px;box-shadow:0 1px 3px #141c3204}
 .field textarea.mono{font-size:12px}
-.inline-rule>div{display:grid;grid-template-columns:1.55fr .8fr .85fr 1.1fr;gap:5px}
+.inline-rule .fine-print{font-weight:420}
+.clause{background:#f6f7fb;border:1px solid var(--border);border-radius:10px;padding:5px 11px 11px;margin:10px 0}
+.expression,.timing{display:flex;gap:7px;align-items:center}
+.expression>:first-child,.timing select{flex:1}
+.expression select:nth-child(2){width:56px}
+.expression input,.timing input{width:80px}
+.expression .icon-btn{margin-top:6px;flex:none}
+.timing span{font:12px var(--mono);padding-top:6px}
+.inline-rule .text-link,.edit-check{margin:7px 0 0}
+@media(max-width:410px){.expression input,.timing input{width:55px}.expression select:nth-child(2){width:44px}}
 .inline-rule select,.inline-rule input{padding:8px 4px;background:white;min-width:0}
 .data-use{display:flex;gap:7px;margin-top:15px;font-size:12px}
 .data-use svg{margin-top:1px}

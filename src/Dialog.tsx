@@ -1,9 +1,10 @@
+import {RuleEditor,compileCheck,firstRule,fromRules,type Editable} from './RuleEditor'
 import {regression} from '../shared/challenge'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {AlertCircle,ArrowUpRight,Check,CheckCheck,Code2,Copy,Download,FileJson,FileVideo,FileUp,LoaderCircle,Monitor,ShieldCheck,Sparkles,X} from 'lucide-react'
 import type {Check as Program, Observation} from '../shared/types'
 import {python,results,signals} from '../shared/checks'
-import {contracts} from '../shared/reference'
+import {contracts,localCheck} from '../shared/reference'
 import {base,download,readDraft,repository,type Session,type Draft} from './data'
 
 export function Modal({title,subtitle,onClose,children,wide=false}:{title:string;subtitle?:string;onClose:()=>void;children:ReactNode;wide?:boolean}){
@@ -77,16 +78,18 @@ interface UploadProps{
 }
 export function UploadModal({live,onClose,onStart,previous}:UploadProps){
   const fileInput=useRef<HTMLInputElement>(null)
-  const [files,setFiles]=useState<File[]>(previous?.files??[])
+  const [files,setFiles]=useState<File[]>(previous?.manifest?[previous.manifest,...previous.files]:previous?.files??[])
   const [task,setTask]=useState(previous?.batch.task??''),[reward,setReward]=useState(previous?.batch.rewardFn??'')
   const [ai,setAI]=useState(live),[drag,setDrag]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('')
   const [given,setGiven]=useState<Draft|undefined>(previous)
   const [sample,setSample]=useState(false)
-  const [signal,setSignal]=useState(''),[op,setOp]=useState('>='),[target,setTarget]=useState('1'),[dwell,setDwell]=useState('0')
+  const [rules,setRules]=useState<Editable[]>([])
   function add(incoming:FileList|null){
     if(incoming?.length){
-      setGiven(undefined);setSample(false);setError('');setSignal('')
-      setFiles(old=>[...old.filter(f=>!Array.from(incoming).some(n=>n.name===f.name)),...Array.from(incoming)])
+      // FileList is live. The input is reset immediately after the change event.
+      const added=Array.from(incoming)
+      setGiven(undefined);setSample(false);setError('');setRules([])
+      setFiles(old=>[...old.filter(f=>!added.some(n=>n.name===f.name)),...added])
     }
   }
   async function example(){
@@ -97,22 +100,20 @@ export function UploadModal({live,onClose,onStart,previous}:UploadProps){
       const data=await r.text()
       const file=new File([data],'sample-log.json',{type:'application/json'})
       const d=await readDraft([file],'','')
-      setGiven(d);setFiles([file]);setSample(true);setTask(d.batch.task);setReward(d.batch.rewardFn||'')
+      setRules([]);setGiven(d);setFiles([file]);setSample(true);setTask(d.batch.task);setReward(d.batch.rewardFn||'')
     }catch{setError('The sample log could not be loaded. Try again.')}
   }
   async function run(){
     setError('');setBusy(true)
     try{
-      const draft=given?{...given,batch:{...given.batch,task:task||given.batch.task,rewardFn:reward||given.batch.rewardFn}}:await readDraft(files,task,reward)
+      const draft=given?{...given,batch:{...given.batch,task:task.trim(),rewardFn:reward.trim()}}:await readDraft(files,task,reward)
       if(!ai){
         const keys=Object.keys(draft.batch.signals)
         if(!keys.length)throw Error('Local checks need a JSON trajectory. For video without telemetry, use a Gemini-enabled server.')
-        if(!draft.check&&!signal){
-          setGiven(draft);setSignal(keys[0]);return
-        }
-        if(!draft.check){
-          if(!target.trim()||!Number.isFinite(Number(target)))throw Error('Enter a numeric target.')
-          draft.check=[{signal,op,value:Number(target),scope:Number(dwell)>0?'tail':'last',seconds:Number(dwell)}]
+        if(rules.length)draft.check=compileCheck(rules)
+        else if(!draft.check){
+          setTask(draft.batch.task);setReward(draft.batch.rewardFn??'')
+          setGiven(draft);setRules([firstRule(keys[0])]);return
         }
       }
       await onStart(draft,ai)
@@ -132,7 +133,7 @@ export function UploadModal({live,onClose,onStart,previous}:UploadProps){
     </button>
     {!!files.length&&<div className="file-list">{files.map(f=><div key={f.name}>
       {f.name.endsWith('json')?<FileJson size={15}/>:<FileVideo size={15}/>}<span>{f.name}</span><small>{(f.size/1024).toFixed(0)} KB</small>
-      <button aria-label={'Remove '+f.name} onClick={()=>{setFiles(old=>old.filter(x=>x!==f));setGiven(undefined);setSignal('');if(sample){setSample(false);setTask('');setReward('')}}}><X size={14}/></button>
+      <button aria-label={'Remove '+f.name} onClick={()=>{setFiles(old=>old.filter(x=>x!==f));setGiven(undefined);setRules([]);if(sample){setSample(false);setTask('');setReward('')}}}><X size={14}/></button>
     </div>)}</div>}
     <div className="sample-actions">
       <button className="text-link" onClick={example}>Load a sample log</button>
@@ -142,21 +143,15 @@ export function UploadModal({live,onClose,onStart,previous}:UploadProps){
       <textarea value={task} onChange={e=>setTask(e.target.value)} maxLength={600} placeholder="e.g. Place the cube in the tray and let go." rows={2}/></label>
     <label className="field">Current reward <span>optional · treated as text</span>
       <textarea value={reward} onChange={e=>setReward(e.target.value)} className="mono" maxLength={2000} placeholder="reward = 1 - distance_to_target" rows={2}/></label>
-    {!ai&&signal&&given&&<div className="inline-rule">
-      <b>Define a success check</b>
-      <div><select value={signal} aria-label="Signal" onChange={e=>setSignal(e.target.value)}>{Object.keys(given.batch.signals).map(k=><option key={k}>{k}</option>)}</select>
-        <select value={op} aria-label="Operator" onChange={e=>setOp(e.target.value)}>{['>=','<=','==','<','>'].map(o=><option key={o}>{o}</option>)}</select>
-        <input type="number" aria-label="Goal value" value={target} onChange={e=>setTarget(e.target.value)}/>
-        <select aria-label="Duration" value={dwell} onChange={e=>setDwell(e.target.value)}>
-          <option value="0">At end</option><option value="0.5">Last 0.5 s</option><option value="1">Last 1 s</option>
-        </select>
-      </div>
-    </div>}
+    {!ai&&given&&rules.length>0&&<RuleEditor channels={Object.keys(given.batch.signals)} rules={rules} update={setRules}/>}
+    {!ai&&given&&!!given.check&&!rules.length&&<button className="text-link edit-check" onClick={()=>{
+      try{setRules(fromRules(localCheck(given.batch,given.check)))}catch(e){setError((e as Error).message)}
+    }}>Edit success conditions</button>}
     <div className="data-use"><ShieldCheck size={16}/><p>{ai?'Files and task details go to Google Gemini for analysis. Only upload public, synthetic or de-identified rollouts you can share. The app does not retain uploads.':<>Checks stay on this device. {live?'Local checks use recorded signals only.':<>For video judging, <a href={repository+'#setup'} target="_blank" rel="noreferrer">connect a Gemini server <ArrowUpRight size={11}/></a>.</>}</>}</p></div>
     {error&&<p className="form-error" role="alert"><AlertCircle size={15}/>{error}</p>}
     <div className="actions"><button className="secondary" onClick={onClose}>Cancel</button>
       <button disabled={busy||(!files.length&&!given)} className="primary" onClick={run}>{busy?<LoaderCircle className="spin" size={15}/>:ai?<Sparkles size={15}/>:<Check size={15}/>}
-        {ai?'Analyze with Gemini':signal||given?.check?'Run checks':'Continue'}</button>
+        {ai?'Analyze with Gemini':rules.length||given?.check?'Run checks':'Continue'}</button>
     </div>
   </Modal>
 }
