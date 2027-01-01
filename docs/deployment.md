@@ -53,6 +53,14 @@ The counter reserves a run before contacting Gemini. Cancellations and provider 
 
 A self-hosted server without `RUN_LIMIT_BUCKET` keeps its counter in process memory. Its default is 50 runs per day with no cumulative limit. Set both limits explicitly for shared deployments. The server accepts `PORT`, `GEMINI_API_KEY` and `GEMINI_MODEL` at runtime. The shipped structured-output and video configuration targets `gemini-helium`.
 
+### Cached examples
+
+After checking access on a paid project, run `npm run cache -- place sort drawer` with the key available only on the server. This makes nine Gemini requests outside the public allowance. The script validates each report before atomically replacing its `public/examples/<id>/report.json` file. Only bundled, redistributable examples can be cached.
+
+The cache binds the exact task, labels, telemetry, media bytes and order to the three-call report. The build checks the input digest, pipeline version, both judgment passes, all event memberships and the allowed conditions. If an old report is present after changing an input, the build stops with its path. Regenerate that report or omit it. Each release includes a small list of digests. A browser receiving out-of-date files or an incomplete response falls back to the original simulator checks. The digest verifies consistency. It does not authenticate the author of a file.
+
+Open **View evidence** on a saved example to see the model, usage and readings. **Compare with simulator checks** restores the original simulation view. The automated browser suite makes that switch before testing the deterministic examples.
+
 ### Verify a release
 
 Use a signed-out browser. Confirm the site opens without credentials, a clip plays, chart seeking changes the video, each task opens and Python downloads work. For the server, submit a small permitted clip or log. Verify all stages complete, the evidence panel reports the model and two separate readings, and a server error preserves the current analysis.
@@ -60,6 +68,7 @@ Use a signed-out browser. Confirm the site opens without credentials, a clip pla
 ```sh
 BASE_URL=https://your-service.run.app/ npm run test:ui
 BASE_URL=https://your-service.run.app/ npm run test:ui -- --browser=webkit
+BASE_URL=https://your-service.run.app/ npm run test:ui -- --browser=firefox
 ```
 
 For a separate rate-limit test, set the server key locally, build, and run `node scripts/check-limit.mjs`. The script binds a temporary server to loopback with the quota bucket disabled and the project allowance set to zero. It clears the key from the test process before launching any browsers. Chromium verifies exhausted project allowance. WebKit verifies the per-connection limit. Each test reopens a sample and runs it locally without inference.

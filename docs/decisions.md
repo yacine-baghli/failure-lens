@@ -26,3 +26,4 @@
 - Split recurring telemetry breaches into intervals. Recovery is local to each event, while a sustained hold still fails. Count distinct affected rollouts and compute the replay curve in one pass.
 - Test the frozen two-vote rule on the remaining RoboRewardBench rows separately from the original 24. Keep grade 5 as success, route missing and split scores to review, and compare with single judges and an always-failure baseline. Use published scores only, with no tuning or new API calls.
 - On 2,807 disjoint test indices, 399 of 798 joint success calls were false. Added review for unlabeled uploads with original evidence, reversible decisions and an explicit unsure state. Keep provided labels fixed and prefer explicit labels for exported training tests.
+- Validate stored reports during cache generation and build. Match the exact inputs and verify the batch and report bytes in the browser. Interrupted runs leave the previous workspace intact.

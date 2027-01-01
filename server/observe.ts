@@ -18,14 +18,18 @@ const issue = z.object({
   evidence:sentence, cause:sentence, recovered:z.boolean(),
 })
 const tracePoint=z.object({t:seconds,progress:percentage,values:z.array(z.number().min(0).max(1)).max(4)})
+const reading=verdict.extend({
+  trace:z.array(tracePoint).min(2).max(14),
+  events:z.array(issue).max(5),
+})
 export const observationSchema=z.object({
-  task:sentence,
-  criterion:sentence,
-  metrics:z.array(measure).max(4),
-  readings:z.array(verdict.extend({
-    trace:z.array(tracePoint).min(2).max(14),
-    events:z.array(issue).max(5),
-  })).min(1).max(6),
+  task:sentence,criterion:sentence,metrics:z.array(measure).max(4),
+  readings:z.array(reading).min(1).max(6),
+})
+// prepareObservation can append one final outcome when all five recorded
+// incidents recovered. It never increases the wire schema's event allowance.
+export const storedObservationSchema=observationSchema.extend({
+  readings:z.array(reading.extend({events:z.array(issue).max(6)})).min(1).max(6),
 })
 export const reviewSchema=z.object({reviews:z.array(verdict).min(1).max(6)})
 

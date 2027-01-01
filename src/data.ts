@@ -1,6 +1,6 @@
 import {MAX_BYTES,parseBatch,InputError,EXAMPLES} from '../shared/input'
 import {contracts,telemetryReport} from '../shared/reference'
-import {completeReport,readAnalysisStream} from '../shared/stream'
+import {completeReport,readAnalysisStream,verifiedFile} from '../shared/stream'
 import {results} from '../shared/checks'
 import type {Check,Example,Report,StreamMessage,Batch,Media,ReviewLabels} from '../shared/types'
 
@@ -42,18 +42,25 @@ const cache=new Map<string,Session>()
 export async function loadExample(id:string):Promise<Session>{
   if(cache.has(id))return cache.get(id)!
   if(!EXAMPLES.some(key=>id===key))throw Error('Unknown example')
-  const [batch,boxes]=await Promise.all(['batch','boxes'].map(async key=>{
-    const r=await fetch(asset(id,key+'.json'))
+  const manifest:Record<string,{batch:string;report:string}>=import.meta.env.VITE_SAVED
+  const expected=manifest[id]
+  const suffix=expected?'?v='+expected.report.slice(0,16):''
+  const [raw,tracking]=await Promise.all(['batch','boxes'].map(async key=>{
+    const r=await fetch(asset(id,key+'.json')+suffix,{signal:AbortSignal.timeout(15000)})
     if(!r.ok)throw Error('Could not open the example. Check the connection and retry.')
-    return r.json()
-  })) as [Example,Box[][]]
+    return r.text()
+  }))
+  const batch:Example=JSON.parse(raw), boxes:Box[][]=JSON.parse(tracking)
   let saved:Report|undefined
-  if(import.meta.env.VITE_SAVED?.split(',').includes(id)){
+  if(expected){
     try{
-      const response=await fetch(asset(id,'report.json'),{signal:AbortSignal.timeout(8000)})
-      if(response.ok){
-        const candidate=await response.json()
-        if(completeReport(candidate,batch.episodes.length))saved=candidate
+      if(await verifiedFile(raw,expected.batch)){
+        const response=await fetch(asset(id,'report.json')+suffix,{signal:AbortSignal.timeout(8000)})
+        const text=await response.text()
+        if(response.ok&&await verifiedFile(text,expected.report)){
+          const {report}=JSON.parse(text)
+          if(completeReport(report,batch.episodes.length))saved=report
+        }
       }
     }catch{
       // The measured traces below remain usable if a cached report is unavailable.
@@ -61,7 +68,7 @@ export async function loadExample(id:string):Promise<Session>{
   }
   const report=saved??telemetryReport(batch,contracts[id],batch)
   const item:Session={batch,example:batch,boxes,title:batch.title,
-    playback:batch.episodes.map(e=>base(e.video!)),report,source:saved?'saved':'local'}
+    playback:batch.episodes.map(e=>base(e.video!)+suffix),report,source:saved?'saved':'local'}
   cache.set(id,item)
   return item
 }
@@ -112,7 +119,7 @@ async function serialize(file:File){
   return {name:file.name,mimeType,data}
 }
 
-export async function requestAnalysis(input:{example:string}|Draft,onMessage:(m:StreamMessage)=>void,signal:AbortSignal):Promise<Report>{
+export async function requestAnalysis(input:{example:string}|Draft,onMessage:(m:StreamMessage)=>void,signal:AbortSignal,episodes:number):Promise<Report>{
   const body='example' in input?input:{batch:input.batch,files:await Promise.all(input.files.map(serialize))}
   const deadline=AbortSignal.timeout(235_000)
   try{
@@ -121,7 +128,7 @@ export async function requestAnalysis(input:{example:string}|Draft,onMessage:(m:
       const info=await res.json().catch(()=>({}))
       throw Error(info.message||'The analysis server is unavailable. You can still run checks locally.')
     }
-    return await readAnalysisStream(res.body,onMessage)
+    return await readAnalysisStream(res.body,onMessage,episodes)
   }catch(error){
     if(deadline.aborted)throw Error('The analysis timed out. Try a shorter clip or run local checks.')
     if(!signal.aborted&&error instanceof TypeError)throw Error('The analysis connection was interrupted. Check your connection or run local checks.')

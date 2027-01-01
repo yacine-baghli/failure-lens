@@ -175,7 +175,7 @@ export default function App(){
   function choose(id:string){
     const tag=++seq.current
     setLoading(true);setError('')
-    loadExample(id).then(value=>{if(tag===seq.current)replace(value)}).catch(e=>setError(e.message)).finally(()=>{if(tag===seq.current)setLoading(false)})
+    loadExample(id).then(value=>{if(tag===seq.current)replace(value)}).catch(e=>{if(tag===seq.current)setError(e.message)}).finally(()=>{if(tag===seq.current)setLoading(false)})
   }
   function go(p:Page){
     seq.current++;setLoading(false)
@@ -212,7 +212,7 @@ export default function App(){
           if(control.signal.aborted||controller.current!==control)return
           if(m.type==='progress')setProgress(old=>({...old,step:m.step,detail:m.detail}))
           if(m.type==='observations')setProgress(old=>({...old!,observation:m.observation}))
-        },control.signal)
+        },control.signal,(draft?.batch??current!.batch).episodes.length)
       }catch(e){
         if(!control.signal.aborted)setError((e as Error).message)
         return

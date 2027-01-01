@@ -45,7 +45,7 @@ async function settle(){
 }
 async function workspace(id){
   await page.goto('http://127.0.0.1:'+server.address().port+'/#'+id)
-  await page.locator('.viewer video[src$="/'+id+'/1.mp4"]').waitFor()
+  await page.locator('.viewer video[src*="/'+id+'/1.mp4"]').waitFor()
   await page.waitForFunction(()=>{const v=document.querySelector('.viewer video');return v?.readyState>=2&&!v.seeking})
   const simulation = page.locator('.evidence-bar button')
   if (!(await simulation.innerText()).includes('Simulation checks')) {

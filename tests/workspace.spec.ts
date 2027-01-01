@@ -2,9 +2,19 @@ import {test,expect,type Page} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
 
+const simulator=async(page:Page)=>{
+  const button=page.locator('.evidence-bar button')
+  await expect(button).toBeVisible()
+  if((await button.innerText()).includes('Saved')){
+    await button.click()
+    await page.getByRole('button',{name:'Compare with simulator checks'}).click()
+  }
+  await expect(button).toContainText('Simulation checks')
+}
 const open=async(page:Page)=>{
   await page.goto('./')
   await expect(page.getByRole('heading',{name:/Pick & place/})).toBeVisible()
+  await simulator(page)
   await expect(page.locator('.viewer video')).toHaveJSProperty('readyState',4,{timeout:12000})
 }
 const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true})
@@ -170,12 +180,13 @@ for (const [id, title, event, count] of [
   test(`${title} opens from a direct link and each clip plays with its annotations`, async ({page}) => {
     await page.goto('./#' + id)
     await expect(page.getByRole('heading', {name: new RegExp(title)})).toBeVisible()
+    await simulator(page)
     await expect(page.locator('.target')).toContainText(event)
     await expect(page.locator('.rollout-tile')).toHaveCount(count)
     for (let i = 0; i < count; ++i) {
       const video = page.locator('.viewer video')
       await page.locator('.rollout-tile').nth(i).click()
-      await expect(video).toHaveAttribute('src', new RegExp(`/${id}/${i+1}\\.mp4$`))
+      await expect(video).toHaveAttribute('src', new RegExp(`/${id}/${i+1}\\.mp4(?:[?]v=[a-f0-9]+)?$`))
       await expect(video).toHaveJSProperty('videoWidth', 1280, {timeout: 12000})
       await expect(video).toHaveJSProperty('duration', 6)
       await button(page,'Play').click()
@@ -304,6 +315,7 @@ test('an edited reward changes the replay and exports but leaves the labels and 
 test('a drawer shortcut can be rejected on mobile before applying changes',async({page})=>{
   await page.setViewportSize({width:320,height:800})
   await page.goto('./#drawer')
+  await simulator(page)
   await button(page,'Reward audit').click()
   await button(page,'Edit fix').click()
   await button(page,'Accept a single closed frame').click()

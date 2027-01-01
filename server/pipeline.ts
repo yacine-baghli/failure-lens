@@ -16,7 +16,7 @@ export const ruleSchema=z.object({
 const check=z.array(ruleSchema).min(1).max(10)
 const lesson=z.object({title,variation:sentence,parameter:title,levels:z.array(title).min(2).max(6),rationale:sentence,check})
 export const proposalSchema=z.object({
-  clusters:z.array(z.object({label:title,description:sentence,events:z.array(z.string()).min(1).max(30),lesson})).max(8),
+  clusters:z.array(z.object({label:title,description:sentence,events:z.array(z.string()).min(1).max(36),lesson})).max(8),
   next:z.array(lesson).max(2),
   audit:z.object({cause:sentence,correction:sentence,caution:sentence,check})
 })

@@ -117,13 +117,12 @@ Paste the key at the hidden prompt. Never use a `VITE_` variable, include it in 
 ```sh
 npm test
 npm run build
-npx playwright install chromium webkit
-npm run test:ui
-npm run test:ui -- --browser=webkit
+npx playwright install chromium webkit firefox
+npm run test:ui -- --browser=all
 npm start
 ```
 
-`npm run cache -- place sort drawer` runs three paid requests per example and writes genuine reports under `public/examples`. Run only on redistributable examples, inspect results, then rebuild. Local checks remain available when a request fails. The server never saves uploaded media.
+`npm run cache -- place sort drawer` runs three paid requests per example and writes genuine reports under `public/examples`. Run only on redistributable examples, inspect results, then rebuild. The build verifies the pipeline version, exact input batch and videos, and every generated check and event. A browser that receives mismatched or incomplete cache files falls back to the simulator. The server never saves uploaded media.
 
 **Deployment.** [Cloud Run instructions](docs/deployment.md) cover Secret Manager, separate identities, concurrency, persistent run limits, testing and the static Pages release. A production server serves the built UI and API from the same origin. `GET /api/health` reports whether a key is configured. Only an actual analysis verifies model access.
 
