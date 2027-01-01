@@ -1,6 +1,7 @@
-import {VideoMetadataContentLayer, type Part} from '@google/genai'
+import {MediaProcessing,VideoMetadataContentLayer, type Part} from '@google/genai'
 import {z} from 'zod'
 import type {Inputs, Observation, Review, Sample} from '../shared/types.js'
+import {reserved} from '../shared/input.js'
 import {AnalysisError, type Judge} from './gemini.js'
 
 const percentage=z.number().min(0).max(100)
@@ -52,7 +53,7 @@ export function blindInput({batch,media}:Inputs):Part[]{
     const keys=Object.keys(batch.signals)
     const table=keys.length ? thin(ep.samples,64).map((s:Sample)=>[s.t,...keys.map(k=>s[k]??null)]) : []
     parts.push({text:JSON.stringify({id,duration:ep.duration,columns:['t',...keys],rows:table})})
-    if (clip) parts.push({inlineData:clip,videoMetadata:{
+    if (clip) parts.push({inlineData:clip,mediaProcessing:MediaProcessing.STATIC,videoMetadata:{
       fps:Math.min(4,Math.max(0.5,Math.round(36/ep.duration*10)/10)),
       contentLayers:[VideoMetadataContentLayer.FRAMES],
     }})
@@ -75,7 +76,7 @@ export async function observe(judge:Judge,inputs:Inputs):Promise<Observation>{
   const needMetrics=Object.keys(inputs.batch.signals).length===0
   if(!needMetrics) data.metrics=[]
   const names=new Set(data.metrics.map(m=>m.key))
-  if(needMetrics && (names.size<1 || names.size!==data.metrics.length || ['t','progress','reward','success','constructor','probability'].some(k=>names.has(k)))){
+  if(needMetrics && (names.size<1 || names.size!==data.metrics.length || [...names].some(k=>reserved.test(k)))){
     throw new AnalysisError(502,'The video judge could not identify measurable signals. Try adding a task description or log.')
   }
   for(const [i,r] of data.readings.entries()){

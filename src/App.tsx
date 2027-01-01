@@ -55,7 +55,7 @@ function Workspace({session,choose,live,rerun,onReplace}:{session:Session;choose
   const pos=example?.id==="place"?5.08:example?.posterTime??initial.events[0]?.start??0
   const [cue,setCue]=useState<Cue>({i:initial.index,t:pos,play:false,preview:true})
   const [time,setTime]=useState(pos)
-  const [open,setOpen]=useState(0)
+  const [open,setOpen]=useState(()=>report.clusters.findIndex(c=>initial.events.some(e=>c.events.includes(e.id))))
   const [pane,setPane]=useState<Pane>('map')
   const [code,setCode]=useState<ProgramInfo|null>(null),[exporting,setExport]=useState(false),[evidence,setEvidence]=useState(false)
   const focus=useCallback((i:number,t?:number,play=false)=>{
@@ -70,6 +70,9 @@ function Workspace({session,choose,live,rerun,onReplace}:{session:Session;choose
   const row=rows[cue.i]
   const [notice,setNotice]=useState('')
   const [testId,setTest]=useState(0)
+  useEffect(()=>{
+    if(testId&&window.matchMedia('(max-width: 900px)').matches)document.querySelector('.inspector')?.scrollIntoView({block:'start'})
+  },[testId])
   function showReplay(){
     const n=rows.filter(r=>r.success!==null&&r.success===r.fixed.success).length
     const verified=rows.filter(r=>r.success!==null).length

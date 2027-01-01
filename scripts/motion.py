@@ -162,11 +162,11 @@ def offset(point):
     return max(abs(point[i]-TRAY[i]) for i in (0,1))
 
 
-def samples(task, mode):
+def samples(task, mode, hz=SAMPLING, move=pose):
     result, peak = [], 0
-    for i in range(DURATION * SAMPLING + 1):
-        t = i / SAMPLING
-        p, prev = pose(task, mode, t), pose(task, mode, max(0., t-.01))
+    for i in range(DURATION * hz + 1):
+        t = i / hz
+        p, prev = move(task, mode, t), move(task, mode, max(0., t-.01))
         if task == "drawer":
             peak = max(peak, 1 - p["drawer"]/.24)
             row = dict(t=t, gap_m=p["drawer"], clearance_m=p["clearance"],

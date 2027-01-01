@@ -123,3 +123,20 @@ for(const width of [320,390,768,945,1280,1600]){
     }
   })
 }
+
+test('a sampling blind spot can be reproduced and exported as a test',async({page})=>{
+  await open(page)
+  await button(page,'Test reward fix').click()
+  await button(page,'Stress-test on 8 new variations').click()
+  await expect(page.locator('.stress-head')).toContainText('4 → 1')
+  await expect(page.locator('.pulse-box')).toContainText('0 measured')
+  await button(page,'120 Hz').click()
+  await expect(page.locator('.stress-head')).toContainText('4 → 0')
+  await expect(page.locator('.pulse-box')).not.toContainText('0 measured')
+  const download=page.waitForEvent('download')
+  await button(page,'Download 120 Hz tests').click()
+  const testScript=readFileSync(await (await download).path(),'utf8')
+  expect(testScript).toContain('def test_reward():')
+  await page.locator('.stress-table button').nth(1).click()
+  await expect(page.locator('.stress-detail')).toContainText('slower carry')
+})

@@ -1,3 +1,4 @@
+import {StressTest} from './StressTest'
 import {useEffect,useMemo,useState} from 'react'
 import {ArrowRight, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Code2, FlaskConical, Layers, ListFilter, Play, ScanSearch, ShieldAlert, TriangleAlert, X} from 'lucide-react'
 import {asset,count,format,pad, type Session,type Row,type Focus,type Pane} from './data'
@@ -124,6 +125,7 @@ function Audit({session,rows,focus,index,showCode,testId}:PanelProps){
           <div><b>{observed.length===known.length&&known.length?`Reward gaps: ${before} → ${after}`:`${known.length-after} / ${known.length} outcomes matched`}</b>
             <span>{known.length?`${known.length} checked · ${rows.length-known.length} unverified`:'No known outcomes. See the replay values.'}</span></div>
         </div>
+        <StressTest session={session}/>
         <div className="test-table"><div><span>Rollout</span><span>Original</span><span>Revised</span><span>Match</span></div>
           {rows.map((r,i)=><button key={i} onClick={()=>focus(i)} className={i===index?'chosen':''}>
             <span>{pad(i+1)}</span><span>{r.payout!==undefined?format(r.payout):'—'}</span><span>{format(runs[i].reward)}</span>

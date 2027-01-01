@@ -178,3 +178,29 @@ test('the external baseline is traceable and includes all frozen rows',()=>{
   assert.deepEqual(wilson(0,0),[0,1])
   assert.ok(.66<s.interval[0]&&s.interval[1]<.96)
 })
+
+import {regression, runChallenge} from '../shared/challenge.js'
+test('held-out simulation includes failures that disappear between sparse samples',()=>{
+  const total=[0,0,0]
+  for(const example of examples){
+    const stress=read('public/examples/'+example.id+'/challenges.json')
+    const check=contracts[example.id]
+    const sparse=runChallenge(stress,12,check,example.threshold)
+    const dense=runChallenge(stress,120,check,example.threshold)
+    assert.equal(sparse.length,8)
+    assert.equal(sparse.filter(s=>s.success).length,3)
+    assert.equal(sparse[0].name,'Brief vibration')
+    assert.equal(sparse[0].after,true)
+    assert.equal(dense[0].after,false)
+    total[0]+=sparse.filter(s=>s.before).length
+    total[1]+=sparse.filter(s=>s.after).length
+    total[2]+=dense.filter(s=>s.after).length
+    for(const [cases,errors] of [[sparse,1],[dense,0]] as const){
+      const file=regression(check,cases)
+      const r=spawnSync('python3',['-'],{input:file,encoding:'utf8'})
+      assert.equal(r.status,errors,r.stdout+r.stderr)
+      assert.ok(r.stdout.includes((8-errors)+'/8 matched'))
+    }
+  }
+  assert.deepEqual(total,[14,3,0])
+})

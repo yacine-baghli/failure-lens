@@ -141,7 +141,10 @@ export function RolloutStrip({session,rows,focus,index}:{session:Session;rows:Ro
       {list.map(r=>{
         const i=r.index
         const ep=session.batch.episodes[i]
-        return <button key={i} className={'rollout-tile'+(i===index?' selected':'')} onClick={()=>focus(i)}
+        return <button key={i} className={'rollout-tile'+(i===index?' selected':'')} onClick={()=>{
+            focus(i)
+            if(window.matchMedia('(max-width: 900px)').matches)document.querySelector('.playback')?.scrollIntoView({block:'start'})
+          }}
           aria-label={`Open ${ep.name}, ${labels[i]}`} aria-pressed={i===index}>
           <div className="rollout-img">
             {session.example?<img src={asset(session.example.id,`${i+1}.webp`)} loading="lazy" alt=""/>:
