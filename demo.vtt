@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.792
+Watch the orange cube. This robot earns a perfect score.
+
+00:00:03.833 --> 00:00:05.917
+But the gripper never lets go.
+
+00:00:05.958 --> 00:00:12.042
+The reward only checks horizontal distance. Hovering pays just as much as a real placement.
+
+00:00:12.083 --> 00:00:17.417
+Failure Lens groups six attempts by what actually went wrong. Two failed at release.
+
+00:00:17.458 --> 00:00:20.833
+Click another failure and jump straight to the early drop.
+
+00:00:20.875 --> 00:00:24.583
+Here the policy gets full credit for moving the wrong object.
+
+00:00:24.625 --> 00:00:28.583
+And this drawer springs open after the reward has already peaked.
+
+00:00:28.625 --> 00:00:36.167
+This public replay uses simulator measurements. Live video judging requires an authorized Gemini server.
+
+00:00:36.208 --> 00:00:42.292
+In Gemini mode, one request marks visible breakdowns. A second checks the final state.
+
+00:00:42.333 --> 00:00:48.875
+Neither sees the payout. Only then does Gemini inspect the reward, group failures and write checks.
+
+00:00:48.917 --> 00:00:53.500
+For the cube, require release, correct placement and half a second at rest.
+
+00:00:53.542 --> 00:00:58.917
+On these six attempts, both false wins disappear. Both real successes still pass.
+
+00:00:58.958 --> 00:01:05.333
+Now try eight unseen variations. At twelve readings a second, one failure still slips through.
+
+00:01:05.375 --> 00:01:11.500
+Switch to one hundred twenty. A fifty millisecond vibration appears between the original samples.
+
+00:01:11.542 --> 00:01:15.458
+What should we train next? Vary how long the gripper takes to open.
+
+00:01:15.500 --> 00:01:20.333
+Export a Python check and run it on new attempts before increasing the difficulty.
+
+00:01:20.375 --> 00:01:25.875
+We also replayed published Gemini scores on twenty-four human-verified videos.
+
+00:01:25.917 --> 00:01:30.958
+Nineteen of twenty-two decisions matched. Both false successes were near misses.
+
+00:01:31.000 --> 00:01:37.542
+Find the mistake. Test the fix. Spend the next training run on the skill that matters.
+
