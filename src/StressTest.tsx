@@ -2,7 +2,7 @@ import {useEffect,useMemo,useState} from 'react'
 import {Check,Download,LoaderCircle,ScanSearch,X} from 'lucide-react'
 import {Modal} from './Dialog'
 import {regression,runChallenge,type StressSet} from '../shared/challenge'
-import {asset,download,format,type Session} from './data'
+import {activeCheck,asset,download,format,type Session} from './data'
 
 function PulsePlot({stress,hz,limit}:{stress:StressSet;hz:number;limit:number}){
   const speed=stress.columns.indexOf('speed_mps')
@@ -28,7 +28,7 @@ function PulsePlot({stress,hz,limit}:{stress:StressSet;hz:number;limit:number}){
 
 function Experiment({stress,session}:{stress:StressSet;session:Session}){
   const [hz,setHz]=useState(12),[selected,setSelected]=useState(0)
-  const check=session.report.audit.check
+  const check=activeCheck(session)
   const attempts=useMemo(()=>runChallenge(stress,hz,check,session.batch.threshold),[stress,hz,check,session])
   const before=attempts.filter(r=>r.before).length,after=attempts.filter(r=>r.after).length
   const current=attempts[selected]

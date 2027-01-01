@@ -13,7 +13,7 @@ Built from scratch for [Google DeepMind × Cerebral Valley’s New Year hackatho
 ## Try it in 20 seconds
 
 1. Open [Pick & place](https://yacine-baghli.github.io/failure-lens/#place). Play rollout 01. At 4.50 s the cube stops above the tray, still in the gripper. Select **Compare** to play the failed hover beside a successful release with an identical payout.
-2. Close the comparison and click **Test reward fix**. The original distance reward pays two failures. The revised check rejects both and retains the two successful placements.
+2. Close the comparison and click **Test reward fix**. The original distance reward pays two failures. The revised check rejects both and retains the two successful placements. Open **Edit fix** and select **Only check horizontal alignment** to bring both errors back. Cancel to keep the original fix.
 3. Click **Stress-test on 8 new variations**. A 50 ms vibration escapes the check at 12 Hz. Switch to **120 Hz** to catch it. Download the tests to reproduce both results.
 4. Under **Curriculum**, open **Practice timed releases**. Test the check on existing rollouts, then download Python for new trials.
 

@@ -4,10 +4,10 @@ import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {AlertCircle,ArrowUpRight,Check,CheckCheck,Code2,Copy,Download,FileJson,FileVideo,FileUp,LoaderCircle,Monitor,ShieldCheck,Sparkles,X} from 'lucide-react'
 import type {Check as Program, Observation} from '../shared/types'
 import {python,results,signals} from '../shared/checks'
-import {contracts,localCheck} from '../shared/reference'
-import {base,download,readDraft,repository,type Session,type Draft} from './data'
+import {localCheck} from '../shared/reference'
+import {activeCheck,base,download,readDraft,repository,type Session,type Draft} from './data'
 
-export function Modal({title,subtitle,onClose,children,wide=false,size}:{title:string;subtitle?:string;onClose:()=>void;children:ReactNode;wide?:boolean;size?:'compare'|'demo'}){
+export function Modal({title,subtitle,onClose,children,wide=false,size}:{title:string;subtitle?:string;onClose:()=>void;children:ReactNode;wide?:boolean;size?:'compare'|'editor'}){
   const ref=useRef<HTMLDialogElement>(null)
   useEffect(()=>{
     const el=ref.current!; el.showModal()
@@ -45,9 +45,11 @@ export function CodeModal({source,close,session}:{source:ProgramInfo;close:()=>v
 export function ExportModal({session,close}:{session:Session;close:()=>void}){
   const {batch,report,example}=session
   const stem=example?.id||'rollout'
-  const tests=results(batch,report).flatMap(row=>row.success===null?[]:[{samples:row.trace,success:row.success}])
+  const check=activeCheck(session)
+  const replayed=results(batch,report,check)
+  const tests=replayed.flatMap(row=>row.success===null?[]:[{samples:row.trace,success:row.success}])
   function reportDownload(){
-    const full={title:session.title,source:session.source,batch,report,replay:results(batch,report)}
+    const full={title:session.title,source:session.source,batch,report,replay:replayed,rewardCheck:check,checkSource:session.manualCheck?'manual':'proposal'}
     download(stem+'-report.json',JSON.stringify(full,null,2),'application/json')
   }
   function pack(){
@@ -57,15 +59,16 @@ export function ExportModal({session,close}:{session:Session;close:()=>void}){
   }
   function trajectory(){
     const log={task:batch.task,threshold:batch.threshold,rewardFn:batch.rewardFn,
-      signals:signals(batch,report.observation),check:example?contracts[example.id]:report.audit.check,
-      episodes:batch.episodes.map((ep,i)=>({name:ep.name,success:ep.success,samples:report.observation.metrics.length?results(batch,report)[i].trace:ep.samples}))}
+      signals:signals(batch,report.observation),check,
+      episodes:batch.episodes.map((ep,i)=>({name:ep.name,success:ep.success,samples:report.observation.metrics.length?replayed[i].trace:ep.samples}))}
     download(stem+'-traces.json',JSON.stringify(log,null,2),'application/json')
   }
   return <Modal title="Export analysis" subtitle="Take the measurements and checks back to your training loop." onClose={close}>
+    {session.manualCheck&&<p className="edit-export">Reward files use your edit. The full report includes the original proposal.</p>}
     <div className="export-options">
       <button onClick={reportDownload}><FileJson/><span><b>Full report</b>JSON · evidence, outcomes, events and replay</span><Download/></button>
-      <button onClick={()=>download('reward.py',python(report.audit.check))}><Code2/><span><b>Revised reward</b>Python · success check and bounded reward</span><Download/></button>
-      {tests.length>0&&<button onClick={()=>download('test_reward.py',regression(report.audit.check,tests))}><Code2/><span><b>Reward regression tests</b>Python · check {tests.length} decided outcomes against the fix</span><Download/></button>}
+      <button onClick={()=>download('reward.py',python(check))}><Code2/><span><b>Revised reward</b>Python · success check and bounded reward</span><Download/></button>
+      {tests.length>0&&<button onClick={()=>download('test_reward.py',regression(check,tests))}><Code2/><span><b>Reward regression tests</b>Python · check {tests.length} decided outcomes against the fix</span><Download/></button>}
       <button onClick={pack}><FileJson/><span><b>Training curriculum</b>JSON · parameters, levels and Python checks</span><Download/></button>
       <button onClick={trajectory}><FileJson/><span><b>Trajectory logs</b>JSON · timestamped signals and terminal labels</span><Download/></button>
     </div>

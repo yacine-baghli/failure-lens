@@ -1,11 +1,12 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {Demo} from './Demo'
+import {RewardEditor} from './RewardEditor'
 import {Compare} from './Compare'
 import {CirclePlay,Columns2,AlertTriangle, ArrowUpRight, BookOpen,ChartNoAxesColumn,Check,ChevronDown,Clock3,Download,FlaskConical,LayoutGrid,LoaderCircle,RefreshCw,ScanSearch,ShieldCheck,Sparkles,Upload, X} from 'lucide-react'
 import {EXAMPLES} from '../shared/input'
 import {results} from '../shared/checks'
 import {contracts,telemetryReport} from '../shared/reference'
-import type {Report} from '../shared/types'
+import type {Report,Check as Program} from '../shared/types'
 import {base,asset,repository,loadExample,includesAI,requestAnalysis,titles,count,type Draft,type Page,type Session,type Pane} from './data'
 import {CodeModal,ExportModal,ProgressModal,UploadModal,Modal,type ActivityInfo,type ProgramInfo} from './Dialog'
 import {RolloutStrip,Viewer,type Cue} from './Viewer'
@@ -50,9 +51,9 @@ function Choose({session,choose}:{session:Session;choose:(id:string)=>void}){
   </div>
 }
 
-function Workspace({session,choose,live,rerun,onReplace}:{session:Session;choose:(id:string)=>void;live:boolean;rerun:()=>void;onReplace:(report:Report)=>void}){
+function Workspace({session,choose,live,rerun,onReplace,onEdit}:{session:Session;choose:(id:string)=>void;live:boolean;rerun:()=>void;onReplace:(report:Report)=>void;onEdit:(check?:Program)=>void}){
   const {batch,report,example}=session
-  const rows=useMemo(()=>results(batch,report),[batch,report])
+  const rows=useMemo(()=>results(batch,report,session.manualCheck),[batch,report,session.manualCheck])
   const initial=rows.find(r=>r.falseWin)??rows.find(r=>r.events.length)??rows[0]
   const pos=example?.id==="place"?5.08:example?.posterTime??initial.events[0]?.start??0
   const [cue,setCue]=useState<Cue>({i:initial.index,t:pos,play:false,preview:true})
@@ -70,6 +71,7 @@ function Workspace({session,choose,live,rerun,onReplace}:{session:Session;choose
     }
   },[rows,batch,example,report,cue.i])
   const row=rows[cue.i]
+  const [editing,setEditing]=useState(false)
   const [compare,setCompare]=useState(false)
   const [notice,setNotice]=useState('')
   const [testId,setTest]=useState(0)
@@ -95,8 +97,8 @@ function Workspace({session,choose,live,rerun,onReplace}:{session:Session;choose
           setCompare(true)
         }}><Columns2 size={16}/><span>Compare</span></button>}
         <button className="secondary export-button" aria-label="Export" title="Export" onClick={()=>setExport(true)}><Download size={16}/><span>Export</span></button>
-        {live?<button className="primary" onClick={rerun}><Sparkles size={16}/>{session.source==='live'?'Reanalyze':'Run with Gemini'}</button>
-          :<button className="primary" onClick={showReplay}><FlaskConical size={16}/>Test reward fix</button>}
+        {live&&<button className="secondary gemini-action" onClick={rerun}><Sparkles size={16}/>{session.source==='live'?'Reanalyze':'Run with Gemini'}</button>}
+        <button className="primary" onClick={showReplay}><FlaskConical size={16}/>Test reward fix</button>
       </div>
     </div>
     <div className="layout">
@@ -110,13 +112,16 @@ function Workspace({session,choose,live,rerun,onReplace}:{session:Session;choose
           <span><Clock3 size={13}/>{batch.episodes[cue.i].duration.toFixed(1)} s · {example?'Simulation':session.playback[cue.i]?'Video':'Log'}</span>
         </div>
       </div>
-      <Panels {...{session,rows,pane,setPane,focus,open,setOpen,testId}} index={cue.i} showCode={(name,rules,reward)=>setCode({name,rules,reward})}/>
+      <Panels edit={()=>{focus(cue.i,time);setEditing(true)}} {...{session,rows,pane,setPane,focus,open,setOpen,testId}} index={cue.i} showCode={(name,rules,reward)=>setCode({name,rules,reward})}/>
     </div>
     <RolloutStrip session={session} rows={rows} focus={focus} index={cue.i}/>
     {(available.length>1||!example)&&<section className="example-bottom"><h2>Explore examples</h2>
       <div>{available.map((id,i)=><button key={id} onClick={()=>choose(id)} aria-pressed={id===example?.id}><img src={asset(id,'1.webp')} loading="lazy" alt=""/>
         <div><strong>{titles[id]}</strong><span>{['Horizontal distance','Object identity','Peak closure'][i]}</span></div>
         {id===example?.id?<Check size={16}/>:<ArrowUpRight size={16}/>}</button>)}</div></section>}
+    {editing&&<RewardEditor session={session} rows={rows} close={()=>setEditing(false)} apply={check=>{
+      onEdit(check);setEditing(false);setPane('audit');setTest(n=>n+1)
+    }}/>}
     {compare&&<Compare session={session} rows={rows} index={cue.i} close={()=>setCompare(false)}/>}
     {code&&<CodeModal source={code} session={session} close={()=>setCode(null)}/>}
     {exporting&&<ExportModal session={session} close={()=>setExport(false)}/>}
@@ -214,14 +219,15 @@ export default function App(){
         return f?URL.createObjectURL(f):''
       })
       replace({batch:draft.batch,report,playback,source:ai?'live':'local',files:draft.files,title:'Uploaded rollouts'})
-    } else if(current)replace({...current,report,source:'live'})
+    } else if(current)replace({...current,report,source:'live',manualCheck:undefined})
     setLastDraft(undefined)
   }
   const start=()=>{setError('');setLastDraft(undefined);setUpload(true)}
   return <>
     <Header page={page} go={go} open={start}/>
     {page==='workspace'?session?<Workspace key={revision} session={session} choose={choose} live={live}
-      onReplace={report=>replace({...session,report,source:'local'})}
+      onEdit={manualCheck=>setSession({...session,manualCheck})}
+      onReplace={report=>replace({...session,report,source:'local',manualCheck:undefined})}
       rerun={()=>analyze(session.example?undefined:{batch:session.batch,files:session.files??[],check:undefined})}/>:
       <div className="shell loading">{loading?<><LoaderCircle size={22} className="spin"/>Loading rollouts…</>:<button className="secondary" onClick={()=>choose('place')}><RefreshCw size={16}/>Reload example</button>}</div>:
       page==='demo'?<Demo choose={choose}/>:page==='evaluation'?<Evaluation choose={choose}/>:<Method live={live} choose={choose}/>}

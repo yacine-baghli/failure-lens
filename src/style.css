@@ -611,3 +611,46 @@ b,strong{font-weight:610}
 @media(max-width:900px){.watch{padding-top:26px}.watch-grid{grid-template-columns:1fr}.chapters button{min-height:44px;font-size:14px}.header nav{gap:12px}.head-inner{gap:15px}}
 @media(max-width:680px){.head-inner{gap:0}.header nav{gap:4px}.header nav button{gap:4px}.watch-title{margin-bottom:17px}.watch-screen{border-radius:10px}}
 @media(max-width:425px){.header nav button svg{display:none}.header nav button{font-size:12.5px}}
+
+/* Test a candidate without changing outcome labels. */
+.run-actions{flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;max-width:100%}
+.run-actions .gemini-action{color:var(--violet);background:#f3f2ff;border-color:#d6d1ff}
+.rule-head{flex-wrap:wrap}
+.rule-head .rule-actions{margin:0}
+.editor-modal{width:min(965px,calc(100vw - 32px))}
+.edit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.edit-rules{max-height:min(540px,calc(100dvh - 270px));overflow:auto;padding:4px 13px 4px 4px}
+.edit-rules .inline-rule,.edit-rules .fine-print{margin-top:6px}
+.shortcut{background:#f3f1ff;padding:13px 16px;border-radius:10px;margin-bottom:14px}
+.shortcut strong{display:block;margin-bottom:3px}
+.edit-preview{padding-top:6px;min-width:0}
+.edit-table>div{display:grid;grid-template-columns:.7fr 1fr 1fr 1fr;align-items:center;padding:10px 15px;font:13px var(--mono);gap:7px;border-top:1px solid var(--border)}
+.edit-table>div:first-child{font:500 13px Geist;color:var(--sub);background:var(--soft)}
+.edit-table span:last-child{text-align:right}
+.edit-table span svg{margin-left:8px}
+.edit-warning,.edit-export{margin:10px 0 14px;padding:10px 12px;border-radius:8px;font-size:13px;color:#a3402b;background:#fff2ef;overflow-wrap:anywhere}
+.edit-export{background:#f3f1ff;color:var(--violet)}
+.edit-actions>.text-link{margin-right:auto}
+@media(max-width:900px){.run-actions{justify-content:flex-start}}
+@media(max-width:800px){
+  .edit-grid{display:flex;flex-direction:column;gap:16px}
+  .edit-grid>div{width:100%}.edit-rules{max-height:none;overflow:visible;padding:0}
+  .edit-table>div,.edit-table>div:first-child{font-size:11px;gap:3px;padding:8px 6px}
+  .edit-table span svg{margin-left:2px;width:11px}
+  .edit-actions{flex-wrap:wrap}
+}
+@media(max-width:505px){
+  .edit-actions>.text-link{width:100%;justify-content:flex-start}
+  .run-actions .gemini-action{order:3}
+}
+@media(max-width:380px){.rule-head .small-action{padding-inline:7px;gap:4px;font-size:11px}.rule-head h3{font-size:13px}}
+/* Decimal thresholds must remain readable even when the screen is narrow. */
+@media(max-width:540px){
+  .inline-rule .expression{display:grid;grid-template-columns:1fr minmax(90px,1.5fr) auto}
+  .expression select:first-child{grid-column:1 / -1;grid-row:1}
+  .expression select:nth-child(2),.expression input{width:100%;margin-top:0}
+  .expression .icon-btn{margin:0}
+  .timing input{width:77px}
+  .edit-rules .inline-rule{margin-top:9px}
+}
+@media(max-height:500px){.edit-rules{max-height:none}}

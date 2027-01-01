@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {Activity, Info} from 'lucide-react'
 import {replay} from '../shared/checks'
-import {format, type Row,type Session, type Focus} from './data'
+import {activeCheck,format, type Row,type Session, type Focus} from './data'
 
 type Pair=[number,number]
 function interpolate(data:Pair[],t:number){
@@ -26,7 +26,8 @@ export function Timeline({session,row,time,focus,patched}:{session:Session,row:R
     const readings=session.report.observation.readings[row.index]
     const collected:Pair[]=episode.samples.filter(s=>s.reward!==undefined).map(s=>[s.t,s.reward!])
     const progress:Pair[]=readings.trace.map(s=>[s.t,s.progress/100])
-    const fixed:Pair[]=patched?row.trace.map((s,i)=>[s.t,replay(row.trace.slice(0,i+1),session.report.audit.check).reward]):[]
+    const check=activeCheck(session)
+    const fixed:Pair[]=patched?row.trace.map((s,i)=>[s.t,replay(row.trace.slice(0,i+1),check).reward]):[]
     const lines=[
       {name:'Reward',color:'#6450eb',points:collected},
       patched?{name:'Revised reward',color:'#069e85',points:fixed}:{name:'Task progress',color:'#079b83',points:progress}

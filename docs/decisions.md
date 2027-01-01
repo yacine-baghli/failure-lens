@@ -20,3 +20,4 @@
 - Published the remaining drawer clips and verified all 15 videos. Compare two attempts on the same clock. Select an opposite outcome with the closest final payout so teams can inspect the exact conditions a reward overlooks.
 - Added a captioned 101-second walkthrough and a time-coded shot list. Recorded real workspace controls, and ran the exported check on the six original traces. The explanation of the Gemini calls is a diagram.
 - Rechecked the dedicated project. Google returned `403 PERMISSION_DENIED` for the project’s free tier. Live deployment and a direct benchmark still require billing access.
+- Keep proposed and edited rewards separate. Replaying a manually weakened rule changes the reward and exports without changing the original evidence or outcomes.

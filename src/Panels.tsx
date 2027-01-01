@@ -1,14 +1,14 @@
 import {StressTest} from './StressTest'
 import {useEffect,useMemo,useState} from 'react'
-import {ArrowRight, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Code2, FlaskConical, Layers, ListFilter, Play, ScanSearch, ShieldAlert, TriangleAlert, X} from 'lucide-react'
-import {asset,count,format,pad, type Session,type Row,type Focus,type Pane} from './data'
+import {Pencil,ArrowRight, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Code2, FlaskConical, Layers, ListFilter, Play, ScanSearch, ShieldAlert, TriangleAlert, X} from 'lucide-react'
+import {activeCheck,asset,count,format,pad, type Session,type Row,type Focus,type Pane} from './data'
 import {describeRule,replay} from '../shared/checks'
 import type {Check as Program,Issue,Lesson} from '../shared/types'
 
 export type ShowProgram=(name:string,rules:Program,reward:boolean)=>void
 interface PanelProps {
   session:Session;rows:Row[];index:number;focus:Focus;pane:Pane;setPane:(pane:Pane)=>void
-  showCode:ShowProgram;testId:number;open:number;setOpen:(index:number)=>void
+  showCode:ShowProgram;edit:()=>void;testId:number;open:number;setOpen:(index:number)=>void
 }
 
 function ModeImage({session,issue}:{session:Session;issue:Issue}){
@@ -87,13 +87,15 @@ function ProgramButtons({title,check,showCode,withReward=false}:{title:string;ch
   return <button className="small-action" onClick={()=>showCode(title,check,withReward)}><Code2 size={15}/>View Python</button>
 }
 
-function Audit({session,rows,focus,index,showCode,testId}:PanelProps){
+function Audit({session,rows,focus,index,showCode,testId,edit}:PanelProps){
   const {batch,report}=session
   const plan=report.audit
+  const check=activeCheck(session)
   const [showSource,setShowSource]=useState(false)
-  const [runs,setRuns]=useState<ReturnType<typeof replay>[]|null>(null)
+  const [tested,setTested]=useState(false)
+  const runs=tested||testId>0?rows.map(r=>r.fixed):null
   const [scoreMode,setScoreMode]=useState(false)
-  useEffect(()=>{if(testId>0){setRuns(rows.map(r=>replay(r.trace,plan.check)));setScoreMode(true)}},[testId,rows,plan])
+  useEffect(()=>{if(testId>0){setTested(true);setScoreMode(true)}},[testId,rows,check])
   const observed=rows.filter(r=>r.success!==null&&r.payout!==undefined)
   const known=rows.filter(r=>r.success!==null)
   const before=observed.filter(r=>r.falseWin||r.missedWin).length
@@ -113,10 +115,12 @@ function Audit({session,rows,focus,index,showCode,testId}:PanelProps){
     {batch.rewardFn&&<div className="collapsible"><button onClick={()=>setShowSource(!showSource)} aria-expanded={showSource}>
       <Code2 size={14}/>Original reward function <ChevronDown size={14}/></button>
       {showSource&&<pre>{batch.rewardFn}</pre>}</div>}
-    <div className="rule-head"><h3>Proposed fix</h3><ProgramButtons title="Revised reward" check={plan.check} withReward showCode={showCode}/></div>
-    <p className="explain">{plan.correction}</p>
+    <div className="rule-head"><h3>{session.manualCheck?'Edited fix':'Proposed fix'}</h3><div className="rule-actions">
+      <button className="small-action" onClick={edit}><Pencil size={14}/>Edit fix</button>
+      <ProgramButtons title="Revised reward" check={check} withReward showCode={showCode}/></div></div>
+    <p className="explain">{session.manualCheck?`Your check requires ${count(check.length,'condition')}. Open Edit fix to restore the original proposal.`:plan.correction}</p>
     <div className="tests">
-      <button className="primary wide" onClick={()=>{setRuns(rows.map(r=>replay(r.trace,plan.check)));setScoreMode(true)}}>
+      <button className="primary wide" onClick={()=>{setTested(true);setScoreMode(true)}}>
         <FlaskConical size={16}/>{runs?'Run tests again':`Test fix on ${count(rows.length,'rollout')}`}
       </button>
       {runs&&<div className="test-body" role="status">
@@ -135,7 +139,7 @@ function Audit({session,rows,focus,index,showCode,testId}:PanelProps){
     </div>
     <div className="collapsible rules"><button aria-expanded={scoreMode} onClick={()=>setScoreMode(!scoreMode)}>
       <ScanSearch size={15}/>Check breakdown <ChevronDown size={14}/></button>
-      {scoreMode&&plan.check.map((rule,k)=><div className="rule" key={k}>{row.fixed.conditions[k]?<Check className="success-text" size={14}/>:<X className="danger-text" size={14}/>}{describeRule(rule)}</div>)}
+      {scoreMode&&check.map((rule,k)=><div className="rule" key={k}>{row.fixed.conditions[k]?<Check className="success-text" size={14}/>:<X className="danger-text" size={14}/>}{describeRule(rule)}</div>)}
     </div>
     <p className="caveat">{plan.caution} {session.source==='local'&&!session.example&&'Matching your own conditions does not independently validate the task.'}</p>
   </div>

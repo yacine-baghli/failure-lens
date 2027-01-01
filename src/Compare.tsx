@@ -3,7 +3,7 @@ import { ArrowRight, Check, Pause, Play, RotateCcw, ScanSearch, X } from 'lucide
 import { comparisonPeer, sampleAt } from '../shared/compare'
 import { describeRule, signals } from '../shared/checks'
 import { Modal } from './Dialog'
-import { asset, format, type Session, type Row } from './data'
+import { activeCheck, asset, format, type Session, type Row } from './data'
 
 function Footage({session, row, time, playing}: {session: Session; row: Row; time: number; playing: boolean}) {
   const {index, trace} = row
@@ -85,7 +85,7 @@ export function Compare({session, rows, index, close}: {session: Session; rows:R
   const opposite = a.success !== null && b.success !== null && a.success !== b.success
   const same = a.payout !== undefined && a.payout === b.payout
   const event = a.events[0] ?? b.events[0]
-  const all = report.audit.check.map((rule,k) => ({rule,k}))
+  const all = activeCheck(session).map((rule,k) => ({rule,k}))
   const differing = all.filter(({k}) => a.fixed.conditions[k] !== b.fixed.conditions[k])
   const conditions = differing.length ? differing : all
   const source = session.example ? 'Simulator outcomes' :

@@ -1,5 +1,6 @@
 import {test,expect,type Page} from '@playwright/test'
 import {readFileSync} from 'node:fs'
+import {spawnSync} from 'node:child_process'
 
 const open=async(page:Page)=>{
   await page.goto('./')
@@ -254,3 +255,66 @@ for(const width of [320,1440]) {
     await expect(page.locator('.target')).toContainText('No release')
   })
 }
+
+test('an edited reward changes the replay and exports but leaves the labels and original proposal fixed', async ({page})=>{
+  await open(page)
+  await button(page,'Reward audit').click()
+  await button(page,'Edit fix').click()
+  await button(page,'Only check horizontal alignment').click()
+  const modal=page.getByRole('dialog')
+  await expect(modal.getByRole('status')).toContainText('0 → 2 mismatches')
+  await expect(modal.locator('.edit-warning')).toContainText('01, 02')
+  const goal=page.getByLabel('Goal value',{exact:true})
+  await goal.fill('')
+  await expect(modal.getByRole('alert')).toContainText('numeric target')
+  await expect(button(page,'Apply & test')).toBeDisabled()
+  await goal.fill('.062')
+  await button(page,'Apply & test').click()
+  await expect(page.locator('.test-summary')).toContainText('2 → 2')
+  await expect(page.locator('.outcome')).toHaveText('Failed')
+  await button(page,'Compare rollouts').click()
+  await expect(modal.locator('.compare-scores b')).toHaveText(['1.00','1.00','1.00','1.00'])
+  await page.keyboard.press('Escape')
+  await button(page,'Export').click()
+  async function download(text:string){
+    const pending=page.waitForEvent('download')
+    await modal.getByRole('button').filter({hasText:text}).click()
+    return readFileSync(await (await pending).path(),'utf8')
+  }
+  const report=JSON.parse(await download('Full report'))
+  expect(report.checkSource).toBe('manual')
+  expect(report.report.audit.check).toHaveLength(5)
+  expect(report.rewardCheck).toHaveLength(1)
+  const revised=await download('Revised reward')
+  const sample=report.batch.episodes[0].samples
+  const result=spawnSync('python3',['-'],{encoding:'utf8',input:revised+'\nprint(reward('+JSON.stringify(sample)+'))\n'})
+  expect(result.status).toBe(0)
+  expect(result.stdout.trim()).toBe('1.0')
+  const regress=spawnSync('python3',['-'],{encoding:'utf8',input:await download('Reward regression tests')})
+  expect(regress.status).toBe(1)
+  expect(regress.stdout).toContain('4/6 matched')
+  await button(page,'Close').click()
+  await button(page,'Edit fix').click()
+  await button(page,'Restore proposal').click()
+  await button(page,'Apply & test').click()
+  await expect(page.locator('.test-summary')).toContainText('2 → 0')
+  await expect(page.locator('.score-row')).toContainText('0.09')
+})
+
+test('a drawer shortcut can be rejected on mobile before applying changes',async({page})=>{
+  await page.setViewportSize({width:320,height:800})
+  await page.goto('./#drawer')
+  await button(page,'Reward audit').click()
+  await button(page,'Edit fix').click()
+  await button(page,'Accept a single closed frame').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('status')).toContainText('2 false successes')
+  const number=dialog.getByLabel('Goal value',{exact:true})
+  await expect(number).toHaveValue('0.005')
+  expect(await number.evaluate(n=>n.clientWidth)).toBeGreaterThan(75)
+  expect(await dialog.evaluate(d=>d.scrollWidth-d.clientWidth)).toBe(0)
+  await button(page,'Cancel').click()
+  await expect(page.locator('.rule-head')).toContainText('Proposed fix')
+  await button(page,'Test fix on 4 rollouts').click()
+  await expect(page.locator('.test-summary')).toContainText('2 → 0')
+})

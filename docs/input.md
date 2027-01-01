@@ -62,6 +62,14 @@ Attach a two-second `drawer.mp4` for this example or omit the `video` field. Vid
 - **Rewards** can be negative or unnormalized. The terminal `reward` is compared with `threshold` using `>=`. For a sum-of-rewards objective, log the cumulative return so far. Provide a formula as plain text in `rewardFn`. The app never executes it. Without recorded payout it cannot measure a reward gap.
 - **Checks** in the input are used by the local interpreter. A server run generates its own proposal from the task and measurements. A JSON rule list is a conjunction of 1–10 conditions using `==`, `>`, `>=`, `<` or `<=`. `last` tests the last measurement, `ever` requires at least one, and `always` tests them all. `tail` requires a positive duration in seconds, including the observation immediately before or at the start of the hold. This assumes a zero-order hold and does not establish continuity between samples.
 
+## Try a change without relabeling
+
+In **Reward audit → Edit fix**, the left side controls the proposed check. The right side replays each change on the recorded measurements. The original outcome column stays fixed. The proposal column shows the original check's score and the draft column shows the candidate's score. A false success means a failed attempt earned full credit. Review cases remain outside the mismatch count.
+
+Try **Only check horizontal alignment** in Pick & place. Rollouts 01 and 02 now earn 1.00 even though the gripper never opens. Click **Apply & test** to inspect and export that failing case. Reopen the editor, click **Restore proposal**, then **Apply & test** to restore the original. Use the separate stress trials to look for a remaining blind spot. The shortcuts are intentionally incomplete rules for the simulated tasks.
+
+Changes stay in this browser session until you change batches, reload or replace the analysis. The applied check updates reward replay, side-by-side comparison, stress trials and reward exports. The failure map and curriculum keep their original evidence. The full JSON includes the original proposal at `report.audit.check`, the applied `rewardCheck`, and `checkSource` set to `proposal` or `manual`. Download the trajectory log for later local use.
+
 ## Exports and interpretation
 
 **Full report** includes the inputs except media bytes, measurements, labels, per-event evidence, model usage and scores. **Trajectory logs** produces JSON for reanalysis without videos. **Training curriculum** includes parameters, ordered levels and Python success functions. **Revised reward** is a standalone module. **Reward regression tests** freezes decided outcomes and the input readings in a runnable file. Review labels before treating them as training targets.
