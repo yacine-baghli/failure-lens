@@ -62,6 +62,8 @@ BASE_URL=https://your-service.run.app/ npm run test:ui
 BASE_URL=https://your-service.run.app/ npm run test:ui -- --browser=webkit
 ```
 
+For a separate rate-limit test, set the server key locally, build, and run `node scripts/check-limit.mjs`. The script binds a temporary server to loopback with the quota bucket disabled and the project allowance set to zero. It clears the key from the test process before launching any browsers. Chromium verifies exhausted project allowance. WebKit verifies the per-connection limit. Each test reopens a sample and runs it locally without inference.
+
 These browser tests use the deterministic examples and local upload flow. They do not replace the live inference check. Select **Local checks** if a test server offers Gemini. Configure the Pages source once as the root of `gh-pages` on GitHub. `npm run pages` builds with `VITE_STATIC=1` and pushes only compiled web files. Rebuild with `npm run build` before starting the full server again.
 
 Keep the selected service, its secrets, permissions and limits available through judging. The Pages site has no scheduled shutdown. Keep the hosting account and repository active. No automation changes billing or submits the project.

@@ -27,6 +27,7 @@ export function parseBatch(data:unknown,files:FileInfo[]=[]):Batch{
   if(Array.isArray(data))data={episodes:[{samples:data}]}
   expect(record(data),'Use a JSON object or an array of timestamped samples.')
   const task=string(data.task,600,'Task')
+  const criterion=string(data.criterion,650,'Completion criterion')
   const rewardFn=string(data.rewardFn,2000,'Reward function')
   const threshold=data.threshold??.8
   expect(number(threshold),'Provide a finite high-reward threshold.')
@@ -88,5 +89,5 @@ export function parseBatch(data:unknown,files:FileInfo[]=[]):Batch{
         'Include the same state signals at every timestep of every rollout in this batch.')
     } else expect(ep.video,'A log needs at least one state channel besides reward and time.')
   }
-  return {task,rewardFn,threshold,signals,episodes}
+  return {task,...(criterion&&{criterion}),rewardFn,threshold,signals,episodes}
 }

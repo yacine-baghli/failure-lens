@@ -9,6 +9,7 @@ export type Rollout = {
 }
 export type Batch = {
   task: string
+  criterion?: string
   rewardFn?: string
   threshold: number
   signals: Record<string, string>

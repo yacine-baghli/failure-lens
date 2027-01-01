@@ -15,7 +15,7 @@ export const ruleSchema=z.object({
 })
 const check=z.array(ruleSchema).min(1).max(10)
 const lesson=z.object({title,variation:sentence,parameter:title,levels:z.array(title).min(2).max(6),rationale:sentence,check})
-const proposalSchema=z.object({
+export const proposalSchema=z.object({
   clusters:z.array(z.object({label:title,description:sentence,events:z.array(z.string()).min(1).max(30),lesson})).max(8),
   next:z.array(lesson).max(2),
   audit:z.object({cause:sentence,correction:sentence,caution:sentence,check})
@@ -42,7 +42,7 @@ export function validateProposal(batch:Batch,judgement:Judgement,raw:unknown):Pr
       seen.add(id)
     }
   }
-  if(events.length!==seen.size || (!events.length&&!plan.next.length))invalid()
+  if(events.length!==seen.size || (!events.length&&!plan.next.length) || (events.length&&plan.next.length))invalid()
   const checks=[plan.audit.check,...plan.clusters.map(c=>c.lesson.check),...plan.next.map(l=>l.check)]
   for(const rules of checks)for(const rule of rules){
     if(!Object.hasOwn(channels,rule.signal))invalid()
@@ -59,7 +59,7 @@ export async function synthesize(judge:Judge,batch:Batch,judgement:Judgement):Pr
   const sensorMap=signals(batch,obs)
   const labels=outcomes(batch,judgement)
   const input={
-    task:batch.task||obs.task,criterion:obs.criterion,
+    task:batch.task||obs.task,criterion:batch.criterion||obs.criterion,
     channels:sensorMap,source:obs.metrics.length?'estimated visual predicates':'trajectory sensors',
     rewardSource:batch.rewardFn||null,highRewardThreshold:batch.threshold,
     issues:incidents(batch,judgement),

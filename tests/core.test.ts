@@ -136,6 +136,7 @@ test('reward, labels, names, policy, example path and reward source stay out of 
     assert.ok(!text.includes('Rollout 01'))
     assert.ok(!text.includes('/examples/'))
     assert.ok(text.includes(batch.task))
+    assert.equal(JSON.parse(parts[0].text!).criterion,batch.criterion)
   }
   assert.deepEqual(thin([1,2,3,4,5],3),[1,3,5])
 })

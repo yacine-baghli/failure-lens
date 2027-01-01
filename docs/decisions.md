@@ -21,3 +21,5 @@
 - Added a captioned 101-second walkthrough and a time-coded shot list. Recorded real workspace controls, and ran the exported check on the six original traces. The explanation of the Gemini calls is a diagram.
 - Rechecked the dedicated project. Google returned `403 PERMISSION_DENIED` for the project’s free tier. Live deployment and a direct benchmark still require billing access.
 - Keep proposed and edited rewards separate. Replaying a manually weakened rule changes the reward and exports without changing the original evidence or outcomes.
+- Pass the task’s explicit tolerances into both reward-blind requests. Keep the [provider schema compact](https://aistudio.google.com/docs/structured-output#simplifying-complex-schemas) and enforce the bounds and episode timing on return. A malformed report leaves the previous workspace intact.
+- Verified zero-allowance and connection limits with a configured loopback server, plus local upload recovery on Chromium and WebKit. These requests stop before inference.

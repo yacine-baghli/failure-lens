@@ -56,7 +56,7 @@ export async function createApp(development=false){
     }
     const data=await readInputs(req.body)
     req.body=null
-    if(signal.aborted)return
+    signal.throwIfAborted()
     await claim()
     signal.throwIfAborted()
     res.status(200).set({

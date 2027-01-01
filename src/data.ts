@@ -1,5 +1,6 @@
 import {MAX_BYTES,parseBatch,InputError,EXAMPLES} from '../shared/input'
 import {contracts,telemetryReport} from '../shared/reference'
+import {completeReport,readAnalysisStream} from '../shared/stream'
 import {results} from '../shared/checks'
 import type {Check,Example,Report,StreamMessage,Batch,Media,Issue} from '../shared/types'
 
@@ -48,8 +49,15 @@ export async function loadExample(id:string):Promise<Session>{
   })) as [Example,Box[][]]
   let saved:Report|undefined
   if(import.meta.env.VITE_SAVED?.split(',').includes(id)){
-    const response=await fetch(asset(id,'report.json')).catch(()=>undefined)
-    if(response?.ok)saved=await response.json()
+    try{
+      const response=await fetch(asset(id,'report.json'),{signal:AbortSignal.timeout(8000)})
+      if(response.ok){
+        const candidate=await response.json()
+        if(completeReport(candidate,batch.episodes.length))saved=candidate
+      }
+    }catch{
+      // The measured traces below remain usable if a cached report is unavailable.
+    }
   }
   const report=saved??telemetryReport(batch,contracts[id],batch)
   const item:Session={batch,example:batch,boxes,title:batch.title,
@@ -106,25 +114,17 @@ async function serialize(file:File){
 
 export async function requestAnalysis(input:{example:string}|Draft,onMessage:(m:StreamMessage)=>void,signal:AbortSignal):Promise<Report>{
   const body='example' in input?input:{batch:input.batch,files:await Promise.all(input.files.map(serialize))}
-  const res=await fetch(base('api/analyze'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal})
-  if(!res.ok || !res.body) {
-    const info=await res.json().catch(()=>({}))
-    throw Error(info.message||'The analysis server is unavailable. You can still run checks locally.')
-  }
-  const reader=res.body.pipeThrough(new TextDecoderStream()).getReader()
-  let buffer=''
-  while(true){
-    const {done,value}=await reader.read()
-    if(done)break
-    buffer+=value
-    const lines=buffer.split('\n')
-    buffer=lines.pop()??''
-    for(const line of lines.filter(Boolean)){
-      const msg:StreamMessage=JSON.parse(line)
-      if(msg.type==='error')throw Error(msg.message)
-      if(msg.type==='result')return msg.report
-      onMessage(msg)
+  const deadline=AbortSignal.timeout(235_000)
+  try{
+    const res=await fetch(base('api/analyze'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.any([signal,deadline])})
+    if(!res.ok || !res.body) {
+      const info=await res.json().catch(()=>({}))
+      throw Error(info.message||'The analysis server is unavailable. You can still run checks locally.')
     }
+    return await readAnalysisStream(res.body,onMessage)
+  }catch(error){
+    if(deadline.aborted)throw Error('The analysis timed out. Try a shorter clip or run local checks.')
+    if(!signal.aborted&&error instanceof TypeError)throw Error('The analysis connection was interrupted. Check your connection or run local checks.')
+    throw error
   }
-  throw Error('The analysis stream ended early. Please try again.')
 }

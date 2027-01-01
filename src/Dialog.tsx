@@ -58,7 +58,7 @@ export function ExportModal({session,close}:{session:Session;close:()=>void}){
       signals:signals(batch,report.observation),tasks:tasks.map(t=>({...t,python:python(t.check,false)}))},null,2),'application/json')
   }
   function trajectory(){
-    const log={task:batch.task,threshold:batch.threshold,rewardFn:batch.rewardFn,
+    const log={task:batch.task,criterion:batch.criterion,threshold:batch.threshold,rewardFn:batch.rewardFn,
       signals:signals(batch,report.observation),check,
       episodes:batch.episodes.map((ep,i)=>({name:ep.name,success:ep.success,samples:report.observation.metrics.length?replayed[i].trace:ep.samples}))}
     download(stem+'-traces.json',JSON.stringify(log,null,2),'application/json')

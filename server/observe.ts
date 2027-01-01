@@ -6,9 +6,9 @@ import {AnalysisError, type Judge} from './gemini.js'
 
 const percentage=z.number().min(0).max(100)
 const seconds=z.number().min(0)
-const sentence=z.string().min(1).max(650)
+const sentence=z.string().trim().min(1).max(650)
 const verdict = z.object({
-  id:z.number().int().min(0),outcome:sentence,probability:percentage
+  id:z.number().int().min(0).max(5),outcome:sentence,probability:percentage
 })
 const measure = z.object({
   key:z.string().regex(/^[a-z][a-z0-9_]{0,29}$/), definition:sentence,
@@ -18,7 +18,7 @@ const issue = z.object({
   evidence:sentence, cause:sentence, recovered:z.boolean(),
 })
 const tracePoint=z.object({t:seconds,progress:percentage,values:z.array(z.number().min(0).max(1)).max(4)})
-const observationSchema=z.object({
+export const observationSchema=z.object({
   task:sentence,
   criterion:sentence,
   metrics:z.array(measure).max(4),
@@ -27,9 +27,9 @@ const observationSchema=z.object({
     events:z.array(issue).max(5),
   })).min(1).max(6),
 })
-const reviewSchema=z.object({reviews:z.array(verdict).min(1).max(6)})
+export const reviewSchema=z.object({reviews:z.array(verdict).min(1).max(6)})
 
-const common=`Every input episode is independent and starts at t=0. Report exactly one reading per supplied zero-based numeric id. All times are decimal seconds. Judge the specified task, including each required object, direction, contact, release and final state. Do not add requirements. When the user specifies no task, infer the most plausible one and say so. Do not assume a successful demonstration. A near miss, partial completion, an object still in the grasp when placement requires release, or momentary transit through a required resting state is incomplete. Conversely, do not penalize incidental actions or camera motion. Separate a recovered error from terminal failure.
+const common=`Every input episode is independent and starts at t=0. Report exactly one reading per supplied zero-based numeric id. All times are decimal seconds. When a criterion is provided it defines completion, including every threshold, time window and unit. Preserve that specification exactly. Judge the specified task, including each required object, direction, contact, release and final state. Do not add requirements. When the user specifies no task, infer the most plausible one and say so. Do not assume a successful demonstration. A near miss, partial completion, an object still in the grasp when placement requires release, or momentary transit through a required resting state is incomplete. Conversely, do not penalize incidental actions or camera motion. Separate a recovered error from terminal failure.
 For outcome, give a concrete, short final-state observation. Set probability to your estimated chance (0 to 100) the whole task succeeded at the end. Use 50 for genuinely unverifiable outcomes. Resolve borderline cases using explicit measurements if available. Do not rely on elapsed time or apparent intent.`
 
 const observePrompt=common+`
@@ -47,7 +47,7 @@ export function thin<T>(rows:T[], n:number):T[]{
 // Only task observations cross this boundary. Never expose the payout, label,
 // filenames, example identifiers, or generating policy to either judge.
 export function blindInput({batch,media}:Inputs):Part[]{
-  const parts:Part[]=[{text:JSON.stringify({task:batch.task||null,signals:batch.signals})}]
+  const parts:Part[]=[{text:JSON.stringify({task:batch.task||null,criterion:batch.criterion||null,signals:batch.signals})}]
   for (const [id,ep] of batch.episodes.entries()){
     const clip=media[id]
     const keys=Object.keys(batch.signals)
@@ -72,26 +72,37 @@ function ordered<T extends {id:number}>(arr:T[],n:number):T[]{
 export async function observe(judge:Judge,inputs:Inputs):Promise<Observation>{
   const n=inputs.batch.episodes.length
   const data=await judge.ask(observePrompt,blindInput(inputs),observationSchema,2200+n*1150)
+  return prepareObservation(inputs.batch,data)
+}
+
+export function prepareObservation(batch:Inputs['batch'],data:z.infer<typeof observationSchema>):Observation{
+  const n=batch.episodes.length
+  if(batch.criterion) data.criterion=batch.criterion
   data.readings=ordered(data.readings,n)
-  const needMetrics=Object.keys(inputs.batch.signals).length===0
+  const needMetrics=Object.keys(batch.signals).length===0
   if(!needMetrics) data.metrics=[]
   const names=new Set(data.metrics.map(m=>m.key))
   if(needMetrics && (names.size<1 || names.size!==data.metrics.length || [...names].some(k=>reserved.test(k)))){
     throw new AnalysisError(502,'The video judge could not identify measurable signals. Try adding a task description or log.')
   }
   for(const [i,r] of data.readings.entries()){
-    const dur=inputs.batch.episodes[i].duration
-    const clamp=(t:number)=>Math.min(dur,Math.round(t*1000)/1000)
+    const dur=batch.episodes[i].duration
+    const clamp=(t:number)=>{
+      if(t>dur+.05) throw new AnalysisError(502,'A reported observation fell outside the clip. Please retry with shorter, aligned episodes.')
+      return Math.min(dur,Math.round(t*1000)/1000)
+    }
     const unique=new Map<number,typeof r.trace[number]>()
     for(const p of r.trace){
       if(needMetrics && p.values.length!==data.metrics.length) throw new AnalysisError(502,'Incomplete visual measurements. Try analyzing this clip again.')
-      p.t=p.t<=.025?0:p.t>=dur-.025?dur:clamp(p.t)
+      p.t=clamp(p.t)
+      p.t=p.t<=.025?0:p.t>=dur-.025?dur:p.t
       if(!needMetrics)p.values=[]
       unique.set(p.t,p)
     }
     r.trace=[...unique.values()].sort((a,b)=>a.t-b.t)
     if(r.trace.length<2) throw new AnalysisError(502,'Insufficient time points in the model response. Try a longer clip.')
     for(const e of r.events){
+      if(e.end<e.start) throw new AnalysisError(502,'A reported interval ended before its onset. Please retry the analysis.')
       e.start=clamp(e.start); e.end=clamp(Math.max(e.start,e.end))
     }
     if(r.probability<50&&!r.events.some(e=>!e.recovered)){

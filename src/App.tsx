@@ -172,6 +172,7 @@ export default function App(){
     loadExample(id).then(value=>{if(tag===seq.current)replace(value)}).catch(e=>setError(e.message)).finally(()=>{if(tag===seq.current)setLoading(false)})
   }
   function go(p:Page){
+    seq.current++;setLoading(false)
     window.location.hash=p==='workspace'?(session?.example?.id??'workspace'):p
     setPage(p)
     window.scrollTo({top:0})
@@ -187,29 +188,32 @@ export default function App(){
   useEffect(()=>{
     const route=readRoute()
     if(route.page==='workspace')choose(route.example??'place')
-    if(includesAI)fetch(base('api/health')).then(r=>r.json()).then(s=>setLive(!!s.live)).catch(()=>setLive(false))
+    if(includesAI)fetch(base('api/health'),{signal:AbortSignal.timeout(10000)}).then(r=>r.json()).then(s=>setLive(!!s.live)).catch(()=>setLive(false))
   },[])
 
   async function analyze(draft?:Draft,ai=true){
     const current=session
+    seq.current++;setLoading(false)
     if(!current&&!draft)return
     let report:Report
     if(ai){
       const control=new AbortController()
       controller.current=control
       setProgress({detail:'Preparing the batch',step:0});setError('');setUpload(false)
-      if(draft)setLastDraft(draft)
+      setLastDraft(draft)
       try{
         report=await requestAnalysis(draft??{example:current!.example!.id},m=>{
+          if(control.signal.aborted||controller.current!==control)return
           if(m.type==='progress')setProgress(old=>({...old,step:m.step,detail:m.detail}))
           if(m.type==='observations')setProgress(old=>({...old!,observation:m.observation}))
         },control.signal)
       }catch(e){
         if(!control.signal.aborted)setError((e as Error).message)
         return
-      }finally{if(controller.current===control)setProgress(undefined)}
+      }finally{if(controller.current===control){controller.current=null;setProgress(undefined)}}
       if(control.signal.aborted)return
     }else{
+      setError('')
       report=telemetryReport(draft!.batch,draft!.check)
       setUpload(false)
     }

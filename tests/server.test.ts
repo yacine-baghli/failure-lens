@@ -82,3 +82,69 @@ test('upstream errors provide recovery advice without returning server details',
   }
   assert.equal(safeError(new SyntaxError()).code,502)
 })
+
+import {providerSchema} from '../server/gemini.js'
+import {observationSchema, prepareObservation, reviewSchema} from '../server/observe.js'
+import {proposalSchema,ruleSchema} from '../server/pipeline.js'
+import {readAnalysisStream,completeReport} from '../shared/stream.js'
+import {contracts,telemetryReport} from '../shared/reference.js'
+import {parseBatch} from '../shared/input.js'
+import type {Example} from '../shared/types.js'
+
+test('compact wire schemas retain structure and strict output validation stays on the server',()=>{
+  for(const schema of [observationSchema,reviewSchema,proposalSchema]){
+    const wire=providerSchema(schema)
+    assert.equal(wire.type,'object')
+    assert.deepEqual(wire.required,Object.keys(wire.properties!))
+    assert.equal(wire.additionalProperties,false)
+    assert.doesNotMatch(JSON.stringify(wire),/"(maxItems|minItems|minimum|maximum|minLength|maxLength|pattern|\$schema)":/)
+    assert.match(JSON.stringify(wire),/Return [01]–\d+ entries/)
+  }
+  assert.equal(ruleSchema.safeParse({signal:'x',scope:'tail',value:0,op:'==',seconds:310}).success,false)
+  assert.equal(reviewSchema.safeParse({reviews:[]}).success,false)
+  assert.equal(reviewSchema.safeParse({reviews:[{id:0,probability:101,outcome:'Unchecked'}]}).success,false)
+})
+
+test('reported observations respect the task tolerances, episode ids and physical time range',()=>{
+  const raw=JSON.parse(readFileSync('public/examples/place/batch.json','utf8')) as Example
+  const reference=telemetryReport(raw,contracts.place,raw)
+  const batch=parseBatch({...raw,episodes:raw.episodes.slice(0,2).map(({samples,success})=>({samples,success}))})
+  const input={...reference.observation,criterion:'Inferred criterion',
+    readings:reference.observation.readings.slice(0,2).map(r=>({...r,trace:r.trace.slice(0,8),probability:0}))}
+  assert.ok(batch.criterion)
+  const observed=prepareObservation(batch,observationSchema.parse(input))
+  assert.equal(observed.criterion,raw.criterion)
+  assert.equal(observed.readings.length,2)
+  for (const change of [
+    (v:typeof input)=>{v.readings[0].trace[1].t=28},
+    (v:typeof input)=>{v.readings[0].events[0].end=1},
+    (v:typeof input)=>{v.readings[0].id=1},
+  ]) {
+    const copy=structuredClone(input)
+    change(copy)
+    assert.throws(()=>prepareObservation(batch,observationSchema.parse(copy)),AnalysisError)
+  }
+  assert.equal(completeReport(reference),false)
+})
+
+test('an interrupted stream recovers split UTF-8 progress and reports incomplete data cleanly',async()=>{
+  function stream(s:string){
+    const chunks=new TextEncoder().encode(s)
+    return new ReadableStream<Uint8Array>({start(controller){
+      for(const byte of chunks)controller.enqueue(new Uint8Array([byte]))
+      controller.close()
+    }})
+  }
+  const seen:string[]=[]
+  const progress=JSON.stringify({type:'progress',step:1,detail:'Inspecting frames · 1–3'})
+  await assert.rejects(readAnalysisStream(stream(progress+'\n{"type":"result","rep'),m=>{
+    if(m.type==='progress')seen.push(m.detail)
+  }),/incomplete/)
+  assert.deepEqual(seen,['Inspecting frames · 1–3'])
+  for(const value of ['','null','{}','{"type":"result","report":{}}','{"type":"observations","observation":{}}']){
+    await assert.rejects(readAnalysisStream(stream(value),()=>{}),/incomplete/)
+  }
+  await assert.rejects(readAnalysisStream(stream('{"type":"error","message":"Retry later."}'),()=>{}),/Retry later/)
+  assert.equal(safeError(Object.assign(new Error('Schema rejected: response schema too complex'),{status:400})).code,502)
+  assert.equal(safeError(new DOMException('deadline','TimeoutError')).code,504)
+})
