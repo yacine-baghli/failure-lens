@@ -234,3 +234,24 @@ test('violations at the start of a hold include the observation immediately befo
   const tooShort=telemetryReport(batch,[{...hold[0],seconds:3}])
   assert.equal(tooShort.clusters[0].label,'Insufficient duration')
 })
+
+import {comparisonPeer, sampleAt} from '../shared/compare.js'
+
+test('comparison pairs opposite outcomes at matched payout and never looks ahead', () => {
+  const [place] = examples
+  const rows = results(place,telemetryReport(place,contracts.place,place))
+  assert.deepEqual(rows.map((_,i)=>comparisonPeer(rows,i)), [4,5,5,5,0,1])
+  const mixed = [
+    {index:0,success:false,payout:0.9},
+    {index:1,success:null,payout:0.9},
+    {index:2,success:true},
+    {index:3,success:true,payout:0.8}
+  ]
+  assert.equal(comparisonPeer(mixed,0),3)
+  assert.equal(comparisonPeer(mixed.slice(0,3),0),2)
+  assert.equal(comparisonPeer(mixed.slice(0,1),0),undefined)
+  const samples = [{t:0,x:1},{t:.25,x:0},{t:.5,x:null}]
+  assert.equal(sampleAt(samples,.249)?.x,1)
+  assert.equal(sampleAt(samples,.25)?.x,0)
+  assert.equal(sampleAt(samples,1)?.x,null)
+})

@@ -17,3 +17,4 @@
 - Added 24 held-out motion variations at 120 Hz. An off-phase movement that 12 Hz logging misses makes sparse-sampling risk visible. Expose both the passing and failing Python regression tests.
 - Keep public usage bounded with per-IP and concurrency limits. The Cloud Run deployment reserves runs in a private bucket to avoid resetting the allowance on cold starts.
 - Added multi-condition local checks and explicit unknown state values. Missing visual endpoints cannot silently earn a sustained pass.
+- Published the remaining drawer clips and verified all 15 videos. Compare two attempts on the same clock. Select an opposite outcome with the closest final payout so teams can inspect the exact conditions a reward overlooks.

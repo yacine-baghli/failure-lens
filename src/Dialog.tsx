@@ -7,7 +7,7 @@ import {python,results,signals} from '../shared/checks'
 import {contracts,localCheck} from '../shared/reference'
 import {base,download,readDraft,repository,type Session,type Draft} from './data'
 
-export function Modal({title,subtitle,onClose,children,wide=false}:{title:string;subtitle?:string;onClose:()=>void;children:ReactNode;wide?:boolean}){
+export function Modal({title,subtitle,onClose,children,wide=false,size}:{title:string;subtitle?:string;onClose:()=>void;children:ReactNode;wide?:boolean;size?:'compare'|'demo'}){
   const ref=useRef<HTMLDialogElement>(null)
   useEffect(()=>{
     const el=ref.current!; el.showModal()
@@ -15,7 +15,7 @@ export function Modal({title,subtitle,onClose,children,wide=false}:{title:string
     document.body.style.overflow='hidden'
     return ()=>{document.body.style.overflow=old;el.close()}
   },[])
-  return <dialog className={wide?'dialog wide-modal':'dialog'} ref={ref} aria-label={title} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===ref.current)onClose()}}>
+  return <dialog className={'dialog'+(size?' '+size+'-modal':wide?' wide-modal':'')} ref={ref} aria-label={title} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===ref.current)onClose()}}>
     <div className="dialog-body">
       <div className="dialog-head"><div><h2>{title}</h2>{subtitle&&<p>{subtitle}</p>}</div>
         <button className="icon-btn" onClick={onClose} aria-label="Close"><X size={19}/></button>

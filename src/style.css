@@ -524,3 +524,62 @@ b,strong{font-weight:610}
  .stress-table button .bad-score{color:var(--red);font-weight:650}
  .stress-head .switcher{width:100%}
 }
+
+/* Two aligned clips, one playback clock. */
+.compare-modal{width:min(1100px,calc(100vw - 32px))}
+.compare-modal .dialog-head{margin-bottom:16px}
+.compare-controls,.compare-controls label,.compare-scores,.compare-transport,.compare-name,.compare-log>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.compare-controls{flex-wrap:wrap;margin-bottom:14px}
+.compare-controls label{min-width:0;font-size:13px;color:var(--sub);font-weight:510;white-space:nowrap}
+.compare-controls select{max-width:min(42vw,360px);padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:white;color:var(--ink);text-overflow:ellipsis}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare-side{min-width:0;border:1px solid var(--border);border-radius:13px;overflow:hidden;background:var(--soft);display:flex;flex-direction:column}
+.compare-name{padding:11px 16px;font-size:14px}
+.compare-name strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compare-name span{font-weight:600;font-size:13px}
+.compare-side video,.compare-log{background:#151928;width:100%;aspect-ratio:16/9;object-fit:contain}
+.compare-log{max-height:270px;aspect-ratio:auto;flex:1;padding:16px;color:#ced3e5;overflow:auto;font:13px var(--mono)}
+.compare-log>div{padding:7px 2px;overflow-wrap:anywhere}
+.compare-log b{color:#fff}
+.compare-scores{justify-content:center;gap:9%;padding:14px 8px;color:var(--sub);background:#fff}
+.compare-scores div{display:flex;gap:10px;align-items:center;font-size:13px}
+.compare-scores b{font-size:24px;letter-spacing:-.04em}
+.compare-transport{gap:19px;margin:19px 0}
+.compare-transport .primary{min-width:128px}
+.compare-transport input{flex:1;min-width:0;width:100%;margin:0;accent-color:var(--purple);cursor:pointer}
+.compare-transport span{font:13px var(--mono);white-space:nowrap}
+.compare-transport span span{color:var(--muted)}
+.compare-criteria>div{display:grid;align-items:center;grid-template-columns:2fr 1fr 1fr;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);font:13px var(--mono)}
+.compare-criteria>div:first-child{background:var(--soft);border-radius:8px 8px 0 0;font:550 13px Geist;color:var(--sub)}
+.compare-criteria span{overflow-wrap:anywhere}
+.compare-criteria span+span,.compare-criteria h3+span{text-align:right}
+.compare-criteria span svg{margin-left:8px}
+.compare-criteria p{margin-top:11px;color:var(--sub);font-size:12px}
+@media(max-width:1080px) and (min-width:901px){.run-actions .export-button span{display:none}}
+@media(max-width:740px){
+  .compare-grid{gap:8px}
+  .compare-name,.compare-scores{gap:5px;flex-wrap:wrap;font-size:12px;padding:8px}
+  .compare-name span,.compare-controls label,.compare-controls button{font-size:12px}
+  .compare-scores{justify-content:space-evenly}
+  .compare-scores div{flex-direction:column;font-size:11px;gap:0}
+  .compare-scores b{font-size:19px}
+  .compare-scores svg{width:13px}
+  .compare-transport{gap:9px;margin:12px 0}
+  .compare-transport .primary{min-width:0;padding:0 9px;gap:5px}
+  .compare-transport span{font-size:11px}
+  .compare-transport span span{display:none}
+  .compare-criteria>div{font-size:11px;padding:9px 3px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);gap:4px}
+  .compare-criteria>div:first-child,.compare-criteria h3{font-size:12px}
+  .compare-criteria span svg{margin-left:2px;width:12px}
+  .compare-log{font-size:11px;padding:6px}
+  .compare-log>div{display:block}.compare-log b{display:block}
+}
+@media(max-width:440px){
+  .run-actions .export-button span{display:none}
+  .run-actions .export-button{width:36px;padding:0}
+  .compare-name{flex-direction:column;align-items:start;gap:1px}
+  .compare-name strong{max-width:100%}
+  .compare-scores svg{display:none}
+  .compare-side{border-radius:9px}
+}
+@media(max-width:374px){.run-actions .compare-button span{display:none}.run-actions .compare-button{width:36px;padding:0}}

@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
-import {AlertTriangle, ArrowUpRight, BookOpen,ChartNoAxesColumn,Check,ChevronDown,Clock3,Download,FlaskConical,LayoutGrid,LoaderCircle,RefreshCw,ScanSearch,ShieldCheck,Sparkles,Upload, X} from 'lucide-react'
+import {Compare} from './Compare'
+import {Columns2,AlertTriangle, ArrowUpRight, BookOpen,ChartNoAxesColumn,Check,ChevronDown,Clock3,Download,FlaskConical,LayoutGrid,LoaderCircle,RefreshCw,ScanSearch,ShieldCheck,Sparkles,Upload, X} from 'lucide-react'
 import {EXAMPLES} from '../shared/input'
 import {results} from '../shared/checks'
 import {contracts,telemetryReport} from '../shared/reference'
@@ -68,6 +69,7 @@ function Workspace({session,choose,live,rerun,onReplace}:{session:Session;choose
     }
   },[rows,batch,example,report,cue.i])
   const row=rows[cue.i]
+  const [compare,setCompare]=useState(false)
   const [notice,setNotice]=useState('')
   const [testId,setTest]=useState(0)
   useEffect(()=>{
@@ -87,7 +89,11 @@ function Workspace({session,choose,live,rerun,onReplace}:{session:Session;choose
         <p>{batch.task||report.observation.task}</p>
       </div>
       <div className="run-actions">
-        <button className="secondary" onClick={()=>setExport(true)}><Download size={16}/>Export</button>
+        {rows.length>1&&<button className="secondary compare-button" aria-label="Compare rollouts" title="Compare two rollouts" onClick={()=>{
+          focus(cue.i,time)
+          setCompare(true)
+        }}><Columns2 size={16}/><span>Compare</span></button>}
+        <button className="secondary export-button" aria-label="Export" title="Export" onClick={()=>setExport(true)}><Download size={16}/><span>Export</span></button>
         {live?<button className="primary" onClick={rerun}><Sparkles size={16}/>{session.source==='live'?'Reanalyze':'Run with Gemini'}</button>
           :<button className="primary" onClick={showReplay}><FlaskConical size={16}/>Test reward fix</button>}
       </div>
@@ -110,6 +116,7 @@ function Workspace({session,choose,live,rerun,onReplace}:{session:Session;choose
       <div>{available.map((id,i)=><button key={id} onClick={()=>choose(id)} aria-pressed={id===example?.id}><img src={asset(id,'1.webp')} loading="lazy" alt=""/>
         <div><strong>{titles[id]}</strong><span>{['Horizontal distance','Object identity','Peak closure'][i]}</span></div>
         {id===example?.id?<Check size={16}/>:<ArrowUpRight size={16}/>}</button>)}</div></section>}
+    {compare&&<Compare session={session} rows={rows} index={cue.i} close={()=>setCompare(false)}/>}
     {code&&<CodeModal source={code} session={session} close={()=>setCode(null)}/>}
     {exporting&&<ExportModal session={session} close={()=>setExport(false)}/>}
     {evidence&&<Modal title="Evidence and provenance" onClose={()=>setEvidence(false)}>
