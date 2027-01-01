@@ -161,3 +161,32 @@ test('multiple local constraints combine dwell, terminal and ever checks on mobi
   await page.locator('.run-actions .primary').click()
   await expect(page.locator('.inspector .panel-title')).toBeInViewport()
 })
+
+for (const [id, title, event, count] of [
+  ['sort', 'Color sorting', 'Wrong object', 5],
+  ['drawer', 'Drawer closure', 'Drawer rebound', 4],
+] as const) {
+  test(`${title} opens from a direct link and each clip plays with its annotations`, async ({page}) => {
+    await page.goto('./#' + id)
+    await expect(page.getByRole('heading', {name: new RegExp(title)})).toBeVisible()
+    await expect(page.locator('.target')).toContainText(event)
+    await expect(page.locator('.rollout-tile')).toHaveCount(count)
+    for (let i = 0; i < count; ++i) {
+      const video = page.locator('.viewer video')
+      await page.locator('.rollout-tile').nth(i).click()
+      await expect(video).toHaveAttribute('src', new RegExp(`/${id}/${i+1}\\.mp4$`))
+      await expect(video).toHaveJSProperty('videoWidth', 1280, {timeout: 12000})
+      await expect(video).toHaveJSProperty('duration', 6)
+      await button(page,'Play').click()
+      await expect.poll(() => video.evaluate(v => (v as HTMLVideoElement).currentTime)).toBeLessThan(2)
+      await button(page,'Pause').click()
+    }
+    await button(page,'Reward audit').click()
+    await button(page,`Test fix on ${count} rollouts`).click()
+    await expect(page.locator('.test-summary')).toContainText('2 → 0')
+    await button(page,'Stress-test on 8 new variations').click()
+    await expect(page.locator('.stress-head')).toContainText('5 → 1')
+    await button(page,'120 Hz').click()
+    await expect(page.locator('.stress-head')).toContainText('5 → 0')
+  })
+}
