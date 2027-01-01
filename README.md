@@ -82,6 +82,8 @@ The first five papers below appeared in 2026. We adapted ideas from the papers. 
 
 **Human labels.** On a frozen 24-clip [RoboRewardBench](https://huggingface.co/datasets/teetone/RoboReward) sample, the app’s decision rule applied to [Stanford HELM’s published Gemini 3 Pro and Flash Preview predictions](https://crfm.stanford.edu/helm/robo-reward-bench/v0.0.1/#/leaderboard) agreed on **19 of 22 decisions** (86.4%, Wilson 95% interval 66.7–95.3%). Two clips went to review. Both false successes were near misses. This external baseline cannot establish the accuracy of the app’s Helium prompts, timing or explanations. See the [evaluation report](eval/README.md) for errors, single-judge comparisons and reproduction.
 
+**Larger comparison.** On the other 2,807 benchmark rows, the same rule agreed with human labels on 1,719 of 2,157 decisions (79.7%) and deferred 650. **399 of its 798 success calls were wrong.** Most rows describe failures. Compare agreement, coverage and balanced accuracy against each judge alone and an always-failure rule in the [interactive evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation). [Method and results](eval/README.md#larger-comparison)
+
 **Simulation.** We scripted and rendered an original desktop robot in Blender. A shared motion model drives the videos and telemetry. Simulator labels use a fixed task specification. The local check implements that same specification, so matching it is a regression test. A high payout on a failure establishes a specification gap. It cannot establish the policy’s intent.
 
 | Task | Proxy weakness | Main rollouts | High-paying failures | Successful trials |

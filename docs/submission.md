@@ -28,7 +28,9 @@ We built the app with OpenAI Codex assistance. The clips and telemetry come from
 
 ## Evaluation summary
 
-On a frozen set of 24 human-verified robot tasks, the consensus rule applied to published Gemini 3 Pro and Flash Preview grades agreed with 19 of 22 decisions. Two went to review. Both false successes were near misses. In 24 separate scripted stress trials, the original rewards disagreed with the simulator 14 times. The revised checks missed three brief disturbances at 12 Hz and caught all three at 120 Hz. These are separate experiments. [Protocol and individual errors](../eval/README.md) · [Simulation design](simulation.md)
+On a frozen set of 24 human-verified robot tasks, the consensus rule applied to published Gemini 3 Pro and Flash Preview grades agreed with 19 of 22 decisions. Two went to review. Both false successes were near misses. On the other 2,807 benchmark items the rule agreed on 1,719 of 2,157 decisions, deferred 650, and incorrectly accepted 399 of 798 predicted successes. These numbers describe the external benchmark.
+
+In 24 separate scripted stress trials, the original rewards disagreed with the simulator 14 times. The revised checks missed three brief disturbances at 12 Hz and caught all three at 120 Hz. These are separate experiments. [Protocol and individual errors](../eval/README.md) · [Simulation design](simulation.md)
 
 ## Disclosures
 

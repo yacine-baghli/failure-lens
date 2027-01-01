@@ -1,3 +1,4 @@
+import {Benchmark} from './Benchmark'
 import {useEffect,useState} from 'react'
 import {ArrowRight,ArrowUpRight,ChartNoAxesColumn,Check,Download,ExternalLink,Eye,Layers,ScanSearch,ShieldCheck,Sparkles,X} from 'lucide-react'
 import {statistics,type EvalRow} from '../shared/stats'
@@ -51,6 +52,7 @@ export function Evaluation({choose}:LearnProps){
         })}</tbody>
       </table>{items.length===0&&<p>No records in this filter.</p>}</div>
     </section>
+    <Benchmark/>
     <section className="reading">
       <h2>Scoring protocol</h2>
       <p>We fixed a seed of 20270101 and sampled 12 complete attempts (grade 5), six near misses (4) and two of each lower grade (1–3). Human-verified grades come from Lee et al., RoboReward, CC BY 4.0.</p>
