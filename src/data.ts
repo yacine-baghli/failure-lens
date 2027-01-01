@@ -2,7 +2,7 @@ import {MAX_BYTES,parseBatch,InputError,EXAMPLES} from '../shared/input'
 import {contracts,telemetryReport} from '../shared/reference'
 import {completeReport,readAnalysisStream} from '../shared/stream'
 import {results} from '../shared/checks'
-import type {Check,Example,Report,StreamMessage,Batch,Media} from '../shared/types'
+import type {Check,Example,Report,StreamMessage,Batch,Media,ReviewLabels} from '../shared/types'
 
 export const repository='https://github.com/yacine-baghli/failure-lens'
 export const titles:Record<string,string>={place:'Pick & place',sort:'Color sorting',drawer:'Drawer closure'}
@@ -24,6 +24,7 @@ export type Session={
   files?:File[]
   report:Report
   manualCheck?:Check
+  labels?:ReviewLabels
   source:'local'|'live'|'saved'
 }
 export const activeCheck=(session:Session)=>session.manualCheck??session.report.audit.check

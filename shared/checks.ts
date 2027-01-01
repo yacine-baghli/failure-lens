@@ -1,4 +1,4 @@
-import type { Batch, Check, Issue, Judgement, Observation, Report, Rule, Sample } from './types.js'
+import type { Batch, Check, Issue, Judgement, Observation, Report, ReviewLabels, Rule, Sample } from './types.js'
 
 export const opText:Record<Rule['op'],string>={'>=':'≥','<=':'≤','==':'=','>':'>','<':'<'}
 
@@ -155,19 +155,24 @@ export function incidents(batch:Batch,judge:Judgement):Issue[] {
   })
 }
 
-export function outcomes(batch:Batch,judge:Judgement){
+export function outcomes(batch:Batch,judge:Judgement,labels:ReviewLabels={}){
   return batch.episodes.map((ep,i)=>{
     const vote=decision(judge.observation.readings[i],judge.reviews[i])
-    const success=ep.success ?? (vote.uncertain ? null : vote.predicted)
+    const automatic=vote.uncertain?null:vote.predicted
+    const manual=labels[i]
+    const success=ep.success ?? (manual===undefined?automatic:manual)
+    const source=ep.success!==undefined?'provided':manual===null?'deferred':manual!==undefined?'human':
+      vote.uncertain?'abstained':vote.probability===null?'rule':'consensus'
     const payout=ep.samples.at(-1)?.reward
     const high=payout===undefined?null:payout>=batch.threshold
-    return {...vote,success,payout,high,falseWin:high===true&&success===false,missedWin:high===false&&success===true}
+    return {...vote,automatic,source,success,payout,high,falseWin:high===true&&success===false,missedWin:high===false&&success===true}
   })
 }
 
-export function results(batch:Batch,report:Report,check:Check=report.audit.check) {
+export function results(batch:Batch,report:Report,check:Check=report.audit.check,labels?:ReviewLabels) {
+  // Labels affect the outcome and payout, never the original event IDs or group membership.
   const events=incidents(batch,report)
-  return outcomes(batch,report).map((row,i)=>{
+  return outcomes(batch,report,labels).map((row,i)=>{
     const trace=measurements(batch,report.observation,i)
     const fixed=replay(trace,check)
     return {...row,trace,fixed,events:events.filter(e=>e.episode===i),index:i}

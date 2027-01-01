@@ -41,7 +41,7 @@ export function RewardEditor({session,rows,close,apply}:Props) {
   },[draft,rows])
   const original=useMemo(()=>rows.map(r=>replay(r.trace,proposal)),[rows,proposal])
   const known=rows.filter(r=>r.success!==null)
-  const independent=rows.filter(row=>batch.episodes[row.index].success!==undefined).length
+  const independent=rows.filter(row=>row.source==='provided'||row.source==='human').length
   const mistakes = (scores:typeof original,goal:boolean)=>known.filter(r=>r.success===goal && scores[r.index].success!==goal)
   const baseline=mistakes(original,false).length+mistakes(original,true).length
   const wins=preview.scores?mistakes(preview.scores,false):[]
@@ -89,8 +89,8 @@ export function RewardEditor({session,rows,close,apply}:Props) {
             })}
           </div>
         </div>}
-        <p className="fine-print">{example?'The simulator labels stay fixed.':independent===rows.length?'The supplied labels stay fixed.':
-          report.model?'Supplied labels and model decisions stay fixed. Check model decisions against independent evidence.':
+        <p className="fine-print">{example?'The simulator labels stay fixed.':independent===rows.length?'The explicit labels stay fixed.':
+          report.model?'Labels and model decisions stay fixed. Check model decisions against independent evidence.':
           'Unlabeled rollouts keep their original local verdicts. Matching them only checks consistency.'}
           {' '}Full credit requires every condition. Incomplete attempts earn at most 0.15.</p>
         {preview.scores&&wins.length>0&&<p className="edit-warning">

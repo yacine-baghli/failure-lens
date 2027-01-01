@@ -1,12 +1,13 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {Demo} from './Demo'
+import {ReviewOutcomes} from './Review'
 import {RewardEditor} from './RewardEditor'
 import {Compare} from './Compare'
 import {CirclePlay,Columns2,AlertTriangle, ArrowUpRight, BookOpen,ChartNoAxesColumn,Check,ChevronDown,Clock3,Download,FlaskConical,LayoutGrid,LoaderCircle,RefreshCw,ShieldCheck,Sparkles,Upload, X} from 'lucide-react'
 import {EXAMPLES} from '../shared/input'
 import {results} from '../shared/checks'
 import {contracts,telemetryReport} from '../shared/reference'
-import type {Report,Check as Program} from '../shared/types'
+import type {Report,ReviewLabels,Check as Program} from '../shared/types'
 import {base,asset,repository,loadExample,includesAI,requestAnalysis,titles,count,type Draft,type Page,type Session,type Pane} from './data'
 import {CodeModal,ExportModal,ProgressModal,UploadModal,Modal,type ActivityInfo,type ProgramInfo} from './Dialog'
 import {RolloutStrip,Viewer,type Cue} from './Viewer'
@@ -51,9 +52,9 @@ function Choose({session,choose}:{session:Session;choose:(id:string)=>void}){
   </div>
 }
 
-function Workspace({session,choose,live,rerun,onReplace,onEdit}:{session:Session;choose:(id:string)=>void;live:boolean;rerun:()=>void;onReplace:(report:Report)=>void;onEdit:(check?:Program)=>void}){
+function Workspace({session,choose,live,rerun,onReplace,onEdit,onReview}:{session:Session;onReview:(labels?:ReviewLabels)=>void;choose:(id:string)=>void;live:boolean;rerun:()=>void;onReplace:(report:Report)=>void;onEdit:(check?:Program)=>void}){
   const {batch,report,example}=session
-  const rows=useMemo(()=>results(batch,report,session.manualCheck),[batch,report,session.manualCheck])
+  const rows=useMemo(()=>results(batch,report,session.manualCheck,session.labels),[batch,report,session.manualCheck,session.labels])
   const initial=rows.find(r=>r.falseWin)??rows.find(r=>r.events.length)??rows[0]
   const pos=example?.id==="place"?5.08:example?.posterTime??initial.events[0]?.start??0
   const [cue,setCue]=useState<Cue>({i:initial.index,t:pos,play:false,preview:true})
@@ -72,6 +73,7 @@ function Workspace({session,choose,live,rerun,onReplace,onEdit}:{session:Session
   },[rows,batch,example,report,cue.i])
   const row=rows[cue.i]
   const [editing,setEditing]=useState(false)
+  const [reviewing,setReviewing]=useState(false)
   const [compare,setCompare]=useState(false)
   const [notice,setNotice]=useState('')
   const [testId,setTest]=useState(0)
@@ -112,13 +114,15 @@ function Workspace({session,choose,live,rerun,onReplace,onEdit}:{session:Session
           <span><Clock3 size={13}/>{batch.episodes[cue.i].duration.toFixed(1)} s · {example?'Simulation':session.playback[cue.i]?'Video':'Log'}</span>
         </div>
       </div>
-      <Panels selected={cue.incident} edit={()=>{focus(cue.i,time);setEditing(true)}} {...{session,rows,pane,setPane,focus,open,setOpen,testId}} index={cue.i} showCode={(name,rules,reward)=>setCode({name,rules,reward})}/>
+      <Panels selected={cue.incident} review={()=>{focus(cue.i,time);setReviewing(true)}} edit={()=>{focus(cue.i,time);setEditing(true)}} {...{session,rows,pane,setPane,focus,open,setOpen,testId}} index={cue.i} showCode={(name,rules,reward)=>setCode({name,rules,reward})}/>
     </div>
     <RolloutStrip session={session} rows={rows} focus={focus} index={cue.i}/>
     {(available.length>1||!example)&&<section className="example-bottom"><h2>Explore examples</h2>
       <div>{available.map((id,i)=><button key={id} onClick={()=>choose(id)} aria-pressed={id===example?.id}><img src={asset(id,'1.webp')} loading="lazy" alt=""/>
         <div><strong>{titles[id]}</strong><span>{['Horizontal distance','Object identity','Peak closure'][i]}</span></div>
         {id===example?.id?<Check size={16}/>:<ArrowUpRight size={16}/>}</button>)}</div></section>}
+    {reviewing&&<ReviewOutcomes session={session} rows={rows} index={cue.i} close={()=>setReviewing(false)}
+      apply={labels=>{onReview(labels);setReviewing(false);setNotice('Review applied · reward audit updated');setTimeout(()=>setNotice(''),3500)}}/>}
     {editing&&<RewardEditor session={session} rows={rows} close={()=>setEditing(false)} apply={check=>{
       onEdit(check);setEditing(false);setPane('audit');setTest(n=>n+1)
     }}/>}
@@ -141,6 +145,8 @@ function Workspace({session,choose,live,rerun,onReplace,onEdit}:{session:Session
           <p>{report.observation.readings[cue.i].outcome}</p>
           <p>{example?'These original Blender clips share a clock with the 12 Hz simulator telemetry. Failure labels and drills come from explicit task rules.':'The checks run locally on the supplied signals and conditions.'} This analysis made no model calls.</p>
         </>}
+        {row.source==='human'&&<p>Your review marks this attempt as {row.success?'successful':'failed'}. The original analysis remains unchanged.</p>}
+        {row.source==='deferred'&&<p>You marked this attempt unsure. It stays out of reward gaps and tests.</p>}
         <b>Reward gap</b><p>A gap occurs when the last logged payout crosses {formatThreshold(batch.threshold)} on an unsuccessful rollout, or stays below it on a success. A mismatch alone cannot establish intent.</p>
       </div>
     </Modal>}
@@ -222,7 +228,8 @@ export default function App(){
         const f=draft.files.find(file=>file.name===ep.video)
         return f?URL.createObjectURL(f):''
       })
-      replace({batch:draft.batch,report,playback,source:ai?'live':'local',files:draft.files,title:'Uploaded rollouts'})
+      replace({batch:draft.batch,report,playback,source:ai?'live':'local',files:draft.files,title:'Uploaded rollouts',
+        labels:draft.batch===current?.batch?current.labels:undefined})
     } else if(current)replace({...current,report,source:'live',manualCheck:undefined})
     setLastDraft(undefined)
   }
@@ -230,6 +237,7 @@ export default function App(){
   return <>
     <Header page={page} go={go} open={start}/>
     {page==='workspace'?session?<Workspace key={revision} session={session} choose={choose} live={live}
+      onReview={labels=>setSession({...session,labels})}
       onEdit={manualCheck=>setSession({...session,manualCheck})}
       onReplace={report=>replace({...session,report,source:'local',manualCheck:undefined})}
       rerun={()=>analyze(session.example?undefined:{batch:session.batch,files:session.files??[],check:undefined})}/>:

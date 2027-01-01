@@ -28,6 +28,7 @@ Each batch contains one task and up to six attempts. Attach video, a timestamped
 | Failure map | Onset, end, visible evidence, likely cause and recovery. Select a cluster or example to seek the video. | A ranked list of mechanisms with distinct affected rollout counts |
 | Reward audit | Terminal payout against the supplied label or judged outcome. Replay the proposed fix on every trace. | Python `success(rows)` and `reward(rows)`, a runnable regression file and a JSON report |
 | Curriculum | One environment change per failure mode, parameter settings from easy to hard and a test on existing traces | JSON with task instructions, levels and standalone Python checks |
+| Outcome review | Original footage and measurements, with rewards hidden. Mark pass, fail or unsure for unlabeled uploads. | Local decisions with the original evidence preserved. Deferred outcomes stay out of regression tests. |
 | Evaluation | Agreements, errors, abstentions and links to human-verified examples | Individual scores, scoring protocol and reproducible scripts |
 
 ### Architecture

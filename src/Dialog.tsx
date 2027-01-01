@@ -46,10 +46,13 @@ export function ExportModal({session,close}:{session:Session;close:()=>void}){
   const {batch,report,example}=session
   const stem=example?.id||'rollout'
   const check=activeCheck(session)
-  const replayed=results(batch,report,check)
-  const tests=replayed.flatMap(row=>row.success===null?[]:[{samples:row.trace,success:row.success}])
+  const replayed=results(batch,report,check,session.labels)
+  const explicit=replayed.filter(r=>r.source==='human'||r.source==='provided')
+  const automatic=replayed.filter(r=>r.source==='rule'||r.source==='consensus')
+  const [labelsOnly,setLabelsOnly]=useState(explicit.length>0)
+  const tests=(labelsOnly?explicit:replayed).flatMap(row=>row.success===null?[]:[{samples:row.trace,success:row.success}])
   function reportDownload(){
-    const full={title:session.title,source:session.source,batch,report,replay:replayed,rewardCheck:check,checkSource:session.manualCheck?'manual':'proposal'}
+    const full={title:session.title,source:session.source,batch,report,replay:replayed,reviewLabels:session.labels??{},rewardCheck:check,checkSource:session.manualCheck?'manual':'proposal'}
     download(stem+'-report.json',JSON.stringify(full,null,2),'application/json')
   }
   function pack(){
@@ -60,11 +63,17 @@ export function ExportModal({session,close}:{session:Session;close:()=>void}){
   function trajectory(){
     const log={task:batch.task,criterion:batch.criterion,threshold:batch.threshold,rewardFn:batch.rewardFn,
       signals:signals(batch,report.observation),check,
-      episodes:batch.episodes.map((ep,i)=>({name:ep.name,success:ep.success,samples:report.observation.metrics.length?replayed[i].trace:ep.samples}))}
+      episodes:batch.episodes.map((ep,i)=>({name:ep.name,success:ep.success??session.labels?.[i]??undefined,samples:report.observation.metrics.length?replayed[i].trace:ep.samples}))}
     download(stem+'-traces.json',JSON.stringify(log,null,2),'application/json')
   }
   return <Modal title="Export analysis" subtitle="Take the measurements and checks back to your training loop." onClose={close}>
     {session.manualCheck&&<p className="edit-export">Reward files use your edit. The full report includes the original proposal.</p>}
+    {session.labels&&<p className="edit-export">The full report includes your review and the original findings. Trajectory logs keep explicit labels. Deferred outcomes stay out of regression tests.</p>}
+    {!!automatic.length&&!!explicit.length&&<label className="review-filter">
+      <input type="checkbox" checked={labelsOnly} onChange={e=>setLabelsOnly(e.target.checked)}/>
+      Use only provided and reviewed labels for regression tests
+    </label>}
+    {!labelsOnly&&!!automatic.length&&<p className="fine-print">Tests include automatic verdicts. Review these outcomes before training.</p>}
     <div className="export-options">
       <button onClick={reportDownload}><FileJson/><span><b>Full report</b>JSON · evidence, outcomes, events and replay</span><Download/></button>
       <button onClick={()=>download('reward.py',python(check))}><Code2/><span><b>Revised reward</b>Python · success check and bounded reward</span><Download/></button>

@@ -1,6 +1,6 @@
 import {StressTest} from './StressTest'
 import {useEffect,useMemo,useState} from 'react'
-import {Pencil,ArrowRight, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Code2, FlaskConical, Layers, ListFilter, Play, ScanSearch, ShieldAlert, TriangleAlert, X} from 'lucide-react'
+import {ListChecks,Pencil,ArrowRight, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Code2, FlaskConical, Layers, ListFilter, Play, ScanSearch, ShieldAlert, TriangleAlert, X} from 'lucide-react'
 import {activeCheck,asset,count,format,pad, type Session,type Row,type Focus,type Pane} from './data'
 import {describeRule,replay} from '../shared/checks'
 import type {Check as Program,Issue,Lesson} from '../shared/types'
@@ -8,7 +8,7 @@ import type {Check as Program,Issue,Lesson} from '../shared/types'
 export type ShowProgram=(name:string,rules:Program,reward:boolean)=>void
 interface PanelProps {
   session:Session;rows:Row[];index:number;selected?:string;focus:Focus;pane:Pane;setPane:(pane:Pane)=>void
-  showCode:ShowProgram;edit:()=>void;testId:number;open:number;setOpen:(index:number)=>void
+  showCode:ShowProgram;edit:()=>void;review:()=>void;testId:number;open:number;setOpen:(index:number)=>void
 }
 
 function ModeImage({session,issue}:{session:Session;issue:Issue}){
@@ -19,7 +19,18 @@ function ModeImage({session,issue}:{session:Session;issue:Issue}){
     <ScanSearch size={24}/>}</div>
 }
 
-function MapView({session,rows,index,focus,setPane,open,setOpen,selected}:PanelProps){
+function ReviewLink({rows,review}:{rows:Row[];review:()=>void}){
+  const editable=rows.filter(row=>row.source!=='provided')
+  if(!editable.length)return null
+  const labeled=editable.filter(row=>row.source==='human').length
+  const deferred=editable.filter(row=>row.source==='deferred').length
+  return <div className="review-link">
+    <button className="text-link" onClick={review}><ListChecks size={16}/>Review outcomes</button>
+    <span>{labeled||deferred?`${labeled} labeled · ${deferred} unsure`:'Add your own labels'}</span>
+  </div>
+}
+
+function MapView({session,rows,index,focus,setPane,open,setOpen,selected,review}:PanelProps){
   const {report}=session
   const failed=rows.filter(r=>r.success===false).length,uncertain=rows.filter(r=>r.success===null).length
   const over=rows.filter(r=>r.falseWin),under=rows.filter(r=>r.missedWin)
@@ -44,6 +55,7 @@ function MapView({session,rows,index,focus,setPane,open,setOpen,selected}:PanelP
       <div><b>{report.clusters.length}</b><span>Failure modes</span></div>
       <div><b className={over.length+under.length?'danger-text':''}>{hasRewards?over.length+under.length:'—'}</b><span>Reward gaps</span></div>
     </div>
+    <ReviewLink rows={rows} review={review}/>
     {uncertain>0&&<p className="uncertain">{count(uncertain,'rollout')} awaiting review. Excluded from gap counts.</p>}
     {sorted.length>0?<><div className="modes-head"><h2>Failure modes</h2>
       <button onClick={()=>setOrder(o=>o==='time'?'frequency':'time')} title="Change sort order"><ListFilter size={14}/>{order==='frequency'?'By frequency':'By onset'}</button>
@@ -86,7 +98,7 @@ function MapView({session,rows,index,focus,setPane,open,setOpen,selected}:PanelP
         </div>
       })}
     </div></>:<div className="empty-card"><CircleCheck size={26}/><h3>No failure events detected</h3>
-      <p>{uncertain?'Check the uncertain outcomes against the source footage.':'Use the curriculum to stress-test these successes with harder variations.'}</p>
+      <p>{failed?'Your review marks a failed outcome. The original analysis did not localize a failure.':uncertain?'Check the uncertain outcomes against the source footage.':'Use the curriculum to stress-test these successes with harder variations.'}</p>
       <button className="text-link" onClick={()=>setPane('curriculum')}>See curriculum <ArrowRight size={14}/></button>
     </div>}
     {hasRewards&&<button className={'callout'+(!over.length&&!under.length?' neutral':'')} onClick={()=>{
@@ -106,7 +118,7 @@ function ProgramButtons({title,check,showCode,withReward=false}:{title:string;ch
   return <button className="small-action" onClick={()=>showCode(title,check,withReward)}><Code2 size={15}/>View Python</button>
 }
 
-function Audit({session,rows,focus,index,showCode,testId,edit}:PanelProps){
+function Audit({session,rows,focus,index,showCode,testId,edit,review}:PanelProps){
   const {batch,report}=session
   const plan=report.audit
   const check=activeCheck(session)
@@ -120,7 +132,8 @@ function Audit({session,rows,focus,index,showCode,testId,edit}:PanelProps){
   const before=observed.filter(r=>r.falseWin||r.missedWin).length
   const after=runs?known.filter(r=>runs[r.index].success!==r.success).length:0
   const row=rows[index]
-  const reference=batch.episodes[index].success!==undefined?(session.example?'Simulator':'Provided label'):report.model?'Judge consensus':'Logged check'
+  const reference=row.source==='human'||row.source==='deferred'?'Your review':row.source==='provided'?(session.example?'Simulator':'Provided label'):report.model?'Judge consensus':'Logged check'
+  const independent=rows.filter(r=>r.source==='human'||r.source==='provided').length
   return <div className="audit-view">
     <div className="panel-title"><h2>Reward audit</h2><span className="label">Rollout {pad(index+1)}</span></div>
     <div className="score-row">
@@ -130,7 +143,8 @@ function Audit({session,rows,focus,index,showCode,testId,edit}:PanelProps){
       <ArrowRight size={15}/>
       <div><span>Revised reward</span><strong className="violet">{format(row.fixed.reward)}</strong></div>
     </div>
-    <p className="explain">{plan.cause}</p>
+    <ReviewLink rows={rows} review={review}/>
+    <p className="explain">{session.labels&&<b>Before review · </b>}{plan.cause}</p>
     {batch.rewardFn&&<div className="collapsible"><button onClick={()=>setShowSource(!showSource)} aria-expanded={showSource}>
       <Code2 size={14}/>Original reward function <ChevronDown size={14}/></button>
       {showSource&&<pre>{batch.rewardFn}</pre>}</div>}
@@ -143,10 +157,11 @@ function Audit({session,rows,focus,index,showCode,testId,edit}:PanelProps){
         <FlaskConical size={16}/>{runs?'Run tests again':`Test fix on ${count(rows.length,'rollout')}`}
       </button>
       {runs&&<div className="test-body" role="status">
-        <div className={`test-summary ${after===0?'clean':''}`}>
-          {after===0?<CircleCheck size={18}/>:<CircleAlert size={18}/>}
-          <div><b>{observed.length===known.length&&known.length?`Reward gaps: ${before} → ${after}`:`${known.length-after} / ${known.length} outcomes matched`}</b>
-            <span>{known.length?`${known.length} checked · ${rows.length-known.length} unverified`:'No known outcomes. See the replay values.'}</span></div>
+        <div className={`test-summary ${after===0&&known.length?'clean':''}`}>
+          {after===0&&known.length?<CircleCheck size={18}/>:<CircleAlert size={18}/>}
+          <div><b>{!known.length?'No decided outcomes':observed.length===known.length?`Reward gaps: ${before} → ${after}`:`${known.length-after} / ${known.length} outcomes matched`}</b>
+            <span>{known.length?`${known.length} checked · ${rows.length-known.length} unverified`:'Review a rollout to add a label.'}</span>
+            {independent<known.length&&<span>{independent} explicit labels · {known.length-independent} automatic decisions</span>}</div>
         </div>
         <StressTest session={session}/>
         <div className="test-table"><div><span>Rollout</span><span>Original</span><span>Revised</span><span>Match</span></div>
@@ -160,7 +175,7 @@ function Audit({session,rows,focus,index,showCode,testId,edit}:PanelProps){
       <ScanSearch size={15}/>Check breakdown <ChevronDown size={14}/></button>
       {scoreMode&&check.map((rule,k)=><div className="rule" key={k}>{row.fixed.conditions[k]?<Check className="success-text" size={14}/>:<X className="danger-text" size={14}/>}{describeRule(rule)}</div>)}
     </div>
-    <p className="caveat">{plan.caution} {session.source==='local'&&!session.example&&'Matching your own conditions does not independently validate the task.'}</p>
+    <p className="caveat">{plan.caution} {session.source==='local'&&!session.example&&independent<known.length&&'Matching your own conditions does not independently validate the task.'}</p>
   </div>
 }
 

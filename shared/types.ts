@@ -52,6 +52,9 @@ export type Judgement = {
   observation: Observation
   reviews: Review[]
 }
+/** Absent means use the first decision. Null means a person deferred.
+ * These local choices never enter a model request. */
+export type ReviewLabels = Partial<Record<number,boolean|null>>
 
 export type Rule = {
   signal: string

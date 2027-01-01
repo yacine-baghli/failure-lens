@@ -69,6 +69,18 @@ When a condition must hold throughout a rollout or during its final seconds, loc
 
 Frequency counts affected rollouts. A contact fault that occurs eight times in one of two attempts counts as 1/2. The chart combines overlapping shaded intervals for readability. Individual times remain available in the map and full JSON report.
 
+## Review unlabeled outcomes
+
+In **Failure map** or **Reward audit**, use **Review outcomes** for uploads with missing labels. Choose an attempt and examine its original clip or recorded state. The panel hides the payout and automatic verdict until you make a choice. Remove any revealing text in the video or task description yourself. A reviewer who has already seen the workspace can still be influenced by its earlier conclusions.
+
+- **Pass** and **Fail** set a local label. The review panel shows where it agrees with the original decision. The comparison excludes automatic abstentions.
+- **Unsure** removes that attempt from gap counts and regression tests. **Reset** restores the original decision. **Cancel** discards unapplied edits. A label already in the input is locked.
+- **Apply review** updates the outcome, counts, replay and comparison. Failure events, the original diagnosis and the suggested curriculum stay unchanged. An incorrect automatic verdict does not imply a verified time or physical cause.
+
+The full JSON keeps the original inputs and findings, `reviewLabels` keyed by zero-based rollout index, and both the original automatic and effective outcome for each replay row. Null indicates a deliberate deferral. The trajectory export carries only explicit boolean labels. Reanalyzing a trajectory evaluates unlabeled attempts afresh. When explicit labels are available, exported regression tests default to those cases. A checkbox can include automatic decisions too. With only automatic decisions the tests check consistency.
+
+Review choices stay in this tab unless you download them. Reloading or switching batches clears them. A rerun on the same upload uses the original input. A file you export and upload later can contain your reviews as supplied labels.
+
 ## Try a change without relabeling
 
 In **Reward audit → Edit fix**, the left side controls the proposed check. The right side replays each change on the recorded measurements. The original outcome column stays fixed. The proposal column shows the original check's score and the draft column shows the candidate's score. A false success means a failed attempt earned full credit. Review cases remain outside the mismatch count.

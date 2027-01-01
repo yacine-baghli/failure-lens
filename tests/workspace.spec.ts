@@ -373,3 +373,104 @@ test('larger benchmark exposes the cost of deferrals and the always-failure base
   await expect(page.locator('.bench-caption')).toContainText('1,719 of 2,157')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320)
 })
+
+test('reviewed labels override the payout comparison, protect supplied labels and export reproducible decisions',async({page})=>{
+  await page.setViewportSize({width:320,height:760})
+  await open(page)
+  await button(page,'Upload').click()
+  if(await button(page,'Local checks').count())await button(page,'Local checks').click()
+  const data={
+    task:'Close the drawer and release it.',
+    check:[{signal:'gap_mm',op:'<=',value:5,scope:'last'}],
+    episodes:Array.from({length:4},(_,i)=>({
+      ...(i===2&&{success:true}),
+      samples:[{t:0,gap_mm:25,gripper_open:0,reward:0},{t:1,gap_mm:1,gripper_open:i===0?0:1,reward:1}]
+    }))
+  }
+  await page.locator('input[type=file]').setInputFiles({name:'review.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
+  await button(page,'Continue').click()
+  await button(page,'Review outcomes').click()
+  const modal=page.getByRole('dialog')
+  const choice=(name:string)=>modal.getByRole('button',{name,exact:true})
+  await expect(modal.locator('.review-signals')).not.toContainText('reward')
+  await expect(modal.locator('.review-verdict')).toHaveCount(0)
+  await choice('Previous measurement').click()
+  await expect(modal.locator('.review-signals')).toContainText('25')
+  await choice('Next measurement').click()
+  await choice('Fail').click()
+  await expect(modal.locator('.review-verdict')).toContainText('Original check · Pass')
+  await choice('Review rollout 02').click()
+  await choice('Unsure').click()
+  await choice('Review rollout 03').click()
+  await expect(modal).toContainText('Provided label · Pass')
+  await expect(choice('Fail')).toHaveCount(0)
+  await expect(modal.locator('.review-summary')).toContainText('1 of 3 labeled · 1 unsure')
+  expect(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
+  await choice('Apply review').click()
+  await expect(page.locator('.outcome')).toHaveText('Failed')
+  await expect(page.locator('.uncertain')).toContainText('1 rollout awaiting review')
+  await expect(page.locator('.callout')).toContainText('1 failed rollout')
+  await button(page,'Test reward fix').click()
+  await expect(page.locator('.score-row')).toContainText('Your review')
+  await expect(page.locator('.test-summary')).toContainText('1 → 1')
+  await button(page,'Export').click()
+  const labels=modal.getByRole('checkbox')
+  await expect(labels).toBeChecked()
+  const getFile=async(title:string)=>{
+    const download=page.waitForEvent('download')
+    await modal.locator('.export-options button').filter({hasText:title}).click()
+    return readFileSync(await (await download).path(),'utf8')
+  }
+  const testCode=await getFile('Reward regression tests')
+  const run=spawnSync('python3',['-'],{input:testCode,encoding:'utf8'})
+  expect(run.status).toBe(1)
+  expect(run.stdout).toContain('1/2 matched')
+  await labels.uncheck()
+  const more=spawnSync('python3',['-'],{input:await getFile('Reward regression tests'),encoding:'utf8'})
+  expect(more.stdout).toContain('2/3 matched')
+  const report=JSON.parse(await getFile('Full report'))
+  expect(report.reviewLabels).toEqual({0:false,1:null})
+  expect(report.batch.episodes[0].success).toBeUndefined()
+  expect(report.replay[0]).toMatchObject({success:false,automatic:true,source:'human'})
+  const log=JSON.parse(await getFile('Trajectory logs'))
+  expect(log.episodes.map((e:{success?:boolean})=>e.success)).toEqual([false,undefined,true,undefined])
+  await choice('Close').click()
+  await button(page,'Review outcomes').click()
+  await choice('Reset').click()
+  await choice('Cancel').click()
+  await expect(page.locator('.outcome')).toHaveText('Failed')
+  await button(page,'Review outcomes').click()
+  await choice('Reset').click()
+  await choice('Apply review').click()
+  await expect(page.locator('.outcome')).toHaveText('Passed')
+  await expect(page.locator('.score-row')).toContainText('Logged check')
+})
+
+test('manual review plays the unannotated sidecar and can defer the only outcome',async({page})=>{
+  await open(page)
+  await button(page,'Upload rollouts').click()
+  if(await button(page,'Local checks').count())await button(page,'Local checks').click()
+  const data={
+    samples:[{t:0,aligned:0},{t:6,aligned:1}],
+    check:[{signal:'aligned',op:'==',value:1,scope:'last'}]
+  }
+  await page.locator('input[type=file]').setInputFiles([
+    {name:'sidecar.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))},
+    {name:'video.mp4',mimeType:'video/mp4',buffer:readFileSync('public/examples/place/1.mp4')}
+  ])
+  await button(page,'Continue').click()
+  await button(page,'Review outcomes').click()
+  const video=page.getByRole('dialog').locator('video')
+  await expect(video).toHaveJSProperty('videoWidth',1280)
+  await expect(video).toHaveJSProperty('controls',true)
+  await video.evaluate(el=>(el as HTMLVideoElement).play())
+  await expect.poll(()=>video.evaluate(el=>(el as HTMLVideoElement).currentTime)).toBeGreaterThan(.02)
+  await button(page,'Unsure').click()
+  await button(page,'Apply review').click()
+  await expect(page.locator('.outcome')).toHaveText('Review')
+  await button(page,'Test reward fix').click()
+  await expect(page.locator('.test-summary')).toContainText('No decided outcomes')
+  await expect(page.locator('.test-summary')).not.toHaveClass(/clean/)
+  await button(page,'Export').click()
+  await expect(page.getByText('Reward regression tests')).toHaveCount(0)
+})

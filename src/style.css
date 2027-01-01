@@ -712,3 +712,62 @@ b,strong{font-weight:610}
   .bench-reading dl{align-items:flex-end}
   .benchmark .text-links{gap:10px;font-size:12px}
 }
+
+/* Manual review uses the raw clip and measurements with payouts hidden. */
+.review-link{margin:15px 0 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;padding:11px 12px;background:#f4f3ff;border-radius:8px}
+.review-link span{font-size:12px;color:#575d76}
+.review-task{background:#f6f7fb;border-radius:10px;padding:13px 15px;margin-bottom:20px;overflow-wrap:anywhere}
+.review-task p{font-size:13px;margin-top:5px;color:#575d76}
+.review-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:24px}
+.review-switch,.review-seek,.review-votes,.review-verdict{display:flex;align-items:center;gap:7px}
+.review-switch{margin-bottom:13px;flex-wrap:wrap}
+.review-switch h3{margin-right:auto}
+.review-grid h3{font-size:16px}
+.review-switch button,.review-seek button,.review-votes button{border:1px solid var(--border);border-radius:7px;font-size:13px;font-weight:550;padding:7px 8px;min-height:34px}
+.review-switch button:hover,.review-votes button:hover,.review-seek button:not(:disabled):hover{background:#f5f5fb}
+.review-switch button[aria-pressed=true],.review-votes button[aria-pressed=true]{background:#eeecff;color:var(--violet);border-color:#c7c2fb}
+.review-switch button{min-width:34px;gap:4px}
+.review-evidence video{width:100%;max-height:315px;object-fit:contain;background:#121524;border-radius:10px}
+.review-log{padding:15px;background:#181d2c;color:#e1e6f9;border-radius:10px}
+.review-log b{color:white}
+.review-evidence video+.review-log{margin-top:12px}
+.review-evidence .fine-print{margin-top:8px;font-size:12px}
+.review-seek{display:grid;grid-template-columns:auto 1fr auto;gap:7px;font-size:13px}
+.review-seek span{grid-column:2/4;text-align:right;font-family:var(--mono)}
+.review-seek button{border-color:#414657;min-height:30px;padding:6px}
+.review-seek button:not(:disabled):hover{background:#464b69}
+.review-seek input{accent-color:#a499ff;width:100%;min-width:0;cursor:pointer}
+.review-signals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:8px;margin-top:12px}
+.review-signals>div{display:flex;flex-direction:column;gap:2px;background:#2a3044;border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;font-size:12px;line-height:1.4}
+.review-signals b{font:500 16px var(--mono)}
+.review-votes{margin:12px 0}
+.review-votes button{flex:1;min-height:39px;gap:5px}
+.review-votes button:nth-child(1)[aria-pressed=true]{background:#e8f8f2;border-color:#64bb9c;color:#087160}
+.review-votes button:nth-child(2)[aria-pressed=true]{background:#ffebe9;border-color:#ffa7a1;color:#b4312a}
+.review-choices h3{margin-top:4px}
+.review-choices>.fine-print{margin-top:9px}
+.review-summary{border-top:1px solid var(--border);margin-top:15px;padding-top:15px}
+.review-summary p{margin:4px 0;font-size:13px;color:#535a72}
+.review-verdict{justify-content:space-between;margin-top:13px;font-size:13px}
+.review-filter{display:flex;align-items:flex-start;gap:7px;font-size:13px;color:#424961;margin:14px 0;cursor:pointer}
+.review-filter input{accent-color:var(--purple);margin-top:3px}
+@media(max-width:760px){
+  .review-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+  .review-switch{gap:5px}
+  .review-grid h3{font-size:15px}
+  .review-switch button{font-size:12px;padding:6px}
+  .review-votes button{padding:7px 4px;font-size:12px}
+  .review-switch h3{flex-basis:100%;margin-bottom:5px}
+  .review-link span{font-size:11.5px}
+  .review-signals>div{padding:9px}
+  .review-task{margin-bottom:13px}
+  .review-log{padding:12px}
+}
+@media(max-width:430px){
+  .review-switch{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  .review-switch h3{grid-column:1/-1}
+  .review-switch button{padding:5px 1px;font-size:11.5px;gap:2px}
+  .review-signals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .review-signals>div{padding:8px;font-size:11px}
+  .review-grid+.actions{position:sticky;bottom:-1px;margin:8px -8px -8px;padding:10px 8px 8px;background:white;border-top:1px solid var(--border)}
+}
