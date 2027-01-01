@@ -7,3 +7,13 @@
 - Use Gemini Helium via the official Google GenAI SDK. Verified a structured response against the Gemini Developer API. Use one observation pass and a second, reward-blind outcome review. Expose disagreement.
 - Freeze the stratified RoboRewardBench sample before inference. The app's simulated checks are independent of the judge. Only the external human-verified set measures agreement with human labels.
 - Generate bounded predicates, validate them, then export plain Python. Never run arbitrary model or user code inside the service.
+
+- Build the examples as original kinematic simulations to control licensing, timestamps and ground-truth state. The release, identity and rebound cases expose different blind spots in scalar rewards.
+- Publish a key-free GitHub Pages build early. An initial Helium text request succeeded, but the project received HTTP 403 for video inference. Keep simulation checks visibly separate from actual cached model reports.
+- Use published Stanford HELM predictions to measure the decision rule on the frozen human sample. Do not attribute external scores to this app’s live model.
+
+## 2027-01-01 UTC
+
+- Added 24 held-out motion variations at 120 Hz. An off-phase movement that 12 Hz logging misses makes sparse-sampling risk visible. Expose both the passing and failing Python regression tests.
+- Keep public usage bounded with per-IP and concurrency limits. The Cloud Run deployment reserves runs in a private bucket to avoid resetting the allowance on cold starts.
+- Added multi-condition local checks and explicit unknown state values. Missing visual endpoints cannot silently earn a sustained pass.
