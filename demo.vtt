@@ -1,59 +1,120 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:03.792
-Watch the orange cube. This robot earns a perfect score.
+00:00:00.000 --> 00:00:01.625
+Watch the orange cube.
 
-00:00:03.833 --> 00:00:05.917
+00:00:01.625 --> 00:00:03.833
+This robot earns a perfect score.
+
+00:00:03.833 --> 00:00:05.958
 But the gripper never lets go.
 
-00:00:05.958 --> 00:00:12.042
-The reward only checks horizontal distance. Hovering pays just as much as a real placement.
+00:00:05.958 --> 00:00:09.083
+The reward only measures
+horizontal distance.
 
-00:00:12.083 --> 00:00:17.417
-Failure Lens groups six attempts by what actually went wrong. Two failed at release.
+00:00:09.083 --> 00:00:12.292
+Hovering pays just as
+much as a real placement.
 
-00:00:17.458 --> 00:00:20.833
-Click another failure and jump straight to the early drop.
+00:00:12.292 --> 00:00:15.333
+Failure Lens groups six
+attempts by what went wrong.
 
-00:00:20.875 --> 00:00:24.583
-Here the policy gets full credit for moving the wrong object.
+00:00:15.333 --> 00:00:16.958
+Two failed at release.
 
-00:00:24.625 --> 00:00:28.583
-And this drawer springs open after the reward has already peaked.
+00:00:16.958 --> 00:00:20.375
+Click another failure and jump
+straight to the early drop.
 
-00:00:28.625 --> 00:00:36.167
-This public replay uses simulator measurements. Live video judging requires an authorized Gemini server.
+00:00:20.375 --> 00:00:24.125
+Here the policy gets full credit
+for moving the wrong object.
 
-00:00:36.208 --> 00:00:42.292
-In Gemini mode, one request marks visible breakdowns. A second checks the final state.
+00:00:24.125 --> 00:00:28.125
+And this drawer springs open after
+the reward has already peaked.
 
-00:00:42.333 --> 00:00:48.875
-Neither sees the payout. Only then does Gemini inspect the reward, group failures and write checks.
+00:00:28.125 --> 00:00:30.917
+We built these simulations
+to test the reward.
 
-00:00:48.917 --> 00:00:53.500
-For the cube, require release, correct placement and half a second at rest.
+00:00:30.917 --> 00:00:33.125
+This replay uses sensor data.
 
-00:00:53.542 --> 00:00:58.917
-On these six attempts, both false wins disappear. Both real successes still pass.
+00:00:33.125 --> 00:00:36.542
+Live video analysis needs Gemini access.
 
-00:00:58.958 --> 00:01:05.333
-Now try eight unseen variations. At twelve readings a second, one failure still slips through.
+00:00:36.542 --> 00:00:40.375
+In Gemini mode, one request
+marks visible mistakes.
 
-00:01:05.375 --> 00:01:11.500
-Switch to one hundred twenty. A fifty millisecond vibration appears between the original samples.
+00:00:40.375 --> 00:00:42.792
+A second checks how the task ended.
 
-00:01:11.542 --> 00:01:15.458
-What should we train next? Vary how long the gripper takes to open.
+00:00:42.792 --> 00:00:44.917
+Both work without seeing the score.
 
-00:01:15.500 --> 00:01:20.333
-Export a Python check and run it on new attempts before increasing the difficulty.
+00:00:44.917 --> 00:00:50.042
+Then Gemini reads the reward, groups
+the failures, and writes testable rules.
 
-00:01:20.375 --> 00:01:25.875
-We also replayed published Gemini scores on twenty-four human-verified videos.
+00:00:50.042 --> 00:00:54.667
+For the cube, require release, correct
+placement and half a second at rest.
 
-00:01:25.917 --> 00:01:30.958
-Nineteen of twenty-two decisions matched. Both false successes were near misses.
+00:00:54.667 --> 00:00:57.750
+On these six attempts,
+both false wins disappear.
 
-00:01:31.000 --> 00:01:37.542
-Find the mistake. Test the fix. Spend the next training run on the skill that matters.
+00:00:57.750 --> 00:01:00.083
+Both real successes still pass.
 
+00:01:00.083 --> 00:01:02.792
+Now try eight unseen variations.
+
+00:01:02.792 --> 00:01:06.500
+At twelve readings a second,
+one failure still slips through.
+
+00:01:06.500 --> 00:01:08.958
+At a hundred and twenty
+readings per second,
+
+00:01:08.958 --> 00:01:12.500
+we catch a fifty millisecond
+vibration between samples.
+
+00:01:12.500 --> 00:01:14.000
+What should we train next?
+
+00:01:14.000 --> 00:01:16.458
+Vary how long the gripper takes to open.
+
+00:01:16.458 --> 00:01:21.333
+Export a Python check and run it on new
+attempts before increasing the difficulty.
+
+00:01:21.333 --> 00:01:24.750
+We tested our decision rule
+on published Gemini scores
+
+00:01:24.750 --> 00:01:27.292
+for twenty-four videos with human labels.
+
+00:01:27.292 --> 00:01:29.875
+Nineteen of twenty-two decisions matched.
+
+00:01:29.875 --> 00:01:31.250
+Two went to review.
+
+00:01:31.250 --> 00:01:33.667
+Both false successes were near misses.
+
+00:01:33.667 --> 00:01:35.875
+Catch shortcuts in simulation,
+
+00:01:35.875 --> 00:01:40.667
+before they cost a training
+run or damage real hardware.
