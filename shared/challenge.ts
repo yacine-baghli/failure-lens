@@ -1,37 +1,47 @@
-import {python,replay} from './checks.js'
-import type {Check, Sample} from './types.js'
+import { python, replay } from './checks.js'
+import type { Check, Sample } from './types.js'
 
 /** Compact public telemetry. Each row is aligned with the named columns. */
 export interface StressSet {
-  columns:string[]
-  hz:number
-  cases:{name:string;note:string;success:boolean;values:number[][]}[]
+  columns: string[]
+  hz: number
+  cases: { name: string; note: string; success: boolean; values: number[][] }[]
 }
 
-export type TestCase={samples:Sample[];success:boolean}
+export type TestCase = { samples: Sample[]; success: boolean }
 
-export function runChallenge(stress:StressSet,hz:number,check:Check,threshold:number){
+export function runChallenge(stress: StressSet, hz: number, check: Check, threshold: number) {
   const step = stress.hz / hz
-  if(!Number.isSafeInteger(step)||step<1)throw Error('Select a supported sampling rate.')
-  return stress.cases.map(c=>{
-    const samples=c.values.filter((_,i)=>i%step===0).map(values=>Object.fromEntries(
-      stress.columns.map((col,i)=>[col,values[i]])
-    ) as Sample)
-    const original=samples.at(-1)!.reward!
-    const fixed=replay(samples,check)
-    return {name:c.name,note:c.note,samples,success:c.success,original,fixed,
-      before:(original>=threshold)!==c.success,after:fixed.success!==c.success}
+  if (!Number.isSafeInteger(step) || step < 1) throw Error('Select a supported sampling rate.')
+  return stress.cases.map((c) => {
+    const samples = c.values
+      .filter((_, i) => i % step === 0)
+      .map((values) => Object.fromEntries(stress.columns.map((col, i) => [col, values[i]])) as Sample)
+    const original = samples.at(-1)!.reward!
+    const fixed = replay(samples, check)
+    return {
+      name: c.name,
+      note: c.note,
+      samples,
+      success: c.success,
+      original,
+      fixed,
+      before: original >= threshold !== c.success,
+      after: fixed.success !== c.success,
+    }
   })
 }
 
 /** Self-contained regression files contain only measured numeric data and booleans.
  * No task, filename, reward source or generated narrative is interpolated. */
-export function regression(check:Check,cases:TestCase[]){
-  if(!cases.length)throw Error('At least one labeled example is needed.')
-  const names=['t',...new Set(check.map(c=>c.signal))]
-  const tests=cases.map(c=>[c.success,c.samples.map(s=>names.map(k=>s[k]??null))])
-  const encoded=JSON.stringify(JSON.stringify(tests))
-  return python(check)+`
+export function regression(check: Check, cases: TestCase[]) {
+  if (!cases.length) throw Error('At least one labeled example is needed.')
+  const names = ['t', ...new Set(check.map((c) => c.signal))]
+  const tests = cases.map((c) => [c.success, c.samples.map((s) => names.map((k) => s[k] ?? null))])
+  const encoded = JSON.stringify(JSON.stringify(tests))
+  return (
+    python(check) +
+    `
 # Frozen outcomes. Run with python3. Mismatches return a nonzero exit status.
 # Logged and consensus labels require review before use as ground truth.
 def test_reward():
@@ -54,4 +64,5 @@ def test_reward():
 if __name__ == "__main__":
     test_reward()
 `
+  )
 }

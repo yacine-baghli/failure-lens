@@ -7,62 +7,120 @@ function clock(seconds: number) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
 }
 
-export function Demo({choose}: {choose:(id:string)=>void}) {
+export function Demo({ choose }: { choose: (id: string) => void }) {
   const video = useRef<HTMLVideoElement>(null)
-  const [position,setPosition]=useState(0)
-  const [failed,setFailed]=useState(false)
-  const [playing,setPlaying]=useState(false)
-  const selected = chapters.findLastIndex(c => c.start <= position + .001)
+  const [position, setPosition] = useState(0)
+  const [failed, setFailed] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const selected = chapters.findLastIndex((c) => c.start <= position + 0.001)
   async function seek(seconds: number) {
     const el = video.current
     if (!el) return
     el.currentTime = seconds
     setPosition(seconds)
-    if (window.matchMedia('(max-width:900px)').matches) el.scrollIntoView({block:'nearest'})
-    try { await el.play() } catch { setPlaying(false) }
+    if (window.matchMedia('(max-width:900px)').matches) el.scrollIntoView({ block: 'nearest' })
+    try {
+      await el.play()
+    } catch {
+      setPlaying(false)
+    }
   }
-  return <main className="shell watch">
-    <div className="eyebrow"><CirclePlay size={17}/>Product demo</div>
-    <div className="watch-title">
-      <h1>A perfect score for a failed placement</h1>
-      <button className="primary" onClick={()=>choose('place')}>Try the example <ArrowRight size={16}/></button>
-    </div>
-    <div className="watch-grid">
-      <section>
-        <div className="watch-screen">
-          <video ref={video} aria-label="Failure Lens walkthrough" preload="metadata" playsInline
-            poster={base('demo.webp')} src={base('demo.mp4')} controls
-            onTimeUpdate={e=>setPosition(e.currentTarget.currentTime)}
-            onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
-            onError={()=>setFailed(true)}>
-            <track src={base('demo.vtt')} kind="captions" srcLang="en" label="English" />
-          </video>
-          {failed&&<div role="alert">Playback is unavailable. Download the video or open the transcript below.</div>}
-        </div>
-        <div className="watch-info"><span>1 min 41 s · English · 1080p</span>
-          <div className="text-links">
-            <a href={base('demo.mp4')} download="Failure-Lens.mp4"><Download size={15}/>Video</a>
-            <a href={base('demo.vtt')} download="Failure-Lens.vtt"><Captions size={17}/>Captions</a>
+  return (
+    <main className="shell watch">
+      <div className="eyebrow">
+        <CirclePlay size={17} />
+        Product demo
+      </div>
+      <div className="watch-title">
+        <h1>A perfect score for a failed placement</h1>
+        <button className="primary" onClick={() => choose('place')}>
+          Try the example <ArrowRight size={16} />
+        </button>
+      </div>
+      <div className="watch-grid">
+        <section>
+          <div className="watch-screen">
+            <video
+              ref={video}
+              aria-label="Failure Lens walkthrough"
+              preload="metadata"
+              playsInline
+              poster={base('demo.webp')}
+              src={base('demo.mp4')}
+              controls
+              onTimeUpdate={(e) => setPosition(e.currentTarget.currentTime)}
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
+              onError={() => setFailed(true)}
+            >
+              <track src={base('demo.vtt')} kind="captions" srcLang="en" label="English" />
+            </video>
+            {failed && (
+              <div role="alert">
+                Playback is unavailable. Download the video or open the transcript below.
+              </div>
+            )}
           </div>
-        </div>
+          <div className="watch-info">
+            <span>1 min 41 s · English · 1080p</span>
+            <div className="text-links">
+              <a href={base('demo.mp4')} download="Failure-Lens.mp4">
+                <Download size={15} />
+                Video
+              </a>
+              <a href={base('demo.vtt')} download="Failure-Lens.vtt">
+                <Captions size={17} />
+                Captions
+              </a>
+            </div>
+          </div>
+        </section>
+        <aside className="panel chapters">
+          <h2>Chapters</h2>
+          {chapters.map((chapter, i) => (
+            <button
+              key={chapter.start}
+              onClick={() => seek(chapter.start)}
+              aria-current={i === selected ? 'true' : undefined}
+            >
+              <span>{clock(chapter.start)}</span>
+              {chapter.title}
+              {i === selected && playing && <Play size={12} fill="currentColor" />}
+            </button>
+          ))}
+        </aside>
+      </div>
+      <section className="reading watch-note">
+        <h2>How to reproduce the result</h2>
+        <p>
+          Open Pick &amp; place and select <b>Compare</b> on rollout 01. Both attempts earned 1.00.
+          Check which gripper opened, then test the reward fix and change the sampling rate on the eight
+          additional trials.
+        </p>
+        <p>
+          This recording uses simulator measurements. The evaluation replays published Stanford HELM
+          scores against human labels. The Gemini pipeline section explains the server implementation.
+        </p>
+        <details>
+          <summary>Read the transcript</summary>
+          {chapters.map((c) => (
+            <div key={c.start}>
+              <button className="text-link" onClick={() => seek(c.start)}>
+                {clock(c.start)} · {c.title}
+              </button>
+              <p>{c.text}</p>
+            </div>
+          ))}
+        </details>
+        <a
+          className="text-link"
+          href={repository + '/blob/main/docs/demo.md'}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Shot list and production notes <ArrowUpRight size={15} />
+        </a>
       </section>
-      <aside className="panel chapters">
-        <h2>Chapters</h2>
-        {chapters.map((chapter,i)=><button key={chapter.start} onClick={()=>seek(chapter.start)}
-          aria-current={i===selected?'true':undefined}>
-          <span>{clock(chapter.start)}</span>{chapter.title}
-          {i===selected&&playing&&<Play size={12} fill="currentColor"/>}
-        </button>)}
-      </aside>
-    </div>
-    <section className="reading watch-note">
-      <h2>How to reproduce the result</h2>
-      <p>Open Pick &amp; place and select <b>Compare</b> on rollout 01. Both attempts earned 1.00. Check which gripper opened, then test the reward fix and change the sampling rate on the eight additional trials.</p>
-      <p>This recording uses simulator measurements. The evaluation replays published Stanford HELM scores against human labels. The Gemini pipeline section explains the server implementation.</p>
-      <details><summary>Read the transcript</summary>
-        {chapters.map(c=><div key={c.start}><button className="text-link" onClick={()=>seek(c.start)}>{clock(c.start)} · {c.title}</button><p>{c.text}</p></div>)}
-      </details>
-      <a className="text-link" href={repository+'/blob/main/docs/demo.md'} target="_blank" rel="noreferrer">Shot list and production notes <ArrowUpRight size={15}/></a>
-    </section>
-  </main>
+    </main>
+  )
 }

@@ -54,7 +54,7 @@ export type Judgement = {
 }
 /** Absent means use the first decision. Null means a person deferred.
  * These local choices never enter a model request. */
-export type ReviewLabels = Partial<Record<number,boolean|null>>
+export type ReviewLabels = Partial<Record<number, boolean | null>>
 
 export type Rule = {
   signal: string
@@ -64,7 +64,7 @@ export type Rule = {
   seconds: number
 }
 export type Check = Rule[]
-export type Issue = Incident & {id: string; episode: number}
+export type Issue = Incident & { id: string; episode: number }
 export type Lesson = {
   title: string
   variation: string
@@ -85,15 +85,16 @@ export type Proposal = {
   audit: { cause: string; correction: string; caution: string; check: Check }
 }
 export type Usage = { input: number; output: number; calls: number }
-export type Report = Judgement & Proposal & {
-  model: string | null
-  generatedAt: string
-  usage: Usage
-  elapsedMs: number
-  version: string
-}
+export type Report = Judgement &
+  Proposal & {
+    model: string | null
+    generatedAt: string
+    usage: Usage
+    elapsedMs: number
+    version: string
+  }
 export type Media = { mimeType: 'video/mp4' | 'video/webm' | 'video/quicktime'; data: string }
-export type Inputs = {batch: Batch; media: (Media | null)[]}
+export type Inputs = { batch: Batch; media: (Media | null)[] }
 export type StreamMessage =
   | { type: 'progress'; step: number; detail: string }
   | { type: 'observations'; observation: Observation }
