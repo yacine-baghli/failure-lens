@@ -1,6 +1,6 @@
 # Failure Lens video
 
-[Watch with chapters](https://yacine-baghli.github.io/failure-lens/#demo) · [MP4](https://yacine-baghli.github.io/failure-lens/demo.mp4) · [English captions](https://yacine-baghli.github.io/failure-lens/demo.vtt) · [Narration script](../demo/story.json)
+[Watch with chapters](https://yacine-baghli.github.io/failure-lens/#demo) · [MP4](https://yacine-baghli.github.io/failure-lens/demo.mp4) · [English captions](https://yacine-baghli.github.io/failure-lens/demo.vtt) · [Narration script](../demo/story.json) · [1920 × 1080 cover](cover.jpg) · [Link preview](../public/preview.jpg)
 
 The English walkthrough runs **1 minute 41 seconds**. It shows the working app from the first frame. The recording uses the original simulator, a real browser session and a real exported Python check. The Gemini segment explains the server design. The benchmark segment reports published predictions. Neither segment represents a new live video inference.
 
@@ -28,6 +28,8 @@ The English walkthrough runs **1 minute 41 seconds**. It shows the working app f
 | 01:34–01:41 | Run all three examples and hold on the public URL. | Inspect shortcuts before allocating training time or risking hardware. |
 
 ## Production
+
+The [cover script](../demo/cover.mjs) uses the first pick-and-place render, Geist and the app’s own lens mark. Run `node demo/cover.mjs` after installing npm dependencies and Playwright Chromium to regenerate the video cover and the 1200 × 630 link preview. The JPEG files contain no uploaded data.
 
 We captured the app in Chromium with Playwright, seeking the same video and comparison controls that a visitor uses. The sequence uses 24 frames per second, matching the original Blender renders. Selected views are cropped or enlarged for clarity. The score in the opening follows the plotted trajectory. We executed the downloaded success check on the six original traces to populate the Python section. Narration uses the synthetic English Kokoro voice `af_heart`. [Credits and versions](third-party.md)
 
@@ -57,3 +59,7 @@ npm run build
 ```
 
 Inspect `.work/demo/overview.jpg` after the preview and check the reviewed download `.work/demo/success.py` before rendering. Use only the file produced by this project's Python exporter. Capture framing depends on the layout and font metrics, so a significant interface change may require updating the cuts. Rendering runs locally and writes the new MP4 and poster to `public/`.
+
+### Assemble a local preview
+
+Run `python3 scripts/entry.py` from the checkout to create `artifacts/Failure-Lens-preview.zip`. It includes the English MP4, WebVTT and SRT captions, a 16:9 cover, a workspace screenshot, a link preview, plain-text entry fields, the shot list, the evaluation and credits. The script checks caption timing, pitch length, write-up length and archive contents. It uses local files and makes no submission.

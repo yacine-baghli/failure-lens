@@ -1,6 +1,6 @@
 # Failure Lens
 
-[Public interactive replay](https://yacine-baghli.github.io/failure-lens/) · [Video demo](https://yacine-baghli.github.io/failure-lens/#demo) · [Shot list](demo.md) · [Source code](https://github.com/yacine-baghli/failure-lens) · [Evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation)
+[Public interactive replay](https://yacine-baghli.github.io/failure-lens/) · [Video demo](https://yacine-baghli.github.io/failure-lens/#demo) · [Shot list](demo.md) · [Video cover](cover.jpg) · [Source code](https://github.com/yacine-baghli/failure-lens) · [Evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation)
 
 ## Pitch
 

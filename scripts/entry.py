@@ -1,0 +1,91 @@
+"""Assemble the locally downloadable media and text. Never submit or upload."""
+import re
+from pathlib import Path
+from urllib.parse import urljoin
+from zipfile import ZipFile, ZIP_DEFLATED
+
+REPO = "https://github.com/yacine-baghli/failure-lens"
+APP = "https://yacine-baghli.github.io/failure-lens/"
+ROOT = Path(__file__).resolve().parent.parent
+OUTPUT = ROOT / "artifacts" / "Failure-Lens-preview.zip"
+
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def section(doc, heading):
+    return doc.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0].strip()
+
+
+def standalone(text, folder):
+    """Give relative Markdown references working destinations outside the repo."""
+    base = f"{REPO}/blob/main/{folder}/"
+    return re.sub(r"\]\(([^)]+)\)", lambda m: "](" + urljoin(base, m[1]) + ")", text)
+
+
+def subtitles():
+    parts = read("public/demo.vtt").strip().split("\n\n")
+    assert parts.pop(0) == "WEBVTT"
+    output = []
+    previous_end = 0
+    for i, block in enumerate(parts, 1):
+        interval, caption = block.split("\n", 1)
+        a, b = interval.split(" --> ")
+        def ms(t):
+            h, m, s, fraction = map(int, re.split(r"[:.]", t))
+            return ((h * 60 + m) * 60 + s) * 1000 + fraction
+        assert previous_end <= ms(a) < ms(b) <= 101000 and caption.strip()
+        previous_end = ms(b)
+        output.append(f"{i}\n{interval.replace('.', ',')}\n{caption}")
+    assert previous_end > 99000
+    return "\n\n".join(output) + "\n"
+
+
+def main():
+    source = read("docs/submission.md")
+    pitch = section(source, "Pitch")
+    how = section(source, "How we use Gemini")
+    assert 0 < len(pitch) <= 160
+    assert 150 <= len(how.split()) <= 300
+    package = {
+        "START-HERE.txt": (
+            f"Failure Lens\n\n{section(source, 'Disclosures').split(' [')[0]}\n\n"
+            f"Interactive replay\n{APP}#place\n\nWalkthrough\n{APP}#demo\n\n"
+            f"Benchmark\n{APP}#evaluation\n\nSource and setup\n{REPO}\n\n"
+            "This preview contains the English video, timed captions in two formats, "
+            "cover art, entry text, disclosures and the evaluation. "
+            "Packaging makes no submission.\n"
+        ),
+        "text/pitch.txt": pitch,
+        "text/description.txt": section(source, "Project description"),
+        "text/how-we-use-gemini.txt": how,
+        "text/submission.md": standalone(source, "docs"),
+        "text/shot-list.md": section(read("docs/demo.md"), "Shot list"),
+        "text/evaluation.md": standalone(read("eval/README.md"), "eval"),
+        "text/third-party.md": standalone(read("docs/third-party.md"), "docs"),
+        "media/Failure-Lens.en.srt": subtitles(),
+    }
+    media = {
+        "public/demo.mp4": "media/Failure-Lens.mp4",
+        "public/demo.vtt": "media/Failure-Lens.en.vtt",
+        "docs/cover.jpg": "media/cover.jpg",
+        "docs/workspace.webp": "media/workspace.webp",
+        "public/preview.jpg": "media/link-preview.jpg",
+    }
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    tmp = OUTPUT.with_suffix(".tmp")
+    with ZipFile(tmp, "w") as archive:
+        for path, text in package.items():
+            archive.writestr(path, text.strip() + "\n", compress_type=ZIP_DEFLATED)
+        for path, name in media.items():
+            archive.write(ROOT / path, name)
+    with ZipFile(tmp) as archive:
+        assert archive.testzip() is None
+        assert set(archive.namelist()) == set(package) | set(media.values())
+    tmp.replace(OUTPUT)
+    print(f"{OUTPUT.name} · {len(pitch)} pitch characters · {len(how.split())} Gemini words")
+
+
+if __name__ == "__main__":
+    main()

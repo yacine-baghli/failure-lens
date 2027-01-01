@@ -16,3 +16,6 @@ __pycache__/
 *credentials*.json
 playwright-report/
 test-results/
+
+/artifacts/Failure-Lens-preview.zip
+/artifacts/Failure-Lens-preview.tmp
