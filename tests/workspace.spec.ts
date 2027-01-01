@@ -229,3 +229,28 @@ test('comparison keeps local telemetry readable at phone width',async ({page})=>
   await expect(modal.locator('.compare-log b')).toHaveText(['200','200'])
   expect(await modal.evaluate(d=>d.scrollWidth-d.clientWidth)).toBe(0)
 })
+
+for(const width of [320,1440]) {
+  test(`captioned demo opens, seeks and returns to the workspace at ${width}px`, async ({page})=>{
+    await page.setViewportSize({width,height:850})
+    await page.goto('./#demo')
+    const video = page.locator('.watch-screen video')
+    await expect.poll(()=>video.evaluate(v=>(v as HTMLVideoElement).duration),{timeout:15000}).toBeGreaterThan(100)
+    const meta=await video.evaluate(v=>{
+      const clip = v as HTMLVideoElement
+      clip.textTracks[0].mode='hidden'
+      return [clip.videoWidth,clip.videoHeight,clip.textTracks[0].language]
+    })
+    expect(meta).toEqual([1920,1080,'en'])
+    await expect.poll(()=>video.evaluate(v=>(v as HTMLVideoElement).textTracks[0].cues?.length)).toBeGreaterThan(20)
+    await page.locator('.chapters button').filter({hasText:'Try to break it'}).click()
+    await expect.poll(()=>video.evaluate(v=>(v as HTMLVideoElement).currentTime)).toBeGreaterThan(60)
+    await expect(video).toHaveJSProperty('paused',false)
+    await expect(page.locator('.chapters button[aria-current]')).toContainText('Try to break it')
+    await page.getByText('Read the transcript').click()
+    await expect(page.locator('.watch-note details')).toContainText('real hardware')
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0)
+    await button(page,'Try the example').click()
+    await expect(page.locator('.target')).toContainText('No release')
+  })
+}

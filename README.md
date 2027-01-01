@@ -2,7 +2,7 @@
 
 **A robot can earn 1.00 for holding a cube over the right tray. The task requires letting go.**
 
-[Open the public app](https://yacine-baghli.github.io/failure-lens/) · [Inspect the human-label evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation) · [Try a trajectory log](public/sample-log.json) · [Entry copy](docs/submission.md) · [Decision log](docs/decisions.md)
+[Open the public app](https://yacine-baghli.github.io/failure-lens/) · [Watch the 1:41 demo](https://yacine-baghli.github.io/failure-lens/#demo) · [Shot list](docs/demo.md) · [Inspect the human-label evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation) · [Try a trajectory log](public/sample-log.json) · [Entry copy](docs/submission.md) · [Decision log](docs/decisions.md)
 
 Failure Lens helps robotics and agent teams decide **what to train next**. It finds where a rollout goes wrong, groups the mistakes, and checks whether the reward would reinforce them. Export a targeted curriculum and executable tests before spending more compute or time on hardware.
 
@@ -12,12 +12,12 @@ Built from scratch for [Google DeepMind × Cerebral Valley’s New Year hackatho
 
 ## Try it in 20 seconds
 
-1. Open [Pick & place](https://yacine-baghli.github.io/failure-lens/#place). Play rollout 01. At 4.50 s the cube stops above the tray, still in the gripper.
-2. Click **Test reward fix**. The original distance reward pays two failures. The revised check rejects both and retains the two successful placements.
+1. Open [Pick & place](https://yacine-baghli.github.io/failure-lens/#place). Play rollout 01. At 4.50 s the cube stops above the tray, still in the gripper. Select **Compare** to play the failed hover beside a successful release with an identical payout.
+2. Close the comparison and click **Test reward fix**. The original distance reward pays two failures. The revised check rejects both and retains the two successful placements.
 3. Click **Stress-test on 8 new variations**. A 50 ms vibration escapes the check at 12 Hz. Switch to **120 Hz** to catch it. Download the tests to reproduce both results.
 4. Under **Curriculum**, open **Practice timed releases**. Test the check on existing rollouts, then download Python for new trials.
 
-**Public build status.** The GitHub Pages deployment runs the simulation and local trajectory checks in the browser. Anyone can try these without an account. The server implementation calls the official Gemini API. A live Helium structured-text smoke test succeeded, but Google denied video inference on this project with HTTP 403 because it requires paid access. The public build therefore has no live Gemini endpoint or generated Gemini caches. Local results are explicitly labeled. See [setup](#setup) for the complete server.
+**Public build status.** The GitHub Pages deployment runs the simulation and local trajectory checks in the browser. Anyone can try these without an account. The server implementation calls the official Gemini API. An initial Helium structured-text test succeeded. Google subsequently denied inference with HTTP 403 because the project is ineligible for the free tier. The public build therefore has no live Gemini endpoint or generated Gemini caches. Local results are explicitly labeled. See [setup](#setup) for the complete server.
 
 ## How it works
 
@@ -133,4 +133,4 @@ For adult professional use. Only upload public, synthetic or appropriately de-id
 - Tooling includes TypeScript, Vite, the React plugin, tsx, npm, Prettier, Node, Playwright, Python, uv, Blender via bpy, Pillow, NumPy, imageio-ffmpeg and FFmpeg. Exact npm packages and their dependencies are recorded in [package-lock.json](package-lock.json).
 - Third-party services include the Gemini Developer API for live inference, GitHub and GitHub Pages for hosting, and optional Google Cloud Run, Build, Artifact Registry, Secret Manager, IAM and Cloud Storage for deployment. The evaluation uses public data from Hugging Face and Stanford CRFM HELM. No benchmark videos are bundled.
 
-See [third-party notices](docs/third-party.md) for versions, licensing and data attribution.
+The [demo](docs/demo.md) uses the synthetic Kokoro voice `af_heart`, Playwright captures and FFmpeg. See [third-party notices](docs/third-party.md) for versions, licensing and data attribution.

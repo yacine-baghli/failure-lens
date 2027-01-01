@@ -1,0 +1,47 @@
+[
+  {
+    "title": "Spot the gap",
+    "start": 0.0,
+    "text": "Watch the orange cube. This robot earns a perfect score. But the gripper never lets go. The reward only measures horizontal distance. Hovering pays just as much as a real placement."
+  },
+  {
+    "title": "Find the failure",
+    "start": 12.2917,
+    "text": "Failure Lens groups six attempts by what went wrong. Two failed at release. Click another failure and jump straight to the early drop. Here the policy gets full credit for moving the wrong object. And this drawer springs open after the reward has already peaked."
+  },
+  {
+    "title": "Check the evidence",
+    "start": 28.125,
+    "text": "We built these simulations to test the reward. This replay uses sensor data. Live video analysis needs Gemini access."
+  },
+  {
+    "title": "Gemini pipeline",
+    "start": 36.5417,
+    "text": "In Gemini mode, one request marks visible mistakes. A second checks how the task ended. Both work without seeing the score. Then Gemini reads the reward, groups the failures, and writes testable rules."
+  },
+  {
+    "title": "Repair the reward",
+    "start": 50.0417,
+    "text": "For the cube, require release, correct placement and half a second at rest. On these six attempts, both false wins disappear. Both real successes still pass."
+  },
+  {
+    "title": "Try to break it",
+    "start": 60.0833,
+    "text": "Now try eight unseen variations. At twelve readings a second, one failure still slips through. At a hundred and twenty readings per second, we catch a fifty millisecond vibration between samples."
+  },
+  {
+    "title": "Train the next skill",
+    "start": 72.5,
+    "text": "What should we train next? Vary how long the gripper takes to open. Export a Python check and run it on new attempts before increasing the difficulty."
+  },
+  {
+    "title": "Measure agreement",
+    "start": 81.3333,
+    "text": "We tested our decision rule on published Gemini scores for twenty-four videos with human labels. Nineteen of twenty-two decisions matched. Two went to review. Both false successes were near misses."
+  },
+  {
+    "title": "Failure Lens",
+    "start": 93.6667,
+    "text": "Catch shortcuts in simulation, before they cost a training run or damage real hardware."
+  }
+]

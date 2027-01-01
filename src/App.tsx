@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
+import {Demo} from './Demo'
 import {Compare} from './Compare'
-import {Columns2,AlertTriangle, ArrowUpRight, BookOpen,ChartNoAxesColumn,Check,ChevronDown,Clock3,Download,FlaskConical,LayoutGrid,LoaderCircle,RefreshCw,ScanSearch,ShieldCheck,Sparkles,Upload, X} from 'lucide-react'
+import {CirclePlay,Columns2,AlertTriangle, ArrowUpRight, BookOpen,ChartNoAxesColumn,Check,ChevronDown,Clock3,Download,FlaskConical,LayoutGrid,LoaderCircle,RefreshCw,ScanSearch,ShieldCheck,Sparkles,Upload, X} from 'lucide-react'
 import {EXAMPLES} from '../shared/input'
 import {results} from '../shared/checks'
 import {contracts,telemetryReport} from '../shared/reference'
@@ -13,10 +14,10 @@ import {Timeline} from './Timeline'
 import {Evaluation,Method} from './Learn'
 
 const available=EXAMPLES.filter(id=>import.meta.env.VITE_CASES.split(',').includes(id))
-const nav=[['workspace','Workspace',LayoutGrid],['evaluation','Evaluation',ChartNoAxesColumn],['method','Method',BookOpen]] as const
+const nav=[['workspace','Workspace',LayoutGrid],['evaluation','Evaluation',ChartNoAxesColumn],['method','Method',BookOpen],['demo','Demo',CirclePlay]] as const
 function readRoute(){
   const key=window.location.hash.slice(1)
-  return {page:(key==='evaluation'||key==='method'?key:'workspace') as Page,example:available.find(id=>key===id)}
+  return {page:(key==='evaluation'||key==='method'||key==='demo'?key:'workspace') as Page,example:available.find(id=>key===id)}
 }
 function Header({page,open,go}:{page:Page;open:()=>void;go:(p:Page)=>void}){
   return <header className="header"><div className="shell head-inner">
@@ -223,7 +224,7 @@ export default function App(){
       onReplace={report=>replace({...session,report,source:'local'})}
       rerun={()=>analyze(session.example?undefined:{batch:session.batch,files:session.files??[],check:undefined})}/>:
       <div className="shell loading">{loading?<><LoaderCircle size={22} className="spin"/>Loading rollouts…</>:<button className="secondary" onClick={()=>choose('place')}><RefreshCw size={16}/>Reload example</button>}</div>:
-      page==='evaluation'?<Evaluation choose={choose}/>:<Method live={live} choose={choose}/>}
+      page==='demo'?<Demo choose={choose}/>:page==='evaluation'?<Evaluation choose={choose}/>:<Method live={live} choose={choose}/>}
     {upload&&<UploadModal live={live} previous={lastDraft} onClose={()=>setUpload(false)} onStart={analyze}/>}
     {progress&&<ProgressModal progress={progress} close={()=>{controller.current?.abort();setProgress(undefined)}}/>}
     {error&&<div className="toast error" role="alert"><AlertTriangle size={16}/>{error}

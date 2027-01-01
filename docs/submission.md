@@ -1,6 +1,6 @@
 # Failure Lens
 
-[Public interactive replay](https://yacine-baghli.github.io/failure-lens/) · [Source code](https://github.com/yacine-baghli/failure-lens) · [Evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation)
+[Public interactive replay](https://yacine-baghli.github.io/failure-lens/) · [Video demo](https://yacine-baghli.github.io/failure-lens/#demo) · [Shot list](demo.md) · [Source code](https://github.com/yacine-baghli/failure-lens) · [Evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation)
 
 ## Pitch
 
@@ -24,7 +24,7 @@ A second request starts from the final state and checks completion independently
 
 Only the third request sees the reward. Gemini groups incidents by mechanism, proposes training variations and writes checks over the available measurements. We validate each program, replay it on every attempt and translate it to portable Python. Generated instructions never execute on the server.
 
-We built the app with OpenAI Codex assistance. The clips and telemetry come from our original Blender simulation. The public replay uses explicit simulation checks while the deployment awaits paid Gemini access. Our human-label baseline uses published Stanford HELM predictions and RoboRewardBench labels. It does not measure the live Helium pipeline. The repository lists the software, APIs and data sources.
+We built the app with OpenAI Codex assistance. The clips and telemetry come from our original Blender simulation. Kokoro narrates the demo. The public replay uses explicit simulation checks while the deployment awaits paid Gemini access. Our human-label baseline uses published Stanford HELM predictions and RoboRewardBench labels. It does not measure the live Helium pipeline. The repository lists the software, APIs and data sources.
 
 ## Evaluation summary
 

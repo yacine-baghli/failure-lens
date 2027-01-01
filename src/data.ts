@@ -24,7 +24,7 @@ export type Session={
   report:Report
   source:'local'|'live'|'saved'
 }
-export type Page='workspace'|'evaluation'|'method'
+export type Page='workspace'|'evaluation'|'method'|'demo'
 export type Pane='map'|'audit'|'curriculum'
 export type Focus=(i:number,t?:number,play?:boolean)=>void
 export const failureAt=(events:Issue[],t:number)=>events.find(e=>e.start<=t+.002&&e.end>=t-.002)

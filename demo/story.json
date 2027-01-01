@@ -1,0 +1,21 @@
+[
+  ["hover", "Spot the gap", "Watch the orange cube. This robot earns a perfect score."],
+  ["perfect", "Spot the gap", "But the gripper never lets go."],
+  ["control", "Spot the gap", "The reward only measures horizontal distance. Hovering pays just as much as a real placement."],
+  ["map", "Find the failure", "Failure Lens groups six attempts by what went wrong. Two failed at release."],
+  ["drop", "Find the failure", "Click another failure and jump straight to the early drop."],
+  ["sort", "Find the failure", "Here the policy gets full credit for moving the wrong object."],
+  ["drawer", "Find the failure", "And this drawer springs open after the reward has already peaked."],
+  ["source", "Check the evidence", "We built these simulations to test the reward. This replay uses sensor data. Live video analysis needs Gemini access."],
+  ["method", "Gemini pipeline", "In Gemini mode, one request marks visible mistakes. A second checks how the task ended."],
+  ["blind", "Gemini pipeline", "Both work without seeing the score. Then Gemini reads the reward, groups the failures, and writes testable rules."],
+  ["audit", "Repair the reward", "For the cube, require release, correct placement and half a second at rest."],
+  ["replay", "Repair the reward", "On these six attempts, both false wins disappear. Both real successes still pass."],
+  ["pulse", "Try to break it", "Now try eight unseen variations. At twelve readings a second, one failure still slips through."],
+  ["dense", "Try to break it", "At a hundred and twenty readings per second, we catch a fifty millisecond vibration between samples."],
+  ["lesson", "Train the next skill", "What should we train next? Vary how long the gripper takes to open."],
+  ["python", "Train the next skill", "Export a Python check and run it on new attempts before increasing the difficulty."],
+  ["evaluation", "Measure agreement", "We tested our decision rule on published Gemini scores for twenty-four videos with human labels."],
+  ["errors", "Measure agreement", "Nineteen of twenty-two decisions matched. Two went to review. Both false successes were near misses."],
+  ["finish", "Failure Lens", "Catch shortcuts in simulation, before they cost a training run or damage real hardware."]
+]
