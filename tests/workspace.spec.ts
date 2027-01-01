@@ -318,3 +318,37 @@ test('a drawer shortcut can be rejected on mobile before applying changes',async
   await button(page,'Test fix on 4 rollouts').click()
   await expect(page.locator('.test-summary')).toContainText('2 → 0')
 })
+
+test('repeated breaches stay individually navigable and count once per rollout on mobile',async({page})=>{
+  await page.setViewportSize({width:375,height:812})
+  await open(page)
+  await button(page,'Upload').click()
+  const local=button(page,'Local checks')
+  if(await local.count())await local.click()
+  const data={
+    check:[{signal:'blocked',op:'==',value:0,scope:'always'}],
+    episodes:[{samples:Array.from({length:17},(_,t)=>({t,blocked:t%2,reward:1}))},
+              {samples:[{t:0,blocked:0,reward:1},{t:5,blocked:0,reward:1}]}]
+  }
+  await page.locator('input[type=file]').setInputFiles({name:'repeat.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
+  await button(page,'Continue').click()
+  await expect(page.getByRole('heading',{name:/Uploaded rollouts/})).toBeVisible()
+  await expect(page.locator('.mode-header .freq')).toContainText('1 / 2')
+  await expect(page.locator('.mode-detail')).toContainText('Event 1 of 8')
+  await expect(page.locator('.outcome')).toHaveText('Failed')
+  await expect(page.locator('.recovered-label')).toHaveText('Recovered')
+  await button(page,'Rollout 01 · 5s').click()
+  await expect(page.locator('.mode-detail')).toContainText('Event 3 of 8')
+  await expect(page.locator('.mode-detail')).toContainText('again at 6 s')
+  await expect(button(page,'Rollout 01 · 5s')).toHaveAttribute('aria-pressed','true')
+  await button(page,'Later events').click()
+  await expect(page.locator('.mode-detail')).toContainText('Event 7 of 8')
+  await expect(page.locator('.mode-detail')).toContainText('again at 14 s')
+  await button(page,'Rollout 01 · 15s').click()
+  await expect(page.locator('.mode-detail')).toContainText('Event 8 of 8')
+  await expect.poll(()=>page.getByLabel('Seek rollout').evaluate(el=>Number((el as HTMLInputElement).value))).toBeGreaterThan(14)
+  await button(page,'Earlier events').click()
+  await expect(page.locator('.mode-detail')).toContainText('Event 6 of 8')
+  await expect(page.locator('.metrics')).toContainText('1 / 2')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375)
+})

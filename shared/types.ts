@@ -36,6 +36,8 @@ export type Reading = {
   id: number
   outcome: string
   probability: number | null
+  /** Local monitors can observe recovery even when an earlier breach invalidated the task. */
+  measuredSuccess?: boolean
   trace: Point[]
   events: Incident[]
 }

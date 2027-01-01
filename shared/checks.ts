@@ -40,6 +40,30 @@ export function replay(trace:Sample[],check:Check) {
   return {conditions,success,reward}
 }
 
+/** Score all prefixes in one pass. Each tail cursor moves forward at most N
+ * times. A hold fails if the last violation is at or after that cursor. */
+export function replayCurve(trace:Sample[],check:Check) {
+  const state=check.map(()=>({anchor:-1,lastViolation:-1,ever:false}))
+  let valid=true
+  return trace.map((sample,i)=>{
+    valid=valid&&Number.isFinite(sample.t)&&(i===0||sample.t>trace[i-1].t)
+    if(!valid||!check.length)return 0
+    let met=0
+    for(const [j,rule] of check.entries()){
+      const cursor=state[j]
+      const good=satisfies(sample,rule)
+      if(good)cursor.ever=true
+      else cursor.lastViolation=i
+      if(rule.scope==='tail'){
+        const start=sample.t-rule.seconds+1e-7
+        while(cursor.anchor<i&&trace[cursor.anchor+1].t<=start)cursor.anchor++
+        if(cursor.anchor>=0&&cursor.anchor<i&&cursor.lastViolation<cursor.anchor)met++
+      } else if(rule.scope==='always'?cursor.lastViolation===-1:rule.scope==='ever'?cursor.ever:good)met++
+    }
+    return met===check.length?1:.15*met/check.length
+  })
+}
+
 /** Export only a closed set of operations and validated channel names. */
 export function python(check:Check,withReward=true) {
   if(!check.length)throw new Error('A check needs at least one rule.')
@@ -110,7 +134,7 @@ export function measurements(batch:Batch,obs:Observation,index:number): Sample[]
 
 function decision(r:Observation['readings'][number],review:Judgement['reviews'][number]|undefined){
   if(r.probability===null || !review){
-    return {probability:null,dissent:false,uncertain:false,predicted:!r.events.some(e=>!e.recovered)}
+    return {probability:null,dissent:false,uncertain:false,predicted:r.measuredSuccess??!r.events.some(e=>!e.recovered)}
   }
   return summarizeVotes(r.probability, review.probability)
 }
@@ -121,7 +145,8 @@ export function incidents(batch:Batch,judge:Judgement):Issue[] {
     const ep=batch.episodes[i]
     const events=[...r.events]
     const votes=decision(r,reviews[i])
-    if((ep.success===false || (ep.success===undefined && !votes.uncertain && !votes.predicted)) && !events.some(e=>!e.recovered)){
+    if((ep.success===false || (ep.success===undefined && !votes.uncertain && !votes.predicted)) &&
+        !events.some(e=>!e.recovered) && !(r.measuredSuccess===false&&events.length)){
       events.push({title:'Outcome mismatch',start:ep.duration,end:ep.duration,recovered:false,
         evidence:ep.success===false?'The recorded outcome is a failure.':reviews[i].outcome,
         cause:'No earlier break could be verified. Inspect the final state.'})

@@ -2,7 +2,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {Demo} from './Demo'
 import {RewardEditor} from './RewardEditor'
 import {Compare} from './Compare'
-import {CirclePlay,Columns2,AlertTriangle, ArrowUpRight, BookOpen,ChartNoAxesColumn,Check,ChevronDown,Clock3,Download,FlaskConical,LayoutGrid,LoaderCircle,RefreshCw,ScanSearch,ShieldCheck,Sparkles,Upload, X} from 'lucide-react'
+import {CirclePlay,Columns2,AlertTriangle, ArrowUpRight, BookOpen,ChartNoAxesColumn,Check,ChevronDown,Clock3,Download,FlaskConical,LayoutGrid,LoaderCircle,RefreshCw,ShieldCheck,Sparkles,Upload, X} from 'lucide-react'
 import {EXAMPLES} from '../shared/input'
 import {results} from '../shared/checks'
 import {contracts,telemetryReport} from '../shared/reference'
@@ -61,12 +61,12 @@ function Workspace({session,choose,live,rerun,onReplace,onEdit}:{session:Session
   const [open,setOpen]=useState(()=>report.clusters.findIndex(c=>initial.events.some(e=>c.events.includes(e.id))))
   const [pane,setPane]=useState<Pane>('map')
   const [code,setCode]=useState<ProgramInfo|null>(null),[exporting,setExport]=useState(false),[evidence,setEvidence]=useState(false)
-  const focus=useCallback((i:number,t?:number,play=false)=>{
+  const focus=useCallback((i:number,t?:number,play=false,incident?:string)=>{
     const row=rows[i]
     const when=Math.min(batch.episodes[i].duration,Math.max(0,t??row.events[0]?.start??example?.posterTime??0))
-    setTime(when);setCue({i,t:when,play,preview:t===undefined})
-    if(i!==cue.i){
-      const g=report.clusters.findIndex(group=>row.events.some(e=>group.events.includes(e.id)))
+    setTime(when);setCue({i,t:when,play,preview:t===undefined,incident})
+    if(incident||i!==cue.i){
+      const g=report.clusters.findIndex(group=>incident?group.events.includes(incident):row.events.some(e=>group.events.includes(e.id)))
       setOpen(g)
     }
   },[rows,batch,example,report,cue.i])
@@ -112,7 +112,7 @@ function Workspace({session,choose,live,rerun,onReplace,onEdit}:{session:Session
           <span><Clock3 size={13}/>{batch.episodes[cue.i].duration.toFixed(1)} s · {example?'Simulation':session.playback[cue.i]?'Video':'Log'}</span>
         </div>
       </div>
-      <Panels edit={()=>{focus(cue.i,time);setEditing(true)}} {...{session,rows,pane,setPane,focus,open,setOpen,testId}} index={cue.i} showCode={(name,rules,reward)=>setCode({name,rules,reward})}/>
+      <Panels selected={cue.incident} edit={()=>{focus(cue.i,time);setEditing(true)}} {...{session,rows,pane,setPane,focus,open,setOpen,testId}} index={cue.i} showCode={(name,rules,reward)=>setCode({name,rules,reward})}/>
     </div>
     <RolloutStrip session={session} rows={rows} focus={focus} index={cue.i}/>
     {(available.length>1||!example)&&<section className="example-bottom"><h2>Explore examples</h2>

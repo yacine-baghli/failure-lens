@@ -7,7 +7,7 @@ import type {Check as Program,Issue,Lesson} from '../shared/types'
 
 export type ShowProgram=(name:string,rules:Program,reward:boolean)=>void
 interface PanelProps {
-  session:Session;rows:Row[];index:number;focus:Focus;pane:Pane;setPane:(pane:Pane)=>void
+  session:Session;rows:Row[];index:number;selected?:string;focus:Focus;pane:Pane;setPane:(pane:Pane)=>void
   showCode:ShowProgram;edit:()=>void;testId:number;open:number;setOpen:(index:number)=>void
 }
 
@@ -19,15 +19,25 @@ function ModeImage({session,issue}:{session:Session;issue:Issue}){
     <ScanSearch size={24}/>}</div>
 }
 
-function MapView({session,rows,index,focus,setPane,open,setOpen}:PanelProps){
+function MapView({session,rows,index,focus,setPane,open,setOpen,selected}:PanelProps){
   const {report}=session
-  const issues=rows.flatMap(r=>r.events)
   const failed=rows.filter(r=>r.success===false).length,uncertain=rows.filter(r=>r.success===null).length
   const over=rows.filter(r=>r.falseWin),under=rows.filter(r=>r.missedWin)
   const hasRewards=rows.some(r=>r.payout!==undefined)
   const [order,setOrder]=useState<'frequency'|'time'>('frequency')
-  const sorted=report.clusters.map((group,i)=>({group,i,events:issues.filter(e=>group.events.includes(e.id)).sort((a,b)=>a.episode-b.episode||a.start-b.start)}))
-  if(order==='time')sorted.sort((a,b)=>Math.min(...a.events.map(e=>e.start))-Math.min(...b.events.map(e=>e.start)))
+  const sorted=useMemo(()=>{
+    const issues=new Map(rows.flatMap(r=>r.events).map(e=>[e.id,e]))
+    const groups=report.clusters.map((group,i)=>{
+      const events=group.events.map(id=>issues.get(id)).filter((e):e is Issue=>!!e)
+        .sort((a,b)=>a.episode-b.episode||a.start-b.start)
+      const unique=new Set(events.map(e=>e.episode)).size
+      const onset=events.reduce((t,e)=>Math.min(e.start,t),Infinity)
+      return {group,i,events,unique,onset}
+    })
+    if(order==='time')groups.sort((a,b)=>a.onset-b.onset)
+    return groups
+  },[report.clusters,rows,order])
+  const jump=(event:Issue)=>focus(event.episode,Math.max(0,event.start-.7),true,event.id)
   return <div className="map-view">
     <div className="metrics">
       <div><b>{failed}<small> / {rows.length}</small></b><span>Failed rollouts</span></div>
@@ -39,14 +49,16 @@ function MapView({session,rows,index,focus,setPane,open,setOpen}:PanelProps){
       <button onClick={()=>setOrder(o=>o==='time'?'frequency':'time')} title="Change sort order"><ListFilter size={14}/>{order==='frequency'?'By frequency':'By onset'}</button>
     </div>
     <div className="mode-list">
-      {sorted.map(({group,i,events})=>{
-        const chosen=open===i,unique=new Set(events.map(e=>e.episode)).size
-        const active=events.find(e=>e.episode===index)??events[0]
+      {sorted.map(({group,i,events,unique})=>{
+        const chosen=open===i
+        const active=(selected&&events.find(e=>e.id===selected))||events.find(e=>e.episode===index)||events[0]
         if(!active)return null
+        const first=Math.floor(events.indexOf(active)/6)*6
+        const repeated=events.length>unique
         return <div key={i} className={'mode'+(chosen?' active':'')}>
           <button className="mode-header" aria-expanded={chosen} onClick={()=>{
             setOpen(chosen?-1:i)
-            if(!chosen)focus(active.episode,active.start)
+            if(!chosen)focus(active.episode,active.start,false,active.id)
           }}>
             <ModeImage session={session} issue={active}/>
             <span className="mode-label"><strong>{group.label}</strong>
@@ -57,11 +69,18 @@ function MapView({session,rows,index,focus,setPane,open,setOpen}:PanelProps){
           </button>
           {chosen&&<div className="mode-detail">
             <p>{active.evidence} {active.cause}</p>
-            <div className="example-links">
-              {events.map(e=><button key={e.id} className={e.episode===index?'here':''} onClick={()=>focus(e.episode,Math.max(0,e.start-.7),true)}
-                title={`${format(e.start)}s – ${format(e.end)}s · ${e.evidence}`}>
-                <Play size={10} fill="currentColor"/>Rollout {pad(e.episode+1)}{events.filter(v=>v.episode===e.episode).length>1?` · ${e.start.toFixed(1)}s`:''}</button>)}
+            {repeated&&<div className="event-position">
+              <span>Event {events.indexOf(active)+1} of {events.length} · {active.start}–{active.end} s</span>
               {active.recovered&&<span className="recovered-label">Recovered</span>}
+            </div>}
+            <div className="example-links">
+              {first>0&&<button onClick={()=>jump(events[first-1])}>Earlier events</button>}
+              {events.slice(first,first+6).map(e=><button key={e.id} className={e.id===active.id&&e.episode===index?'here':''}
+                aria-pressed={e.id===active.id&&e.episode===index} onClick={()=>jump(e)}
+                title={`${e.start}s – ${e.end}s · ${e.evidence}`}>
+                <Play size={10} fill="currentColor"/>Rollout {pad(e.episode+1)}{repeated?` · ${e.start}s`:''}</button>)}
+              {events.length>first+6&&<button onClick={()=>jump(events[first+6])}>Later events</button>}
+              {!repeated&&active.recovered&&<span className="recovered-label">Recovered</span>}
             </div>
           </div>}
         </div>

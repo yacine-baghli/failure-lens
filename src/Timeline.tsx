@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {Activity, Info} from 'lucide-react'
-import {replay} from '../shared/checks'
+import {eventBands} from '../shared/events'
+import {replayCurve} from '../shared/checks'
 import {activeCheck,format, type Row,type Session, type Focus} from './data'
 
 type Pair=[number,number]
@@ -27,7 +28,7 @@ export function Timeline({session,row,time,focus,patched}:{session:Session,row:R
     const collected:Pair[]=episode.samples.filter(s=>s.reward!==undefined).map(s=>[s.t,s.reward!])
     const progress:Pair[]=readings.trace.map(s=>[s.t,s.progress/100])
     const check=activeCheck(session)
-    const fixed:Pair[]=patched?row.trace.map((s,i)=>[s.t,replay(row.trace.slice(0,i+1),check).reward]):[]
+    const fixed:Pair[]=patched?replayCurve(row.trace,check).map((reward,i)=>[row.trace[i].t,reward]):[]
     const lines=[
       {name:'Reward',color:'#6450eb',points:collected},
       patched?{name:'Revised reward',color:'#069e85',points:fixed}:{name:'Task progress',color:'#079b83',points:progress}
@@ -36,6 +37,7 @@ export function Timeline({session,row,time,focus,patched}:{session:Session,row:R
   },[session,row,patched])
   const min=Math.min(0,...datasets.flatMap(d=>d.points.map(p=>p[1]))),max=Math.max(1,...datasets.flatMap(d=>d.points.map(p=>p[1])))
   const H=131,W=width,pad=33,top=11,span=H-top-26,inner=Math.max(1,W-pad-12)
+  const bands=useMemo(()=>eventBands(row.events,duration/inner),[row.events,duration,inner])
   const x=(t:number)=>pad+inner*t/duration
   const y=(v:number)=>top+(max-v)*span/(max-min)
   const toTime=(pointer:number)=>Math.min(duration,Math.max(0,(pointer-(element.current?.getBoundingClientRect().left||0)-pad)*duration/inner))
@@ -73,7 +75,7 @@ export function Timeline({session,row,time,focus,patched}:{session:Session,row:R
         </g>)}
         {Array.from({length:times+1},(_,i)=><text key={i} x={x(duration*i/times)} y={H-4} textAnchor="middle">
           {Number((duration*i/times).toFixed(1))}s</text>)}
-        {row.events.map(e=><g key={e.id}>
+        {bands.map(e=><g key={e.start}>
           <rect x={x(e.start)} y={top-5} width={Math.max(x(e.end)-x(e.start),1.4)} height={span+5} fill="#fc5d48" opacity=".085"/>
           <path d={`M${x(e.start)} ${top-4} v${span+4}`} stroke="#ed695b" strokeDasharray="3 3" strokeWidth="1.3"/>
           <circle cx={x(e.start)} cy={top-4} r="3.5" fill="#f05e50" stroke="white" strokeWidth="1"/>

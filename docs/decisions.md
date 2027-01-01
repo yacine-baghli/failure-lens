@@ -23,3 +23,5 @@
 - Keep proposed and edited rewards separate. Replaying a manually weakened rule changes the reward and exports without changing the original evidence or outcomes.
 - Pass the task’s explicit tolerances into both reward-blind requests. Keep the [provider schema compact](https://aistudio.google.com/docs/structured-output#simplifying-complex-schemas) and enforce the bounds and episode timing on return. A malformed report leaves the previous workspace intact.
 - Verified zero-allowance and connection limits with a configured loopback server, plus local upload recovery on Chromium and WebKit. These requests stop before inference.
+- Split recurring telemetry breaches into intervals. Recovery is local to each event, while a sustained hold still fails. Count distinct affected rollouts and compute the replay curve in one pass.
+- Test the frozen two-vote rule on the remaining RoboRewardBench rows separately from the original 24. Keep grade 5 as success, route missing and split scores to review, and compare with single judges and an always-failure baseline. Use published scores only, with no tuning or new API calls.

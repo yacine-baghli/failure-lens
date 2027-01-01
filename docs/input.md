@@ -63,6 +63,12 @@ Attach a two-second `drawer.mp4` for this example or omit the `video` field. Vid
 - **Rewards** can be negative or unnormalized. The terminal `reward` is compared with `threshold` using `>=`. For a sum-of-rewards objective, log the cumulative return so far. Provide a formula as plain text in `rewardFn`. The app never executes it. Without recorded payout it cannot measure a reward gap.
 - **Checks** in the input are used by the local interpreter. A server run generates its own proposal from the task and measurements. A JSON rule list is a conjunction of 1–10 conditions using `==`, `>`, `>=`, `<` or `<=`. `last` tests the last measurement, `ever` requires at least one, and `always` tests them all. `tail` requires a positive duration in seconds, including the observation immediately before or at the start of the hold. This assumes a zero-order hold and does not establish continuity between samples.
 
+## Inspect recurring events
+
+When a condition must hold throughout a rollout or during its final seconds, local analysis identifies each stretch of bad readings. Select a time in the expanded failure mode to start a replay just before that occurrence. Use **Later events** and **Earlier events** for longer lists. **Recovered** means the signal returned to the required range. The earlier breach still fails a continuous hold. If an `ever` condition never occurs, the evidence covers the full trace. A `last` failure is localized to the last reading.
+
+Frequency counts affected rollouts. A contact fault that occurs eight times in one of two attempts counts as 1/2. The chart combines overlapping shaded intervals for readability. Individual times remain available in the map and full JSON report.
+
 ## Try a change without relabeling
 
 In **Reward audit → Edit fix**, the left side controls the proposed check. The right side replays each change on the recorded measurements. The original outcome column stays fixed. The proposal column shows the original check's score and the draft column shows the candidate's score. A false success means a failed attempt earned full credit. Review cases remain outside the mismatch count.

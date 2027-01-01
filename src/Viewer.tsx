@@ -1,9 +1,10 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import {AlertCircle,ChevronLeft,ChevronRight,Eye,EyeOff,Maximize2,Minimize2,Pause,Play,RotateCcw,Video} from 'lucide-react'
-import {asset, failureAt,format,pad,stamp, type Row,type Session,type Focus} from './data'
+import {eventBands,failureAt} from '../shared/events'
+import {asset, format,pad,stamp, type Row,type Session,type Focus} from './data'
 import type {Sample} from '../shared/types'
 
-export type Cue={i:number;t:number;play:boolean;preview?:boolean}
+export type Cue={i:number;t:number;play:boolean;preview?:boolean;incident?:string}
 interface Props{
   session:Session; rows:Row[]; time:number; onTime:(t:number)=>void; cue:Cue; focus:Focus
 }
@@ -21,7 +22,8 @@ export function Viewer({session,rows,time,onTime,cue,focus}:Props){
   const video=!!source&&!failed
   const ended=time>=duration-.02
   const bad=row.success===false
-  const event=failureAt(row.events,time)
+  const event=failureAt(row.events,time,cue.incident)
+  const bands=useMemo(()=>eventBands(row.events,duration/800),[row.events,duration])
   const region=boxes?.[i]?.[Math.min(boxes[i].length-1,Math.floor(time*24))]
   const activity=event?session.report.clusters.find(c=>c.events.includes(event.id))?.label:null
   const frame=telemetryAt(row.trace,time)
@@ -111,7 +113,7 @@ export function Viewer({session,rows,time,onTime,cue,focus}:Props){
         <span className="timer">{stamp(time).slice(0,5)} <span>/ {stamp(duration).slice(0,5)}</span></span>
         <div className="scrub">
           <i style={{width:`${100*time/duration}%`}}/>
-          {row.events.map(e=><div key={e.id} className="red-segment" style={{left:`${100*e.start/duration}%`,width:`${Math.max(.5,100*(e.end-e.start)/duration)}%`}}/>)}
+          {bands.map(e=><div key={e.start} className="red-segment" style={{left:`${100*e.start/duration}%`,width:`${Math.max(.5,100*(e.end-e.start)/duration)}%`}}/>)}
           <div className="thumb" style={{left:`${100*time/duration}%`}}/>
           <input type="range" min={0} max={duration} step={.01} aria-label="Seek rollout" value={time}
             onChange={e=>focus(i,Number(e.target.value))}/>
@@ -128,7 +130,7 @@ export function Viewer({session,rows,time,onTime,cue,focus}:Props){
 export function RolloutStrip({session,rows,focus,index}:{session:Session;rows:Row[];focus:Focus;index:number}){
   const [filter,setFilter]=useState<'All'|'Failed'|'Passed'|'Review'>('All')
   const labels=rows.map(r=>r.success===null?'Review':r.success?'Passed':'Failed')
-  const list=rows.filter((r,i)=>filter==='All'||filter===labels[i])
+  const list=rows.filter((_,i)=>filter==='All'||filter===labels[i])
   return <section className="rollouts">
     <div className="strip-head">
       <h2>Rollouts <span className="n">{rows.length}</span></h2>

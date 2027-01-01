@@ -1,6 +1,6 @@
 /** Deterministic telemetry monitors. No AI calls or saved predictions.
  * These also serve as an independent regression target for the Gemini audit. */
-import {describeRule, incidents, outcomes, passes, replay} from './checks.js'
+import {describeRule, incidents, outcomes, passes, replay, replayCurve} from './checks.js'
 import {InputError} from './input.js'
 import type {Batch, Check, Example, Incident, Lesson, Observation, Report, Rule, Sample} from './types.js'
 
@@ -113,25 +113,50 @@ export function localCheck(batch:Batch,raw:unknown):Check{
   })
 }
 
-function violation(rows:Sample[],r:Rule):Incident{
+/** Find maximal contiguous violations. Local recovery ends an interval but
+ * cannot undo a breach of an "always" or final hold requirement. */
+function violations(rows:Sample[],r:Rule):Incident[]{
   const last=rows.at(-1)!
-  const test=(s:Sample)=>passes([s],{...r,scope:'last'})
+  const point:Rule={...r,scope:'last'}
   const from=r.scope==='tail'?last.t-r.seconds:r.scope==='always'?0:last.t
   const anchor=rows.findLastIndex(s=>s.t<=from+1e-7)
-  const first=rows.slice(Math.max(0,anchor)).find(s=>!test(s))??last
-  const recovered=rows.find(s=>s.t>first.t&&test(s))
-  const evidence=first[r.signal]===null||first[r.signal]===undefined?
-    `${r.signal} has no measurement at ${first.t} s.`:`${r.signal} measured ${first[r.signal]} at ${first.t} s.`
-  if(from<0)return {title:'Insufficient duration',start:0,end:last.t,recovered:false,
-    evidence:`Only ${last.t} s of the required ${r.seconds} s were recorded.`,
-    cause:`Collect a longer trace to check “${describeRule(r)}”.`}
-  const title=`${r.signal.replaceAll('_',' ')} ${r.op.startsWith('>')?'below target':r.op.startsWith('<')?'above target':'mismatch'}`
-  return {
-    title:title.charAt(0).toUpperCase()+title.slice(1),start:Math.max(0,from,first.t),end:recovered?.t??last.t,
-    evidence,
-    cause:`The trace did not satisfy “${describeRule(r)}”. Inspect the recorded transition to identify the physical cause.`,
-    recovered:false,
+  const criterion=describeRule(r)
+  if(r.scope==='tail'&&(anchor<0||anchor===rows.length-1))return [{
+    title:'Insufficient duration',start:0,end:last.t,recovered:false,
+    evidence:`The ${last.t} s trace does not cover a ${r.seconds} s hold with two distinct samples.`,
+    cause:`Collect a longer or more frequent trace to check “${criterion}”.`,
+  }]
+  if(r.scope==='ever')return [{
+    title:`${r.signal} never met target`,start:0,end:last.t,recovered:false,
+    evidence:`None of the ${rows.length} samples verified “${criterion}”.`,
+    cause:'Inspect the trace for a missing transition or a gap in measurement.',
+  }]
+  const label=`${r.signal.replaceAll('_',' ')} ${r.op.startsWith('>')?'below target':r.op.startsWith('<')?'above target':'mismatch'}`
+  const title=label.charAt(0).toUpperCase()+label.slice(1)
+  const events:Incident[]=[]
+  let active:Incident|undefined
+  for(let i=anchor;i<rows.length;i++){
+    const sample=rows[i]
+    if(passes([sample],point)){
+      if(active){
+        active.end=sample.t
+        active.recovered=true
+        active.cause=`The signal met the condition again at ${sample.t} s. The earlier breach still fails “${criterion}”.`
+        active=undefined
+      }
+      continue
+    }
+    if(active)continue
+    const unknown=sample[r.signal]==null
+    active={
+      title:unknown?`${r.signal} unobserved`:title,
+      start:Math.max(0,from,sample.t),end:last.t,recovered:false,
+      evidence:unknown?`${r.signal} has no measurement at ${sample.t} s.`:`${r.signal} measured ${sample[r.signal]} at ${sample.t} s.`,
+      cause:`The trace did not satisfy “${criterion}”. Inspect the recorded transition to identify the physical cause.`,
+    }
+    events.push(active)
   }
+  return events
 }
 
 // A chart aid, separate from the terminal check. Never used to assign labels.
@@ -139,6 +164,7 @@ function violation(rows:Sample[],r:Rule):Incident{
 export function measuredProgress(id:string|undefined,rows:Sample[],check:Check) {
   let picked=false, lifted=false,closed=false
   const dist=rows[0].offset_m??1
+  const curve=id?replayCurve(rows,check):undefined
   return rows.map((s,i)=>{
     let value:number
     if(id==='drawer'){
@@ -153,7 +179,7 @@ export function measuredProgress(id:string|undefined,rows:Sample[],check:Check) 
     }else{
       value=90*check.filter(c=>passes([s],{...c,scope:'last'})).length/check.length
     }
-    if(id&&replay(rows.slice(0,i+1),check).success)value=100
+    if(curve?.[i]===1)value=100
     if(!id&&i===rows.length-1&&replay(rows,check).success)value=100
     return {t:s.t,progress:Math.round(value),values:[]}
   })
@@ -168,18 +194,23 @@ export function telemetryReport(batch:Batch, raw:unknown, example?:Example):Repo
     batch.episodes.map((ep,i)=>{
       const rows=ep.samples
       const verdict=replay(rows,check)
-      const events=verdict.success?[]:id?[simulatedFailure(id,rows)]:check.filter((_,k)=>!verdict.conditions[k]).map(c=>violation(rows,c))
-      return {id:i,events,probability:null,
+      const events=verdict.success?[]:id?[simulatedFailure(id,rows)]:check.filter((_,k)=>!verdict.conditions[k]).flatMap(c=>violations(rows,c)).sort((a,b)=>a.start-b.start||a.end-b.end)
+      return {id:i,events,probability:null,measuredSuccess:verdict.success,
         outcome:events[0]?.evidence||'All measured conditions passed at the end of this rollout.',
         trace:measuredProgress(id,rows,check)}
     })}
   const judgement={observation,reviews:[]}
   const issues=incidents(batch,judgement)
   const groups=new Map<string,typeof issues>()
-  for(const issue of issues)groups.set(issue.title,[...(groups.get(issue.title)??[]),issue])
-  const clusters=[...groups.entries()].map(([label,members])=>({
+  for(const issue of issues){
+    const members=groups.get(issue.title)??[]
+    members.push(issue)
+    groups.set(issue.title,members)
+  }
+  const affected=(members:typeof issues)=>new Set(members.map(e=>e.episode)).size
+  const clusters=[...groups.entries()].sort(([,a],[,b])=>affected(b)-affected(a)||b.length-a.length).map(([label,members])=>({
     label,description:members[0].cause,events:members.map(e=>e.id),lesson:makeLesson(label,check)
-  })).sort((a,b)=>b.events.length-a.events.length)
+  }))
   const rows=outcomes(batch,judgement)
   const causes:Record<string,string>={
     place:'The reward tracks horizontal distance alone. A cube held above the tray scores just as highly as one released inside it.',

@@ -2,7 +2,7 @@ import {MAX_BYTES,parseBatch,InputError,EXAMPLES} from '../shared/input'
 import {contracts,telemetryReport} from '../shared/reference'
 import {completeReport,readAnalysisStream} from '../shared/stream'
 import {results} from '../shared/checks'
-import type {Check,Example,Report,StreamMessage,Batch,Media,Issue} from '../shared/types'
+import type {Check,Example,Report,StreamMessage,Batch,Media} from '../shared/types'
 
 export const repository='https://github.com/yacine-baghli/failure-lens'
 export const titles:Record<string,string>={place:'Pick & place',sort:'Color sorting',drawer:'Drawer closure'}
@@ -29,8 +29,7 @@ export type Session={
 export const activeCheck=(session:Session)=>session.manualCheck??session.report.audit.check
 export type Page='workspace'|'evaluation'|'method'|'demo'
 export type Pane='map'|'audit'|'curriculum'
-export type Focus=(i:number,t?:number,play?:boolean)=>void
-export const failureAt=(events:Issue[],t:number)=>events.find(e=>e.start<=t+.002&&e.end>=t-.002)
+export type Focus=(i:number,t?:number,play?:boolean,incident?:string)=>void
 export function download(filename:string,data:string,type='text/plain'){
   const url=URL.createObjectURL(new Blob([data],{type}))
   const a=document.createElement('a')
