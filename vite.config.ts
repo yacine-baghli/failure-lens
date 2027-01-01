@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import { EXAMPLES } from './shared/input'
+import { EXAMPLES } from './shared/input.ts'
 
 const bundled = EXAMPLES.filter((id) => {
   const path = 'public/examples/' + id

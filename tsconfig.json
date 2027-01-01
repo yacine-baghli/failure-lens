@@ -11,6 +11,7 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true
   },
   "include": ["src", "shared", "server", "scripts/*.ts", "eval/*.ts", "tests", "vite.config.ts", "playwright.config.ts"]

@@ -80,7 +80,7 @@ export function Viewer({session,rows,time,onTime,cue,focus}:Props){
   return <div className={'viewer-wrap'+(full?' expanded':'')} ref={container}
       onKeyDown={e=>{if(e.key==='Escape'&&full&&!document.fullscreenElement)setFull(false)}}>
     <div className="viewer">
-      {source&&<video key={source} src={source} muted playsInline preload="auto" aria-label={ep.name}
+      {source&&<video ref={v} key={source} src={source} muted playsInline preload="auto" aria-label={ep.name}
         poster={example?asset(example.id,`${i+1}.webp`):undefined}
         onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>{setPlaying(false);onTime(duration)}}
         onError={()=>{setFailed(true);setPlaying(false)}} className={failed?'media-hidden':''}/>}
