@@ -2,6 +2,7 @@ import { MAX_BYTES, parseBatch, InputError, EXAMPLES } from '../shared/input'
 import { contracts, telemetryReport } from '../shared/reference'
 import { completeReport, readAnalysisStream, verifiedFile } from '../shared/stream'
 import { results } from '../shared/checks'
+import type { Pair } from './lab/model'
 import type { Check, Example, Report, StreamMessage, Batch, Media, ReviewLabels } from '../shared/types'
 
 export const repository = 'https://github.com/yacine-baghli/failure-lens'
@@ -24,6 +25,7 @@ export type Session = {
   batch: Batch
   title: string
   example?: Example
+  simulated?: Pair
   boxes?: Box[][]
   playback: string[]
   files?: File[]
@@ -33,7 +35,7 @@ export type Session = {
   source: 'local' | 'live' | 'saved'
 }
 export const activeCheck = (session: Session) => session.manualCheck ?? session.report.audit.check
-export type Page = 'workspace' | 'evaluation' | 'method' | 'demo'
+export type Page = 'lab' | 'workspace' | 'field' | 'evaluation' | 'method' | 'demo'
 export type Pane = 'map' | 'audit' | 'curriculum'
 export type Focus = (i: number, t?: number, play?: boolean, incident?: string) => void
 export function download(filename: string, data: string, type = 'text/plain') {
@@ -120,7 +122,14 @@ export function readDuration(file: File): Promise<{ name: string; duration: numb
   })
 }
 
-export type Draft = { batch: Batch; files: File[]; manifest?: File; check: unknown }
+export type Draft = {
+  batch: Batch
+  files: File[]
+  manifest?: File
+  check: unknown
+  simulated?: Pair
+  title?: string
+}
 export async function readDraft(inputs: File[], task: string, rewardFn: string): Promise<Draft> {
   const manifests = inputs.filter((f) => f.name.toLowerCase().endsWith('.json'))
   const videos = inputs.filter((f) => !manifests.includes(f))

@@ -16,12 +16,18 @@
     "eval": "tsx eval/run.ts",
     "cache": "tsx scripts/cache.ts",
     "pages": "bash scripts/pages.sh",
-    "score": "tsx eval/score.ts"
+    "score": "tsx eval/score.ts",
+    "experiment": "tsx scripts/lab.ts",
+    "capture:device": "node scripts/capture-device.mjs",
+    "eval:device": "node eval/device.mjs",
+    "score:device": "tsx eval/device-score.ts",
+    "verify:device": "node scripts/verify-device.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "6.0.2",
     "@fontsource-variable/geist-mono": "6.0.2",
     "@google/genai": "3.12.0",
+    "@mujoco/mujoco": "4.2.0",
     "express": "5.3.0",
     "express-rate-limit": "8.7.6",
     "google-auth-library": "10.9.1",
@@ -30,14 +36,17 @@
     "mediabunny": "1.66.8",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "three": "0.188.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
+    "@types/dom-chromium-ai": "0.0.18",
     "@types/express": "5.0.6",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
     "@vitejs/plugin-react": "6.4.0",
     "prettier": "3.10.3",
     "tsx": "4.23.18",

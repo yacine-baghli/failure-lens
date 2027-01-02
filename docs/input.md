@@ -6,7 +6,15 @@ Use **Upload rollouts**. The browser accepts one JSON log and up to six matching
 | --- | --- | --- |
 | State logs | Use a supplied check or define conditions in the browser. | Infer progress and failure mechanisms from the task and measurements. |
 | State logs plus video | Inspect a synchronized visual replay without sending the data. | Analyze the video alongside the state. Run proposed checks on exact logged measurements. |
-| Video alone, optionally with payouts | Requires state logs for local checks. | Estimate visual flags for progress checkpoints and generate rules over them. |
+| Video alone | **Video review** lets you label a moment and optionally ask Chrome’s local model. | Estimate visual flags for progress checkpoints and generate rules over them. |
+
+## Review video privately
+
+Select **Upload rollouts → Video review**. Choose one to six videos, enter the task and open the viewer. The clips and notes stay in memory. Select a frame in the filmstrip or scrub the original. For supported codecs the arrow buttons use the media presentation timestamps, including variable-rate video. Choose an outcome, select **Mark this time** and add a note if useful. Export your review before leaving the viewer.
+
+On a [compatible Chrome desktop](https://developer.chrome.com/docs/ai/get-started#hardware), **Check both views** asks a local model about the final frame and four chronological frames in separate requests. Chrome may offer a multi-GB model download first. The app passes only your task description and sampled images. Visible text and overlays can still give away the result. The model sees neither your note nor your chosen label. Sparse images can miss critical events. See the [measured error cases](../eval/device.md).
+
+The JSON export includes the filenames, task, human labels, timestamps, comments and any model replies. Only explicit human pass/fail choices populate `success`. To use a review in local reward analysis, copy the labels for matching filenames into a log with measurements, then select **Local checks**. The media and sensor readings are separate files.
 
 ## Minimal log
 

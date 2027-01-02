@@ -27,3 +27,14 @@
 - Test the frozen two-vote rule on the remaining RoboRewardBench rows separately from the original 24. Keep grade 5 as success, route missing and split scores to review, and compare with single judges and an always-failure baseline. Use published scores only, with no tuning or new API calls.
 - On 2,807 disjoint test indices, 399 of 798 joint success calls were false. Added review for unlabeled uploads with original evidence, reversible decisions and an explicit unsure state. Keep provided labels fixed and prefer explicit labels for exported training tests.
 - Validate stored reports during cache generation and build. Match the exact inputs and verify the batch and report bytes in the browser. Interrupted runs leave the previous workspace intact.
+
+## 2027-01-02 UTC
+
+- Lead with a robot a visitor can retrain immediately. Restrict the search to release timing along a fixed path so 336 training attempts and 48 paired tests fit in a browser. Use the same physical disturbances for both rewards.
+- Keep contact and rotated footprint out of the log-based reward. Measure them separately with MuJoCo at twice the logging rate. The naive “also open” fix exposed a different failure, releasing too late for the cube to land.
+- Move the physics to a Web Worker. Keep the WASM binary intact, replace generated dynamic JavaScript in the browser bindings with closures and render a compressed original Blender rig in Three.js. A side view supports machines without WebGL.
+- Keep API billing disabled. The public site now uses genuine recorded local model responses and offers live Chrome Prompt API inference on supported devices. The separate SDK integration still needs a billed project for video requests.
+- Keep every answer from five complete runs, including the suggestion to vary lighting in an experiment with no camera. We chose a testable gripper delay, then picked a 180 ms increase to demonstrate the failure boundary. The model extracted user-specified tolerances. The experimenter chose those tolerances.
+- Freeze the on-device video protocol in [e1b464d](https://github.com/yacine-baghli/failure-lens/commit/e1b464d) before collecting responses. Show all 24 outcomes and 96 frames. The agreement rule rejected six real successes. Keep video review and manual labels separate from the reward compiler.
+- Pair a human-verified near miss with a success from the same RoboArena task. Credit the source and published HELM grades. A camera-specific measurement helps inspect the fingers. This demonstration was selected after reading the grades.
+- Rebuild the film from the experiment itself. Record a live Chrome prompt, disclose the shortened wait, show the regression failures and keep the fresh-seed retest. Verify the exported Python, narration, frame count, captions, audio levels and closing QR after compression.

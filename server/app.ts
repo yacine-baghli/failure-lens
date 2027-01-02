@@ -20,7 +20,8 @@ export async function createApp(development = false) {
         : {
             directives: {
               'default-src': ["'self'"],
-              'script-src': ["'self'"],
+              'script-src': ["'self'", "'wasm-unsafe-eval'"],
+              'worker-src': ["'self'"],
               'img-src': ["'self'", 'data:', 'blob:'],
               'media-src': ["'self'", 'blob:'],
               'font-src': ["'self'"],

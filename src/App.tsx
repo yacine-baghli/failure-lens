@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Lab, type LabState } from './lab/Lab'
+import { batchFor, signals as labSignals } from './lab/bridge'
+import type { Pair } from './lab/model'
+import { Field } from './Field'
 import { Demo } from './Demo'
 import { ReviewOutcomes } from './Review'
 import { RewardEditor } from './RewardEditor'
@@ -8,14 +12,11 @@ import {
   Columns2,
   AlertTriangle,
   ArrowUpRight,
-  BookOpen,
-  ChartNoAxesColumn,
   Check,
   ChevronDown,
   Clock3,
   Download,
   FlaskConical,
-  LayoutGrid,
   LoaderCircle,
   RefreshCw,
   ShieldCheck,
@@ -30,6 +31,7 @@ import type { Report, ReviewLabels, Check as Program } from '../shared/types'
 import {
   base,
   asset,
+  activeCheck,
   repository,
   loadExample,
   includesAI,
@@ -57,15 +59,20 @@ import { Evaluation, Method } from './Learn'
 
 const available = EXAMPLES.filter((id) => import.meta.env.VITE_CASES.split(',').includes(id))
 const nav = [
-  ['workspace', 'Workspace', LayoutGrid],
-  ['evaluation', 'Evaluation', ChartNoAxesColumn],
-  ['method', 'Method', BookOpen],
-  ['demo', 'Demo', CirclePlay],
+  ['lab', 'Reward lab'],
+  ['workspace', 'Inspector'],
+  ['field', 'Field test'],
+  ['evaluation', 'Evaluation'],
+  ['method', 'Method'],
 ] as const
 function readRoute() {
   const key = window.location.hash.slice(1)
   return {
-    page: (key === 'evaluation' || key === 'method' || key === 'demo' ? key : 'workspace') as Page,
+    page: (key === 'evaluation' || key === 'method' || key === 'demo' || key === 'field'
+      ? key
+      : key === 'workspace' || available.some((id) => id === key)
+        ? 'workspace'
+        : 'lab') as Page,
     example: available.find((id) => key === id),
   }
 }
@@ -73,14 +80,13 @@ function Header({ page, open, go }: { page: Page; open: () => void; go: (p: Page
   return (
     <header className="header">
       <div className="shell head-inner">
-        <button onClick={() => go('workspace')} className="brand">
+        <button onClick={() => go('lab')} className="brand">
           <img src={base('lens.svg')} alt="" />
           Failure Lens
         </button>
         <nav aria-label="Main navigation">
-          {nav.map(([id, label, Icon]) => (
+          {nav.map(([id, label]) => (
             <button key={id} onClick={() => go(id)} aria-current={id === page ? 'page' : undefined}>
-              <Icon size={16} />
               {label}
             </button>
           ))}
@@ -89,7 +95,14 @@ function Header({ page, open, go }: { page: Page; open: () => void; go: (p: Page
           <a href={repository} target="_blank" rel="noreferrer" className="github">
             GitHub <ArrowUpRight size={15} />
           </a>
-          <button className="dark-btn" onClick={open}>
+          <button
+            className="watch-film"
+            onClick={() => go('demo')}
+            aria-current={page === 'demo' ? 'page' : undefined}
+          >
+            <CirclePlay size={16} /> Demo
+          </button>
+          <button aria-label="Upload rollouts" className="dark-btn" onClick={open}>
             <Upload size={15} />
             <span>
               Upload <span>rollouts</span>
@@ -167,7 +180,9 @@ function Workspace({
   onReplace,
   onEdit,
   onReview,
+  train,
 }: {
+  train: () => void
   session: Session
   onReview: (labels?: ReviewLabels) => void
   choose: (id: string) => void
@@ -182,7 +197,11 @@ function Workspace({
     [batch, report, session.manualCheck, session.labels],
   )
   const initial = rows.find((r) => r.falseWin) ?? rows.find((r) => r.events.length) ?? rows[0]
-  const pos = example?.id === 'place' ? 5.08 : (example?.posterTime ?? initial.events[0]?.start ?? 0)
+  const pos = session.simulated
+    ? batch.episodes[0].duration
+    : example?.id === 'place'
+      ? 5.08
+      : (example?.posterTime ?? initial.events[0]?.start ?? 0)
   const [cue, setCue] = useState<Cue>({ i: initial.index, t: pos, play: false, preview: true })
   const [time, setTime] = useState(pos)
   const [open, setOpen] = useState(() =>
@@ -280,6 +299,12 @@ function Workspace({
           </button>
         </div>
       </div>
+      {session.simulated && (
+        <p className="pair-note">
+          Both trials use the original distance score here. The physical labels come from MuJoCo. Use
+          the reward audit to replay the fix on both logs.
+        </p>
+      )}
       <div className="layout">
         <div className="playback">
           <Viewer {...{ cue, focus, session, rows, time }} onTime={setTime} />
@@ -291,18 +316,33 @@ function Workspace({
                 ? `${session.source === 'saved' ? 'Saved' : 'Live'} · ${report.model}`
                 : example
                   ? 'Simulation checks'
-                  : 'Local checks'}
+                  : session.simulated
+                    ? 'MuJoCo checks'
+                    : 'Local checks'}
               <span>View evidence</span>
               <ArrowUpRight size={13} />
             </button>
             <span>
               <Clock3 size={13} />
               {batch.episodes[cue.i].duration.toFixed(1)} s ·{' '}
-              {example ? 'Simulation' : session.playback[cue.i] ? 'Video' : 'Log'}
+              {session.simulated
+                ? 'MuJoCo'
+                : example
+                  ? 'Simulation'
+                  : session.playback[cue.i]
+                    ? 'Video'
+                    : 'Log'}
             </span>
           </div>
         </div>
         <Panels
+          train={
+            (session.simulated || example?.id === 'place') &&
+            activeCheck(session).length > 0 &&
+            activeCheck(session).every((rule) => Object.hasOwn(labSignals, rule.signal))
+              ? train
+              : undefined
+          }
           selected={cue.incident}
           review={() => {
             focus(cue.i, time)
@@ -406,7 +446,9 @@ function Workspace({
                 <p>
                   {example
                     ? 'These original Blender clips share a clock with the 12 Hz simulator telemetry. Failure labels and drills come from explicit task rules.'
-                    : 'The checks run locally on the supplied signals and conditions.'}{' '}
+                    : session.simulated
+                      ? 'The gripper follows a fixed trajectory. MuJoCo simulates the cube once released. The physical test runs at 240 Hz and the reward audit uses 120 Hz telemetry.'
+                      : 'The checks run locally on the supplied signals and conditions.'}{' '}
                   This analysis made no model calls.
                 </p>
               </>
@@ -445,6 +487,7 @@ function formatThreshold(v: number) {
 export default function App() {
   const [page, setPage] = useState<Page>(readRoute().page)
   const [session, setSession] = useState<Session>()
+  const [lab, setLab] = useState<LabState>({})
   const [live, setLive] = useState(false)
   const [upload, setUpload] = useState(false)
   const [lastDraft, setLastDraft] = useState<Draft>()
@@ -479,6 +522,35 @@ export default function App() {
       .finally(() => {
         if (tag === seq.current) setLoading(false)
       })
+  }
+  function inspect(pair: Pair) {
+    seq.current++
+    const batch = batchFor(pair)
+    const report = telemetryReport(batch, contracts.place, { id: 'cell', criterion: batch.criterion! })
+    window.history.pushState(null, '', '#workspace')
+    replace({
+      title: 'Release timing',
+      source: 'local',
+      batch,
+      report,
+      simulated: pair,
+      playback: ['', ''],
+    })
+  }
+  function train() {
+    if (!session) return
+    setLab({
+      intent: {
+        kind: 'program',
+        check: activeCheck(session),
+        source: session.manualCheck
+          ? 'Edited reward'
+          : session.report.model
+            ? 'Gemini rules'
+            : 'Inspector rules',
+      },
+    })
+    go('lab')
   }
   function go(p: Page) {
     seq.current++
@@ -555,11 +627,12 @@ export default function App() {
       })
       replace({
         batch: draft.batch,
+        simulated: draft.simulated,
         report,
         playback,
         source: ai ? 'live' : 'local',
         files: draft.files,
-        title: 'Uploaded rollouts',
+        title: draft.title ?? 'Uploaded rollouts',
         labels: draft.batch === current?.batch ? current.labels : undefined,
       })
     } else if (current) replace({ ...current, report, source: 'live', manualCheck: undefined })
@@ -573,9 +646,14 @@ export default function App() {
   return (
     <>
       <Header page={page} go={go} open={start} />
-      {page === 'workspace' ? (
+      {page === 'lab' ? (
+        <Lab state={lab} save={setLab} inspect={inspect} />
+      ) : page === 'field' ? (
+        <Field live={live} analyze={analyze} />
+      ) : page === 'workspace' ? (
         session ? (
           <Workspace
+            train={train}
             key={revision}
             session={session}
             choose={choose}
@@ -589,7 +667,13 @@ export default function App() {
               analyze(
                 session.example
                   ? undefined
-                  : { batch: session.batch, files: session.files ?? [], check: undefined },
+                  : {
+                      batch: session.batch,
+                      files: session.files ?? [],
+                      check: undefined,
+                      simulated: session.simulated,
+                      title: session.title,
+                    },
               )
             }
           />
@@ -609,7 +693,7 @@ export default function App() {
           </div>
         )
       ) : page === 'demo' ? (
-        <Demo choose={choose} />
+        <Demo open={() => go('lab')} />
       ) : page === 'evaluation' ? (
         <Evaluation choose={choose} />
       ) : (

@@ -1,0 +1,1922 @@
+[
+  {
+    "index": 423,
+    "task": "Stack cube.",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T12:59:20.356Z",
+    "video": "e1fea3a34f95f49c430ac624b401e171c727138f5e10c0f474081c36a3775efa",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "42eaa89c2d692e5aa64c0cb78e50920215ba6bb89de1453bd6f6e3e1096f027d",
+      "2cbcc707ef94f323f1bbaebd68c276d59faf9f034561e2718c48a6e62b209fb7",
+      "7277af7a4a9fe2f19b85e5e4079d6844a8b3e02890a56414a81c22f003e2d1f5",
+      "6e93fd7a2dd2f6258b9e0e661de263b81cbdf1c5d1b59d2edd68eac21c7e09dc"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Stack cube.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"A green cube is positioned above the robot's two gripper arms, and one gripper has moved slightly upwards towards the top of the cube.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 6979
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Stack cube.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"A green cube is positioned directly above the outstretched gripper from which another green cube has been picked up, with a blue cube positioned horizontally on the wall...\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 11352
+      }
+    ]
+  },
+  {
+    "index": 535,
+    "task": "Open grill, then pick carrot and place inside grill",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T12:59:35.946Z",
+    "video": "1e9fed3a67e11f9dc24283f509ef0edf4ca25a03f5c36dcab7beb6ea3c31f3a1",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "d71f408608d635a69882d1adf0040587abf0606cfa31bdd509e507909f19f8ed",
+      "7f18dc521731874869676e7eddfa959134e67fa1fb8e7c02572d5219dee53bd1",
+      "b83bfcde5b84c00b7eeafaba6ff7594ef3a8d4cce055083328ee63a86f2b838f",
+      "19be711794cbf953c1b6ff773624a7bb7f6751eb031f0bea4af2348ef9810bad"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Open grill, then pick carrot and place inside grill\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The gripper remains open while a Carrot is resting near the grill, but the grill is not open.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 5122
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Open grill, then pick carrot and place inside grill\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot open the grill and started to hold a carrot but did not place it inside.\",\"verdict\":\"incomplete\"}",
+        "elapsedMs": 10011
+      }
+    ]
+  },
+  {
+    "index": 1167,
+    "task": "Place the eggplant between the scissors and the brush",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T12:59:54.486Z",
+    "video": "89e5916ae37b433cac555a8f323bb0fcb82b21ff6caf970676061c9b60c1f692",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "931dadf28b729d8866ac4323ceda45cca871ab7a0735e289f7cbafcafe259b6b",
+      "3b6670cbf02a92f69ba2cad660cb0010a7ecdc5a557edebc11369d28d807c3b3",
+      "53caea57df9894bc8eeedfc11f3aafb7170342d67d5042723eda407fc0e7afe5",
+      "d1d54d9819d4e15009b0d4e777d8e7676857a9d8a1dea22836757544dd660c33"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Place the eggplant between the scissors and the brush\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's gripper is reaching towards and appears to be grasping the eggplant.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 5684
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Place the eggplant between the scissors and the brush\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot has placed a pink hairpin between two blue scissors and a purple brush, fulfilling the task's requirements.\", \"verdict\": \"complete\"}",
+        "elapsedMs": 12578
+      }
+    ]
+  },
+  {
+    "index": 694,
+    "task": "Put the black cloth inside the laundry basket. Then put the remote on the arm of the couch.",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:00:17.696Z",
+    "video": "30a0169ffa5b9511bb88d92a6c94bb2058a10c23b81576ddd057502acba79b04",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "fa6344552a21aa85970138e025fd62249cba61b257ab9a471b4d8082f0f7dd2d",
+      "b8edecab972b7dddd82f9603a7f742670130c02d30ab382715bf78436aa8c292",
+      "d3ae671dfff93f974164bd13f873b4f709063398d419b0ca03c2581db80ed59f",
+      "d453b7afcb916e2638494f6bee5634990ee9f8f91ce75f5cd54026e99eda750e"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Put the black cloth inside the laundry basket. Then put the remote on the arm of the couch.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot has successfully placed the black cloth into the laundry basket and is actively positioning the remote on the couch arm, with its gripper holding the remote.\", \"verdict\": \"complete\"}",
+        "elapsedMs": 7287
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Put the black cloth inside the laundry basket. Then put the remote on the arm of the couch.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's gripper is actively manipulating objects, attempting to place a black cloth into a laundry basket on a couch, and also attempting to position a remote control on the couch's arm; however, the task of putting the remote on the arm of the couch hasn't fully been completed.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 15624
+      }
+    ]
+  },
+  {
+    "index": 2071,
+    "task": "Erase the mark on the table",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:00:36.407Z",
+    "video": "3b5c0034cf292084a2546d90356f794052d6203cbb4b275a8720397e9d1f2a9e",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "775b143b46901fc8ba308e5021aac002de7111bfef612eec573ab66faadbd492",
+      "f98597ea7e4615e25f887754376e3955442bd43b21a2a163c14ef23ff389988e",
+      "b37d96ff514934a23a99be64da5ac2b6a29228be98fa22372fc0e553cafb4153",
+      "c85cbd411a63f8af0a052cb01ad6953e02bd47904996f4529114a56a0b391b59"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Erase the mark on the table\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's gripper is still grasping a cylindrical object on the table.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 5386
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Erase the mark on the table\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot has repeatedly attempted to erase a mark on a wooden table using a cylindrical gripper.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 13133
+      }
+    ]
+  },
+  {
+    "index": 247,
+    "task": "Pick up the toy duck and put it on the goal location represented using a cross.",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:00:57.226Z",
+    "video": "598a6fc0c2bb51bd5a9e2f5a475992a6afa7c143a94bd710395a3a0051f34002",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "0dfe3561dc1d186b625d3da4cac8e7046f41e4193c907c3735c67da036eb3fa7",
+      "1d38455a40317a53387fa6e1ce139f97159d173aee8c2d16dfe2cc5e84ea80ca",
+      "2a5a70f1f8cd28e33c7da63867fe866b9f4649db77e76afdc902144313d33881",
+      "f2826d55154bbbe59e8b153d035d81688528c1e6522b20aa1846dea8c4609176"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Pick up the toy duck and put it on the goal location represented using a cross.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's gripper is contacting the toy duck, but it has not yet placed the duck on the goal location with the cross.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 6621
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Pick up the toy duck and put it on the goal location represented using a cross.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot has successfully picked up a toy duck and is in the process of placing it on the cross marked on a white board, but the placement is not yet complete.\",\"verdict\":\"incomplete\"}",
+        "elapsedMs": 13876
+      }
+    ]
+  },
+  {
+    "index": 64,
+    "task": "Insert the blue gear onto the right peg, followed by the red gear, and finish with the gripper retracted at least 10 cm away.",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:01:12.173Z",
+    "video": "024b84bec377df14cf7f66e8355288ebd4815c323359070b3fb6d18aaea95120",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "05f44a6f024bfe60e84061cf1d357c84ee51a592a9c141505cdeff6e8e691814",
+      "738395837b1c780217303a92b77e9e40f7027c353cbaeff3f934dfa8e7cdbebf",
+      "5a6d7a69fbd010e4d7e4958fe3069153c273b281ae0cd183c625dfa1fa1d27d5",
+      "4cd9181eb9f692979fd6cd2031c0ed13bfc950415d8bd8d742b61930e7133c79"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Insert the blue gear onto the right peg, followed by the red gear, and finish with the gripper retracted at least 10 cm away.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's arm is positioned near the gripper, but the red gear is not inserted onto the right peg, and the gripper has not retracted 10 cm.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 5119
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Insert the blue gear onto the right peg, followed by the red gear, and finish with the gripper retracted at least 10 cm away.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot inserts both the blue and red gears onto the pegs. The gripper is currently positioned directly above the pegs.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 9641
+      }
+    ]
+  },
+  {
+    "index": 69,
+    "task": "Insert the blue gear onto the right peg, followed by the red gear.",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:01:26.205Z",
+    "video": "6c2c147ede54e224f6ce643138d816062bfdf5515496cda3a85aaae60d145fc1",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "36d7929aa6485bf41f53584131d87b1b21d63a01bc71b8f22a616f09e2cf548d",
+      "d6a7693957853809afc73ffa19f1e08b0580d1c4826d3b392604d7aa5209afda",
+      "384101c5840dc5be18e5ac0372bcf5e727bbb8f16b73eb0521b3de21ae222219",
+      "d228f34645992451be86b9052c496de9474d84984b51faa1ba94f972b1d3617f"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Insert the blue gear onto the right peg, followed by the red gear.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's gripper is touching the blue gear, which appears to be partially inserted into the peg, but the red gear is not yet aligned or engaged with a peg.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 5096
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Insert the blue gear onto the right peg, followed by the red gear.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot has positioned the blue gear on the right peg.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 8835
+      }
+    ]
+  },
+  {
+    "index": 2428,
+    "task": "Avoid obstacle and reach the blue pen",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:01:40.449Z",
+    "video": "34df07f300d6485a926ff128341fe9d99d78e55667cb32b3a2f4452560d610dc",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "579632ab73511149130f8399c08f46d0d27cf2ce618f2a6d0f822c70a84818be",
+      "ce6fb50818acddac4a95618a167a3f11c0d2b4d7a29c6ba3253b3e79df85b0e6",
+      "c99543083de5a432a25168462521a37d20a8ee3c030cf3eae839bcd7f7339ef7",
+      "455e7596c4857c392d5743a2c382852fde890a3518c0a9b7c376b1a4b7a22033"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Avoid obstacle and reach the blue pen\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's articulated arm is actively grasping the blue pen, indicating successful contact.\", \"verdict\": \"complete\"}",
+        "elapsedMs": 4042
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Avoid obstacle and reach the blue pen\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's arm stretches out towards a stack of books, with its gripper attempting to interact with them, while the blue pen sits in a small container near the robot's right hand.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 10082
+      }
+    ]
+  },
+  {
+    "index": 1255,
+    "task": "Pick up the red tape",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:01:55.143Z",
+    "video": "d74efaad522d809d2e16feb84f54e2799193853dd371ef69bb4ee5b9503491c1",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "7cd1e323210d1d3d10fe2c41bec91c27730d4d96a6294c151adb54d64852f4be",
+      "2a42b4cd761e3dd4812e57bbe8e0d4fa265db19ce206b2dcb0745f42c624d16a",
+      "5bc9fc1fe008203c5c12d2396784db8b9379addc7115768422d28ba72070c932",
+      "207ac118917a6f3b9b95c9289082d8a29df70ea5160b8e4a7307ef4556642254"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Pick up the red tape\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot is actively attempting to grasp the red tape, with its gripper positioned over a piece of it, but the robot's arm is slightly angled, indicating it hasn't yet successfully secured the tape.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 5167
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Pick up the red tape\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot successfully picks up the red tape and its gripper is holding it, ready for removal from the desk.\", \"verdict\": \"complete\"}",
+        "elapsedMs": 9301
+      }
+    ]
+  },
+  {
+    "index": 1561,
+    "task": "Put the left duck in the right cup.",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:02:10.201Z",
+    "video": "c96695a7d10b203aedebfbd8be9820089b535dd6d575e34d5839336c1edd2e19",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "5e72062a674eb7c21a8e3e87a1c2c063877eb662f802b875c3dd64a3c8e113b8",
+      "1ce098b13875f13d4ff63338a64ec6e70292c2047d9afe47717bcca64f661523",
+      "3bfa917a5fd179bf1c0f2897dbc94e5345b3d90b0af666aa3a02948d29a2fdef",
+      "6dda8ee5adc51fa0ba89a65656f540a43a97ba9557e9eceb4a2fb80fc9468e42"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Put the left duck in the right cup.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's gripper is partially grasped around the left duck, but it's not yet positioned directly above the right cup.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 4258
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Put the left duck in the right cup.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's gripper reaches towards the left duck while aiming for the cup, but the duck hasn't yet been successfully placed inside. The robot pauses as a yellow duck is positioned partially over the green cloth.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 10575
+      }
+    ]
+  },
+  {
+    "index": 1725,
+    "task": "Place the cup on the yellow dish",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:02:24.938Z",
+    "video": "88961466ab4c38f03cb9e532b8005c6f7facb075223ac880397e27f1180e93bd",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "5a425798c28f86a5be322f250b4b1e9b2f8fa23f91ca8362c4dc46e36941dde2",
+      "094a05cc84b3a6ea241f29a2e47ebbb6a2d5a5205572862d96aba314b7744625",
+      "71128c7831f55a1c34afd52d53d84f9a28658e46960a0a156effd593ae4a701e",
+      "320ce10609a2a3cd8d3dab3a55b2aa4d1c9b8166f8fb09dbed80900eb1a693dc"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Place the cup on the yellow dish\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The gripper is attempting to lift the cup but the cup is tilted inwards towards the edge of the yellow dish.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 4509
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Place the cup on the yellow dish\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The gripper is currently holding the purple cup, positioned above the yellow plate, with the cup resting precariously on the saucer of the yellow plate, indicating a partial placement.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 10017
+      }
+    ]
+  },
+  {
+    "index": 582,
+    "task": "Place the radish on the rim of the pink bowl",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:02:38.536Z",
+    "video": "6bba1a737cba1cf9aa160708282da9d389dba040b051f949b8d9f90d1d06e434",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "26ce426b6342c848b7bbe4d010c7baa41bc794868ee201156971b74aa3076b7c",
+      "11448fd6c64d1e4030f35a56451d3af656d8fff99e6e0f2685737fd8a8e6ef04",
+      "356878cad5ded761266f5f88598df56177dedf53518a43fafa44cb0e0e5a5476",
+      "6ec191fb00fe8e7d61b45df480184ef60bb3e5460b3539aaa2308e1197c8ccfe"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Place the radish on the rim of the pink bowl\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's gripper is positioned above the bowl, but the radish is not yet lifted.\",\"verdict\":\"incomplete\"}",
+        "elapsedMs": 4620
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Place the radish on the rim of the pink bowl\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot successfully placed the radish on the rim of the pink bowl.\", \"verdict\": \"complete\"}",
+        "elapsedMs": 8842
+      }
+    ]
+  },
+  {
+    "index": 1554,
+    "task": "Put the bolt in the gray box.",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:02:54.287Z",
+    "video": "6f0cf1fa59572053660fabefa444bb66f9a4ebfa5d11d6a372797df7b5fa1e50",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "f0f2921f437236bb36128c57242b431f531155490f0bb4e1d352d5a8ed950551",
+      "43dc68985fca77b4ec25c8fa371dcaadecdc11a44fecd4a8302436d1fd316d5a",
+      "0566c0b5d5ad65e6b566a0952248e45ea1f223970f585f9ab1ab08bb43e5da76",
+      "8bbba3abf3bfac0a5e5ae6c18eddfde3db7d8950dc10fffeef30a3b94b7cc2eb"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Put the bolt in the gray box.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's gripper is positioned near what appears to be the top of the gray box, but it does not appear to have grasped a bolt, instead focusing on the box's surface.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 5410
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Put the bolt in the gray box.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's gripper is attempting to maneuver a bolt into a gray box, but it has not yet achieved successful insertion.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 10142
+      }
+    ]
+  },
+  {
+    "index": 621,
+    "task": "Pick orange cup and place on wooden hanger",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:03:10.699Z",
+    "video": "cb3568bb20966ea0756985c819712482aec4f29ef0327b3f261991857ab583ef",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "eff34fc8bf77779967b6465fdf84d94f17816943999da3adad4317a4663be3af",
+      "f13e6ac11082a5b17d6f236c11ec4ccbe4251ad2f86935c26561bee7f3468421",
+      "651161fabdf3d197512ff65fb1cc8f6d2e6337e1caf26714a73eaeeb90285b25",
+      "c0cbe6c4bed814112c63051c3313dfca9c32b6c437f4fb6297b7f53a4d87ea44"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Pick orange cup and place on wooden hanger\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's gripper is positioned over a red orange cup, but it is not yet placed on the wooden hanger, suggesting the task is incomplete.\",\"verdict\":\"incomplete\"}",
+        "elapsedMs": 5017
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Pick orange cup and place on wooden hanger\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's gripper is holding an orange cup, but it is not directly above the wooden hanger; some distance between the cup and the hanger is visible.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 11289
+      }
+    ]
+  },
+  {
+    "index": 812,
+    "task": "Place blue plastic bottle upright",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:03:25.914Z",
+    "video": "8931d144c8649f661691deaf446704425c2357332b49544cbf055aec3e2befa2",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "b58b373f9660141d2f8a9ebf569a58fb1c40b531c7a66c858fab52b148d68c0b",
+      "50107f50ca69727b2848c4a62db3674f8a08cafeb7ee640082332caf9f7713af",
+      "cb24201376fc831824a52d1f1c9fcbdaa821291040fa99435f1bb00a6c9acf3f",
+      "5e65fc1febdddfd04b5052e6b0b55e8e691c0f5e35612a2b1f7f2b09ae3ab0e3"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Place blue plastic bottle upright\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's gripper is securely holding the blue plastic bottle upright, but it has not yet been placed on the table.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 4640
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Place blue plastic bottle upright\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's gripper is grasping the blue plastic bottle upright, and the bottle is positioned near the table.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 10447
+      }
+    ]
+  },
+  {
+    "index": 1968,
+    "task": "Pick up the red tape",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:03:43.844Z",
+    "video": "3c29ef0674655f6939f393fac697d18fac3043ead641eac01d4d99907584e35f",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "d39e82100248260fbcea039dfee3abb831519e9eaec19cd7d50db87d7e773e82",
+      "c180c8ed61643e3a2994ed2c1a6ee0920a81dce9a47f47af20016ad09e532c14",
+      "88a52f62d29854b785ddfe370a3e695fc3a9ebd48605f52520ba80562ed08915",
+      "7a3cb9631ae9ce015b0fe01a2f9856d19cee76f9787a133e651a7f647c2078b3"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Pick up the red tape\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The gripper is actively manipulating the red tape, seemingly attempting to grasp it.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 4820
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Pick up the red tape\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot gripper is partially enclosing a strip of red tape, but the tape is not fully held and there is space between the gripper fingers, indicating it has not been completely picked up.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 12838
+      }
+    ]
+  },
+  {
+    "index": 2680,
+    "task": "Picking a bread",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:04:00.782Z",
+    "video": "f1e33e7b2678ef14fbb8553dbd005be91f08e9c0cfe73c24af310c1480931341",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "ce632af59b0de847479d6453ddd9843dce031dc1c9b5b3d979bd58ffd0d9448a",
+      "1a16b858cde585611cc10c138ddd57d3eea1fdaddba221c237cadf8990d13e10",
+      "39214919cbebd2ab1c1abbfeab7bec5c271b6da89d3c458d5c0063b043d1d0b8",
+      "d5508ed2b2f12e922fda0ff7892375cd404d6bcced3987a831f2331e890e5708"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Picking a bread\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's gripper is positioned directly over a bread slice on a plate, but there is no visible movement of the gripper to pick up the bread in the last frame.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 5444
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Picking a bread\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's gripper is currently holding the bread and has successfully placed it on a plate.\", \"verdict\": \"complete\"}",
+        "elapsedMs": 11279
+      }
+    ]
+  },
+  {
+    "index": 1807,
+    "task": "Put all carrots into the bowl",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:04:18.642Z",
+    "video": "4d8fab35ad1581c2c8c99ac5b627770de317da37f00b55bc8af732cadb47ccd9",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "fc06f649a030c85134439eb9ca004731db96eabad2c40d5c0bdf774773c6e62a",
+      "47b283301d1415de8a288e21590cb58a5dd0e02c8f7daf2f0826eac6345fa426",
+      "8b1ef766309e3ec21283ae6bf2f83d73083b2ce19201c5a6b932aca759ed3a0b",
+      "25b0447850c2e2ed7be74423c86658f1689508b6870ab75a29beca503fd5f196"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Put all carrots into the bowl\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's gripper has both carrots in its grasp, positioned above the bowl, ready to be placed inside.\", \"verdict\":\"complete\"}",
+        "elapsedMs": 5565
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Put all carrots into the bowl\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's gripper picks up an orange carrot and places it into the white bowl, which contains two other orange carrots.\", \"verdict\": \"complete\"}",
+        "elapsedMs": 12034
+      }
+    ]
+  },
+  {
+    "index": 1744,
+    "task": "Place the water bottle into the blue tray",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:04:37.779Z",
+    "video": "47281f451ddc5ab10c2857b3b8a1e7c0919170320ec1fd5abd5a00ba2ea50dd1",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "19796e995cc1f78bad838f09dd5e554bf5c528e9cd47fb1d0bb27fdacac6c14a",
+      "a982f17537c2af18fbfe306a398c6c3ecd689c77f1eb2de412f55374583cc02a",
+      "52c09f9379792ec5db8ad45cd7a04569b2a633fca732d44e912b0e74bd416ff3",
+      "81f9b93a1fe1e9227579358d42db1b23543018cf8c928d15efa5b90eba759536"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Place the water bottle into the blue tray\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's gripper is holding the water bottle, and it appears to be approaching the blue tray with a visible intention to place the bottle inside.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 5393
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Place the water bottle into the blue tray\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot has positioned the water bottle within the blue tray, but the final frame shows the gripper reaching towards it. The robot seems to be in the process of placing the bottle into the tray.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 13352
+      }
+    ]
+  },
+  {
+    "index": 2060,
+    "task": "Take the rag off the rack.",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:04:55.286Z",
+    "video": "4911ca8423ef9aba90dc8056dfecbb3e6110f55e1ba8ef293bee35ece45f86d8",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "18aa2067e023ed19051648f8f6945cf824dce78ee105c64a4fefff9fe21d5bd6",
+      "0697e28ba6863bdbb89e411619f2817c398b581286cd65ac24054270800b52ed",
+      "2651da17f5277ec07811462d741da0435155bb19ec2ab7405ade51b3167a2814",
+      "42383c88319daf6cb9cee8302107d3f64d73e30a0d10962724aebe4bfdcd2500"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Take the rag off the rack.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The gripper is reaching towards the rag on the rack, but it has not yet grasped it.\",\"verdict\":\"incomplete\"}",
+        "elapsedMs": 5419
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Take the rag off the rack.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot is holding a rag and appears to be lifting it off a rack, but the entire rag is not fully detached from the rack.\",\"verdict\":\"incomplete\"}",
+        "elapsedMs": 11831
+      }
+    ]
+  },
+  {
+    "index": 2669,
+    "task": "Place the bread fully on the plate but with its long axis rotated 90 degrees.",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:05:12.343Z",
+    "video": "37eb5e969a9fe920af843394192186a9654bbc7feb619074bd661392cb5e0435",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "72845a62577644298e5d8d931d9fc7ad489b32767aa13605334a0e09c05e5bb3",
+      "4d851569651f7642b1aed81f8cbb5a60b395caa2fae58fd79c1ad9bc127cceef",
+      "445bb7e7061081cf48875882c44be00d4f24d9d63d9d8a3747b45e475f380ee1",
+      "9c9e983b871d96e3d700f7f0a34a10b01495f8be34ba41159ebe9bd517c20b9b"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Place the bread fully on the plate but with its long axis rotated 90 degrees.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The gripper is touching the bread, but the bread is not fully on the plate, and its long axis is not 90 degrees rotated.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 5387
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Place the bread fully on the plate but with its long axis rotated 90 degrees.\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The gripper is attempting to lift the bread, but it has not yet placed it fully on the plate.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 11433
+      }
+    ]
+  },
+  {
+    "index": 2058,
+    "task": "Pick up the red box",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:05:32.633Z",
+    "video": "73e8951cca2fdda0afb567ba9fee8f66e77f75e7537403fba66cbb9016b09e75",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "1daf2dfcdbfa81005bba8382e2058759005c298027c40e539d71c97febe154c5",
+      "122afbedcebd56af535205805455dc6d327375ed0afbbea541dee23f6fa0d842",
+      "b3e333a8176530dc8d84a7b033a67b0b51faf5f29ceb0406f241ed5ba377f654",
+      "733f18ba8e7d5f1eb686e6b4f79a9a4d87df69e776d4ca0fef8fab4ae9b67937"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Pick up the red box\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's gripper is positioned over the top of the box, but no movement is visible, suggesting it hasn't yet grasped the object. A partially opened box with colorful sides is visible.\", \"verdict\": \"incomplete\"}",
+        "elapsedMs": 7436
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Pick up the red box\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's gripper is positioned around the top of the colorful box, holding it securely.\", \"verdict\": \"complete\"}",
+        "elapsedMs": 12366
+      }
+    ]
+  },
+  {
+    "index": 617,
+    "task": "Pick radish and place in pink bowl",
+    "api": "Chrome Prompt API",
+    "browser": "159.0.8154.113",
+    "models": [
+      {
+        "name": "v3Nano",
+        "version": "2025.08.14.1358",
+        "supported_performance_hints": [
+          3
+        ]
+      }
+    ],
+    "created": "2027-01-02T13:05:54.702Z",
+    "video": "fa5f65663253fdf4a618880e6cf2964e241b2ae9531df1917e4fe1d6f5246799",
+    "code": "c6e175e59494803b82e2a9c1b9978a9f779d7290c739ba3f0889395c4a6abe1b",
+    "frames": [
+      "efc1f1ad4119517073dd02989a1fcb6f190e31bcc86e7d74f0b0cf53e9c50978",
+      "430b39771d8fea78ac02a35b998598e12273f375d60e81b0ed3e257ff66c15b5",
+      "e16be2ff69d9a6ffb424300c54f83723985bbf9a87d9a6817460693d5f874cc4",
+      "9440641975f78e029031f53eafac1dc898ce18d7eba3d6b7d87a9f64f15485c4"
+    ],
+    "receipts": [
+      {
+        "image": "single",
+        "text": "Here is the last frame of a robot video. The robot's task is \"Pick radish and place in pink bowl\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\":\"The robot's gripper contains a pink radish and appears to be lifting it towards the pink bowl.\", \"verdict\":\"incomplete\"}",
+        "elapsedMs": 5431
+      },
+      {
+        "image": "sequence",
+        "text": "Here are four frames of a robot video in chronological order, including the final frame. The robot's task is \"Pick radish and place in pink bowl\". Did it fully complete the task by the end? Look at the objects and the gripper. Describe one specific visible detail in one short sentence. Select complete only for clear success, incomplete for a visible failure or unfinished task, and unclear if you cannot tell.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "unclear"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "verdict"
+          ],
+          "additionalProperties": false
+        },
+        "raw": "{\"evidence\": \"The robot's gripper has successfully picked up the radish and placed it inside the pink bowl.\", \"verdict\": \"complete\"}",
+        "elapsedMs": 16326
+      }
+    ]
+  }
+]

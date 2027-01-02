@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { browserBindings } from './src/lab/bindings.ts'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { example } from './server/input.ts'
@@ -37,6 +38,8 @@ export default defineConfig(async () => {
   return {
     base: './',
     plugins: [react()],
+    server: { watch: { ignored: ['**/.work/**', '**/.venv/**'] } },
+    worker: { format: 'es' as const, plugins: () => [browserBindings()] },
     build: { outDir: 'dist/web', target: 'es2022' },
     define: {
       'import.meta.env.VITE_CASES': JSON.stringify(bundled.join(',')),

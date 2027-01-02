@@ -84,10 +84,20 @@ def main():
             sf.write(path,wav,RATE)
         wav,rate=sf.read(path)
         # Keep a little room at the start and end of each cut.
-        lead=.18 if i else .27
+        lead={"hero":.46,"air":.30,"wrist":.27,"landing":1.06,"outro":.20}.get(key,.18)
+        # Hold the punchline until the camera has tracked the orange cube.
+        if key=="hero":
+            chunks=wav[:len(wav)//240*240].reshape(-1,240)
+            quiet=np.sqrt(np.mean(chunks**2,axis=1))<.005
+            spans=np.nonzero(np.diff(np.r_[0,quiet.astype(int),0]))[0].reshape(-1,2)
+            a,b=max(((a,b) for a,b in spans if len(chunks)*.38<a<len(chunks)*.8),key=lambda ab:ab[1]-ab[0])
+            split=(a+b)*120
+            wav=np.concatenate([wav[:split],np.zeros(round(.83*rate)),wav[split:]])
         tail=.24 if i+1<len(story) else 1.3
         before=np.zeros(round(lead*RATE))
         frames=int(np.ceil((len(wav)/rate+lead+tail)*FPS))
+        minimum={"hero":168,"wrist":144,"air":108,"landing":184,"outro":120,"short":108,"fixed":108,"uncertain":145,"lag":117}
+        frames=max(frames,minimum.get(key,0))
         pad=np.zeros(frames*(RATE//FPS)-len(wav)-len(before))
         norm=min(.10/np.maximum(.0001,np.sqrt(np.mean(wav**2))),.94/np.max(abs(wav)))
         segments.extend((before,wav*norm,pad))
@@ -106,6 +116,7 @@ def main():
         else:
             chapters[-1]["text"]+=" "+cue["caption"]
     Path("src/chapters.json").write_text(json.dumps(chapters,indent=2,ensure_ascii=False)+"\n")
+    Path("src/film.json").write_text(json.dumps({"frames":cursor,"fps":FPS},indent=2)+"\n")
     sf.write(DIR/"narration.wav",np.concatenate(segments),RATE)
     Path("public/demo.vtt").write_text("\n".join(subtitles).rstrip()+"\n")
 

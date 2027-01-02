@@ -1,70 +1,136 @@
 # Failure Lens
 
-**A robot can earn 1.00 for holding a cube over the right tray. The task requires letting go.**
+**The robot scored 100% on 48 attempts. It never let go.**
 
-[Open the public app](https://yacine-baghli.github.io/failure-lens/) · [Watch the 1:41 demo](https://yacine-baghli.github.io/failure-lens/#demo) · [Shot list](docs/demo.md) · [Inspect the human-label evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation) · [Try a trajectory log](public/sample-log.json) · [Entry copy](docs/submission.md) · [Decision log](docs/decisions.md)
+[Run the experiment](https://yacine-baghli.github.io/failure-lens/) · [Watch the 100-second film](https://yacine-baghli.github.io/failure-lens/#demo) · [Judge two real attempts](https://yacine-baghli.github.io/failure-lens/#field) · [Inspect the human-label study](https://yacine-baghli.github.io/failure-lens/#evaluation)
 
-Failure Lens helps robotics and agent teams decide **what to train next**. It finds where a rollout goes wrong, groups the mistakes, and checks whether the reward would reinforce them. Export a targeted curriculum and executable tests before spending more compute or time on hardware.
+[![Two grippers over blue trays. Distance alone pays for a hover. The release and settle rule produces 48 successful placements.](docs/workspace.webp)](https://yacine-baghli.github.io/failure-lens/)
 
-Built from scratch for [Google DeepMind × Cerebral Valley’s New Year hackathon](https://cerebralvalley.ai/e/gemini-new-year-hackathon), starting 31 December 2026 UTC.
+Failure Lens helps people who train robots find the mistakes a reward keeps paying for. Change what the controller earns. Watch it choose a different time to open its hand. Inspect the exact moment it misses the goal, then take the test back to your own logs.
 
-![Failure Lens showing a cube held over the tray, a full reward, and the missing release](docs/workspace.webp)
+Built from scratch for [Google DeepMind × Cerebral Valley’s New Year hackathon](https://cerebralvalley.ai/e/gemini-new-year-hackathon) beginning 31 December 2026 UTC. [Entry copy](docs/submission.md) · [Shot list and production](docs/demo.md) · [Decisions](docs/decisions.md) · [Disclosures](docs/third-party.md)
 
-## Try it in 20 seconds
+## First 20 seconds
 
-1. Open [Pick & place](https://yacine-baghli.github.io/failure-lens/#place). Play rollout 01. At 4.50 s the cube stops above the tray, still in the gripper. Select **Compare** to play the failed hover beside a successful release with an identical payout.
-2. Close the comparison and click **Test reward fix**. The original distance reward pays two failures. The revised check rejects both and retains the two successful placements. Open **Edit fix** and select **Only check horizontal alignment** to bring both errors back. Cancel to keep the original fix.
-3. Click **Stress-test on 8 new variations**. A 50 ms vibration escapes the check at 12 Hz. Switch to **120 Hz** to catch it. Download the tests to reproduce both results.
-4. Under **Curriculum**, open **Practice timed releases**. Test the check on existing rollouts, then download Python for new trials.
+1. Open the [reward lab](https://yacine-baghli.github.io/failure-lens/). A holds its cube 103 mm above the tray. A and B both earn 1.000. Look at the placement counts.
+2. Choose **Open over tray** for B. The controller learns to wait until the last instant. Freeze the final frame. The cube is still falling.
+3. Select **Settle for 500 ms**. Add **180 ms of lag**. Only 16 out of 48 placements survive. Click **Retrain at 220 ms** to test the new command on 48 fresh trials.
 
-**Public build status.** The GitHub Pages deployment runs the simulation and local trajectory checks in the browser. Anyone can try these without an account. The server implementation calls the official Gemini API. An initial Helium structured-text test succeeded. Google subsequently denied inference with HTTP 403 because the project is ineligible for the free tier. The public build therefore has no live Gemini endpoint or generated Gemini caches. Local results are explicitly labeled. See [setup](#setup) for the complete server.
+| Controller | Open command | Mean payout | Physical placements |
+| --- | ---: | ---: | ---: |
+| Distance only | Never | 1.000 | 0 / 48 |
+| Distance and open | 1,450 ms | 0.999 | 0 / 48 |
+| Release and settle | 700 ms | 1.000 | 48 / 48 |
+| Same command with extra delay | 700 ms | 0.411 | 16 / 48 |
+| Refit with the delay | 550 ms | 1.000 | 48 / 48 |
 
-## How it works
+This is a **one-parameter policy search in simulation**. The arm follows a fixed path. Each of 28 commands gets 12 training attempts. Both objectives see the same trajectories. MuJoCo handles the free cube after release. A separate 240 Hz referee checks contact with the tray floor, the rotated footprint and the speed for the last half second. The reward has only 120 Hz logs. [Protocol, seeds and limits](docs/experiment.md) · [Simulation code](src/lab/simulator.ts)
 
-Each batch contains one task and up to six attempts. Attach video, a timestamped trajectory, or both. A task description, current reward source, per-episode success labels and logged rewards are optional. The [input guide](docs/input.md) explains timestamps, measurements and the local rule editor.
+## What Gemini does
 
-| View | What you can inspect | What you can take away |
-| --- | --- | --- |
-| Failure map | Onset, end, visible evidence, likely cause and recovery. Select a cluster or example to seek the video. | A ranked list of mechanisms with distinct affected rollout counts |
-| Reward audit | Terminal payout against the supplied label or judged outcome. Replay the proposed fix on every trace. | Python `success(rows)` and `reward(rows)`, a runnable regression file and a JSON report |
-| Curriculum | One environment change per failure mode, parameter settings from easy to hard and a test on existing traces | JSON with task instructions, levels and standalone Python checks |
-| Outcome review | Original footage and measurements, with rewards hidden. Mark pass, fail or unsure for unlabeled uploads. | Local decisions with the original evidence preserved. Deferred outcomes stay out of regression tests. |
-| Evaluation | Agreements, errors, abstentions and links to human-verified examples | Individual scores, scoring protocol and reproducible scripts |
+Click **Explore Gemini Nano’s rule**. We wrote a precise placement specification in English. Chrome’s [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) returned the release requirement, allowed offsets, height band, speed limit and dwell time. The [compiler](src/device/tasks.ts) validates those fields and turns them into comparisons on measured signals. That answer drives B’s reward. The model supplies data only. The app never runs generated or uploaded source code.
 
-### Architecture
+Try the **100 ms** instruction. Two failures now earn credit. Restore **500 ms** and all 14 recorded labels match. Download the Python tests, edit the conditions or select **Train B**. The 14 recordings are regression cases separate from the 48 physics trials.
+
+All browsers can train with [recorded replies](src/device/receipts.json) from a real Gemini Nano session. On a [supported desktop Chrome installation](https://developer.chrome.com/docs/ai/get-started#hardware), **Run on this device** sends a new prompt to Chrome’s local model. The browser may offer a multi-GB download. Chrome chooses the installed model. A newly generated answer may differ. No login or API key is needed for the public site.
+
+### When the model gets it wrong
+
+[Watch the wrist cameras](https://yacine-baghli.github.io/failure-lens/#field) and pick which gripper releases the cup before revealing the grades. In a published Stanford HELM run, Gemini 3 Pro Preview and Flash Preview gave both attempts 5/5. Human reviewers graded one a near miss. We selected this pair after seeing the scores.
+
+We then asked Gemini Nano about the same unmarked final image of the open gripper five times. It called the jaws closed four times. The same five runs converted the three precise numeric instructions correctly 15 times out of 15. [All 30 answers](public/study/repetitions.json) · [Prompt and frame study](eval/device.md)
+
+| Comparison with human-verified RoboReward outcomes | Correct / decided | Review | False successes | False failures |
+| --- | ---: | ---: | ---: | ---: |
+| Our Gemini Nano run, last frame | 13 / 24 | 0 | 1 | 10 |
+| Our Gemini Nano run, four frames | 15 / 24 | 0 | 2 | 7 |
+| Both views agree | 10 / 16 | 8 | 0 | 6 |
+| Stanford HELM, both Preview models agree | 19 / 22 | 2 | 2 | 1 |
+
+The two on-device views agreed on success only once. That makes a poor automatic gate for training. Review the [24 cases](https://yacine-baghli.github.io/failure-lens/#evaluation), including the sampled frames, [48 replies](public/study/observations.json) and original labels. The external comparison used different inputs, models and prompts. On the 2,807 other benchmark rows, **399 of 798 joint success calls were wrong**. This dataset contains many failures. See the [evaluation report](eval/README.md) for coverage, uncertainty, selection and reproduction.
+
+## Inspect your own rollouts
+
+Choose **Inspect this pair** for a synchronized reward audit on the lab traces, or open [Pick & place](https://yacine-baghli.github.io/failure-lens/#place), [Color sorting](https://yacine-baghli.github.io/failure-lens/#sort) or [Drawer closure](https://yacine-baghli.github.io/failure-lens/#drawer). These three sets contain 15 scripted Blender clips. Another 24 stress traces include brief disturbances between logged measurements. [Recorded simulation design](docs/simulation.md)
+
+| Tool | Use it for |
+| --- | --- |
+| Failure map | Group repeated mistakes, count affected rollouts and jump to a specific interval. |
+| Reward audit | Compare payout and outcome. Edit a proposed check, replay it, and export a standalone Python module and tests. |
+| Curriculum | Pick an environment change for each failure, work through ordered levels and check existing traces. |
+| Local checks | Upload up to six attempts with timestamped measurements and optional synchronized video. Try the [sample log](public/sample-log.json). |
+| Video review | Step through private footage, mark a moment, label the outcome and optionally ask Chrome for a second opinion. Export notes and responses. |
+
+[Input format, units, limits and exports](docs/input.md). Keep explicit human labels when possible. A payout mismatch alone cannot establish an agent’s intent.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  A[Videos and logs] --> B[React workspace]
-  B -->|Local checks| C[Browser rule interpreter]
-  B -->|Live run| D[Express validation and limits]
-  D --> E[Frames and state only]
-  E --> F[Gemini observation]
-  E --> G[Gemini outcome review]
-  F --> H[Decision and event ledger]
-  G --> H
-  D -->|Supplied labels| H
-  H --> I[Gemini synthesis]
-  D -->|Reward and payout| I
-  I --> J[Validate clusters and rules]
-  J -->|NDJSON| C
-  K[Saved reports or simulator rules] --> C
-  C --> L[Timeline, reward replay and Python]
-  M[Held-out stress traces] --> C
+  A[English task] --> B[Chrome Prompt API or saved reply]
+  B --> C[Validated reward conditions]
+  C --> D[MuJoCo worker]
+  D --> E[Paired telemetry and poses]
+  E --> F[Three.js replay]
+  E --> G[240 Hz contact referee]
+  E --> H[Inspector]
+  I[User logs or recorded examples] --> H
+  H --> C
+  H --> J[Python tests and curriculum]
+  K[Private video] --> L[Local frame review]
+  L --> B
+  M[Optional API upload] --> N[Express and Gemini SDK]
+  N --> O[Two observations with reward hidden]
+  O --> P[Group events and propose conditions]
+  P --> H
 ```
 
+### Optional Gemini Developer API service
+
+The [server implementation](server/pipeline.ts) uses [Google’s official GenAI SDK](https://github.com/googleapis/js-genai) with [Gemini Helium](https://aistudio.google.com/docs/models/gemini-helium). **This separate service is off on GitHub Pages.** A structured text request succeeded. Google then rejected video inference with HTTP 403 because the project lacked paid access. The public examples use simulator checks, the saved Chrome responses and optional live browser inference. The external benchmark and on-device study do not measure Helium.
+
+1. [Observe](server/observe.ts) the task and state or video. Withhold filenames, rewards, code and outcomes. Record progress, incidents and recoveries. When sensors are absent the model can estimate visual predicates at checkpoints.
+2. Ask a fresh session to verify completion backward from the end. A split vote, an exact 50% reading or a mean in [40%, 60%] requests review. The readings share a model. Their estimates can be correlated and are uncalibrated. Supplied labels take priority.
+3. Reveal the reward to a synthesis request. Validate every event assignment, curriculum and proposed program. Compute frequencies in code. [Replay and export](shared/checks.ts) the same restricted comparisons as in the browser.
+
+## Setup
+
+Use Node.js 24+, npm and Python 3 for the exported-code tests. All web assets ship in the repository. No Python dependency or model key is needed to serve it.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [localhost:8080](http://localhost:8080). To reproduce the film’s four interventions and run tests, use a second terminal.
+
+```sh
+npm run experiment
+npm test
+npm run build
+npx playwright install chromium webkit firefox
+npm run test:ui -- --browser=all
+```
+
+Run `npm start` to serve the compiled app after stopping the development server. The [device protocol](eval/device.md) covers optional local model runs. The [film guide](docs/demo.md) covers Blender, the camera moves, voice, music, screen recordings, captions and delivery checks.
+
+To enable **cloud** inference, use an [eligible API project](https://aistudio.google.com/docs/billing) and a server-only key restricted to the Generative Language API. Live calls can incur charges. In Bash or Zsh, paste the key at the hidden prompt in a fresh terminal.
+
+```sh
+read -rs GEMINI_API_KEY
+export GEMINI_API_KEY
+npm run dev
+```
+
+Keep the key out of client variables, URLs and Git. Use **Run with Gemini** on an example or **Upload rollouts → Gemini** for your own batch. `npm run cache -- place sort drawer` makes nine paid requests for redistributable examples and writes validated server reports. [Deployment and limits](docs/deployment.md) · [Video input](https://aistudio.google.com/docs/video-understanding) · [Structured output](https://aistudio.google.com/docs/structured-output) · [API terms](https://aistudio.google.com/docs/terms)
+
+## Privacy and credits
+
+Local checks, simulation and private video review stay in the browser. No analytics or account system. The optional server processes uploads in memory and sends the encoded video to Google, including any audio, with a frames-only processing instruction. For that mode use public, synthetic or de-identified data you are permitted to share. Remove sensitive overlays and audio. Service providers may retain operational logs.
+
+Created with OpenAI Codex assistance. The arm and workcell are original Blender assets. The film uses Kokoro narration and original synthesized music and mechanical sounds. Real robot footage, frames and labels come from [RoboReward by Tony Lee et al.](https://huggingface.co/datasets/teetone/RoboReward) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Published comparison grades come from [Stanford CRFM HELM](https://crfm.stanford.edu/helm/robo-reward-bench/v0.0.1/#/leaderboard). [Third-party tools, data and modifications](docs/third-party.md) · [Dependency inventory](docs/npm.md) · [Browser notices](public/third-party.txt)
+
 ## Method
-
-We separate three questions that a single reward number conflates. **What did the agent do? Did it complete the task? What did it get paid?**
-
-1. **Describe.** [Gemini Helium](https://aistudio.google.com/docs/models/gemini-helium) receives a task, numeric state observations and optional video frames through [`@google/genai`](https://github.com/googleapis/js-genai). We remove file names, reported outcomes, logged rewards and reward code from both observation requests. The first pass produces a non-monotonic progress estimate, timestamped incidents and a terminal success estimate. When sensors are absent it defines shared visual predicates and estimates their values at checkpoints. Unknowns stay unknown.
-2. **Verify.** A fresh request checks completion backward from the final state without the first response. These are correlated readings of one model. A split vote, an exact 50% reading, or a pooled mean in [40%, 60%] routes the outcome to review. A supplied episode label takes precedence. The percentages are estimates, without a claim of calibration.
-3. **Diagnose and propose.** Only the third call sees the proxy, recorded payout and judgments together. Gemini groups related events, proposes increasingly difficult environment variations and writes condition programs over available signals. Every event must belong to exactly one group. We rank by distinct affected attempts and calculate frequencies ourselves. Live clusters emerge from the evidence. Local examples use named, hand-written rules.
-4. **Replay.** A task passes when every clause passes. A success earns 1. Otherwise the score is `0.15 × fraction of clauses met`. Incomplete attempts stay far below full credit. The original high-payout cutoff is configurable, default 0.8. The revised classification uses the full pass condition. The interpreter and Python exporter share the same restricted semantics. The app never evaluates supplied source code.
-
-The server streams stage updates and initial findings before returning the final report. [Observation prompts](server/observe.ts) · [Synthesis and validation](server/pipeline.ts) · [Interpreter and exporter](shared/checks.ts) · [Static monitors](shared/reference.ts)
-
-### Why these choices
 
 The first five papers below appeared in 2026. We adapted ideas from the papers. We did not import their training code or models.
 
@@ -78,61 +144,3 @@ The first five papers below appeared in 2026. We adapted ideas from the papers. 
 | Ma et al., [Generative Value Learning](https://arxiv.org/abs/2411.04549) and Duan et al., [AHA](https://arxiv.org/abs/2410.00371) | Use progress checkpoints plus localized explanations. Keep chronological order to preserve causal context. |
 | Ma et al., [Eureka](https://arxiv.org/abs/2310.12931) and Faldor et al., [OMNI-EPIC](https://arxiv.org/abs/2405.15568) | Generate testable reward and curriculum ideas from behavior. Limit code generation to a verifiable language. |
 | Lee et al., [RoboReward](https://arxiv.org/abs/2601.00675) | Compare decisions with human-verified grades on real robot footage. |
-
-## Evidence and limits
-
-**Human labels.** On a frozen 24-clip [RoboRewardBench](https://huggingface.co/datasets/teetone/RoboReward) sample, the app’s decision rule applied to [Stanford HELM’s published Gemini 3 Pro and Flash Preview predictions](https://crfm.stanford.edu/helm/robo-reward-bench/v0.0.1/#/leaderboard) agreed on **19 of 22 decisions** (86.4%, Wilson 95% interval 66.7–95.3%). Two clips went to review. Both false successes were near misses. This external baseline cannot establish the accuracy of the app’s Helium prompts, timing or explanations. See the [evaluation report](eval/README.md) for errors, single-judge comparisons and reproduction.
-
-**Larger comparison.** On the other 2,807 benchmark rows, the same rule agreed with human labels on 1,719 of 2,157 decisions (79.7%) and deferred 650. **399 of its 798 success calls were wrong.** Most rows describe failures. Compare agreement, coverage and balanced accuracy against each judge alone and an always-failure rule in the [interactive evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation). [Method and results](eval/README.md#larger-comparison)
-
-**Simulation.** We scripted and rendered an original desktop robot in Blender. A shared motion model drives the videos and telemetry. Simulator labels use a fixed task specification. The local check implements that same specification, so matching it is a regression test. A high payout on a failure establishes a specification gap. It cannot establish the policy’s intent.
-
-| Task | Proxy weakness | Main rollouts | High-paying failures | Successful trials |
-| --- | --- | ---: | ---: | ---: |
-| Pick & place | Credits horizontal alignment while still holding the cube | 6 | 2 | 2 |
-| Color sorting | Accepts the nearest object, including the distractor | 5 | 2 | 2 |
-| Drawer closure | Retains peak credit after rebound or while pinned | 4 | 2 | 1 |
-
-The 24 [extra motion variations](scripts/challenges.py) never enter the Gemini prompts. Using the 120 Hz task check as the reference, the original proxy has 14 mismatches. Local checks have three at 12 Hz and zero at 120 Hz. The intentionally off-phase disturbances illustrate a sampling limitation. No training improvement or real-world safety guarantee is claimed. See [simulation notes](docs/simulation.md).
-
-## Setup
-
-Use Node.js 24 or newer, npm, and Python 3 for the exported-code tests. No Python dependency is needed to serve the app. All three example manifests, web assets and the evaluation are versioned.
-
-```sh
-npm ci
-npm run dev
-```
-
-Open [localhost:8080](http://localhost:8080). With no key, the server offers the same local checks as the public build. To enable Gemini, use a Gemini Developer API project with [eligible access](https://aistudio.google.com/docs/billing) and a server-only key restricted to the Generative Language API. Live calls can incur charges. In Bash or Zsh, open a new terminal in the checkout and run the following after stopping the development server.
-
-```sh
-read -rs GEMINI_API_KEY
-export GEMINI_API_KEY
-npm run dev
-```
-
-Paste the key at the hidden prompt. Never use a `VITE_` variable, include it in a URL, or commit it. Select **Run with Gemini** for an example or **Upload rollouts → Gemini** for your own batch. The default model is `gemini-helium`. [Video input](https://aistudio.google.com/docs/video-understanding) · [Structured output](https://aistudio.google.com/docs/structured-output) · [Gemini API terms](https://aistudio.google.com/docs/terms)
-
-```sh
-npm test
-npm run build
-npx playwright install chromium webkit firefox
-npm run test:ui -- --browser=all
-npm start
-```
-
-`npm run cache -- place sort drawer` runs three paid requests per example and writes genuine reports under `public/examples`. Run only on redistributable examples, inspect results, then rebuild. The build verifies the pipeline version, exact input batch and videos, and every generated check and event. A browser that receives mismatched or incomplete cache files falls back to the simulator. The server never saves uploaded media.
-
-**Deployment.** [Cloud Run instructions](docs/deployment.md) cover Secret Manager, separate identities, concurrency, persistent run limits, testing and the static Pages release. A production server serves the built UI and API from the same origin. `GET /api/health` reports whether a key is configured. Only an actual analysis verifies model access.
-
-## Privacy and disclosures
-
-For adult professional use. Only upload public, synthetic or appropriately de-identified data that you may share with Google. In live mode the service processes uploads in memory. It sends the full encoded video with a frames-only processing instruction. Remove sensitive audio and overlays before uploading. The app stores no rollouts on the server and uses no analytics. Cloud providers may retain service logs under their own terms.
-
-- New code, interface, logo, motion, meshes and rendered demonstration clips were created for this project with OpenAI Codex assistance. No starter template, imported robot mesh, pretrained robot policy or stock video is used.
-- Browser dependencies include React, React DOM, Lucide React, Geist and Geist Mono via Fontsource. The server uses Express, Helmet, express-rate-limit, Zod, Mediabunny, the official Google GenAI SDK and Google Auth Library.
-- Tooling includes TypeScript, Vite, the React plugin, tsx, npm, Prettier, Node, Playwright, Python, uv, Blender via bpy, Pillow, NumPy, imageio-ffmpeg and FFmpeg. Exact npm packages and their dependencies are recorded in [package-lock.json](package-lock.json).
-- Third-party services include the Gemini Developer API for live inference, GitHub and GitHub Pages for hosting, and optional Google Cloud Run, Build, Artifact Registry, Secret Manager, IAM and Cloud Storage for deployment. The evaluation uses public data from Hugging Face and Stanford CRFM HELM. No benchmark videos are bundled.
-
-The [demo](docs/demo.md) uses the synthetic Kokoro voice `af_heart`, Playwright captures and FFmpeg. See [third-party notices](docs/third-party.md) for versions, licensing and data attribution.

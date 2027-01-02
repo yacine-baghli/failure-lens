@@ -1,4 +1,5 @@
 """Assemble the locally downloadable media and text. Never submit or upload."""
+import json
 import re
 from pathlib import Path
 from urllib.parse import urljoin
@@ -25,6 +26,9 @@ def standalone(text, folder):
 
 
 def subtitles():
+    film = json.loads(read("src/film.json"))
+    duration = round(1000 * film["frames"] / film["fps"])
+    assert 60_000 <= duration <= 120_000
     parts = read("public/demo.vtt").strip().split("\n\n")
     assert parts.pop(0) == "WEBVTT"
     output = []
@@ -35,10 +39,10 @@ def subtitles():
         def ms(t):
             h, m, s, fraction = map(int, re.split(r"[:.]", t))
             return ((h * 60 + m) * 60 + s) * 1000 + fraction
-        assert previous_end <= ms(a) < ms(b) <= 101000 and caption.strip()
+        assert previous_end <= ms(a) < ms(b) <= duration and caption.strip()
         previous_end = ms(b)
         output.append(f"{i}\n{interval.replace('.', ',')}\n{caption}")
-    assert previous_end > 99000
+    assert previous_end == duration
     return "\n\n".join(output) + "\n"
 
 
@@ -51,8 +55,9 @@ def main():
     package = {
         "START-HERE.txt": (
             f"Failure Lens\n\n{section(source, 'Disclosures').split(' [')[0]}\n\n"
-            f"Interactive replay\n{APP}#place\n\nWalkthrough\n{APP}#demo\n\n"
-            f"Benchmark\n{APP}#evaluation\n\nSource and setup\n{REPO}\n\n"
+            f"Run the robot experiment\n{APP}\n\nWalkthrough\n{APP}#demo\n\n"
+            f"Wrist cameras\n{APP}#field\n\nInspect six rollouts\n{APP}#place\n\n"
+            f"Human-label evaluation\n{APP}#evaluation\n\nSource and setup\n{REPO}\n\n"
             "This preview contains the English video, timed captions in two formats, "
             "cover art, entry text, disclosures and the evaluation. "
             "Packaging makes no submission.\n"
@@ -63,6 +68,8 @@ def main():
         "text/submission.md": standalone(source, "docs"),
         "text/shot-list.md": section(read("docs/demo.md"), "Shot list"),
         "text/evaluation.md": standalone(read("eval/README.md"), "eval"),
+        "text/on-device-study.md": standalone(read("eval/device.md"), "eval"),
+        "text/experiment.md": standalone(read("docs/experiment.md"), "docs"),
         "text/third-party.md": standalone(read("docs/third-party.md"), "docs"),
         "media/Failure-Lens.en.srt": subtitles(),
     }

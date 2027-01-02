@@ -1,6 +1,6 @@
-# The simulated workcell
+# The recorded workcell
 
-All bundled clips come from a new, scripted Blender scene. The motion model, policy variants, reward functions and physical goal tests are in [motion.py](../scripts/motion.py). The arm, jaw assembly, work surface, lighting, tray, drawer and task objects were built in [scene.py](../scripts/scene.py).
+The inspector’s 15 example clips come from a new, scripted Blender scene. The motion model, policy variants, reward functions and physical goal tests are in [motion.py](../scripts/motion.py). The arm, jaw assembly, work surface, lighting, tray, drawer and task objects were built in [scene.py](../scripts/scene.py). The separate [MuJoCo timing experiment](experiment.md) uses the same robot design with new rollouts. The [field clips](third-party.md) are real robot footage.
 
 The 185-mesh arm has 72,220 triangles. The scene uses meters and seconds. A two-link inverse-kinematics solution sets the arm pose. Reaches use smooth quintic interpolation. The payload follows an ideal grasp constraint, then falls under gravity with a short damped bounce. The drawer’s recoil is an analytic damped response. We render at 24 fps and sample states at 12 Hz with an extra terminal state at 6 s. Camera projection of the simulated object bounds provides the brackets on the examples. Uploaded footage has no such tracking metadata.
 
@@ -46,4 +46,4 @@ The renderer uses Cycles at 1280 × 720, denoising, H.264 MP4, WebP posters and 
 
 During production the three arm, workcell and task groups passed render checks in each scene. Procedural solids do not need UV textures. Posed joints have deliberate rotations, and some touching components have hidden opposing faces. We inspected projected bounds and example frames separately.
 
-This is a kinematic test bed. Contact, friction, sensing noise and gripper compliance are simplified. No policy is trained in the demo. The suggested curriculum still requires actual environment trials and independent verification before use on hardware.
+This is a kinematic test bed. Contact, friction, sensing noise and gripper compliance are simplified. These 15 recordings use scripted policies. The reward lab trains a release time separately. The suggested curriculum still requires environment trials and independent verification before use on hardware.

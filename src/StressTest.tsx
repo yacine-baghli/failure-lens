@@ -44,14 +44,14 @@ function PulsePlot({ stress, hz, limit }: { stress: StressSet; hz: number; limit
           Limit {limit}
         </text>
         <polyline points={line(detail)} stroke="#c3c5d5" fill="none" strokeWidth="2.5" />
-        <polyline points={line(measured)} stroke="#5847e8" fill="none" strokeWidth="2.5" />
+        <polyline points={line(measured)} stroke="#1e6ab3" fill="none" strokeWidth="2.5" />
         {measured.map((p) => (
           <circle
             key={p.t}
             cx={point(p)[0]}
             cy={point(p)[1]}
             r={hz === 12 ? 4.5 : 2.6}
-            fill="#5847e8"
+            fill="#1e6ab3"
             stroke="white"
             strokeWidth="1"
           />

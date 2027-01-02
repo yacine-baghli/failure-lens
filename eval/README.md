@@ -1,12 +1,17 @@
 # Does the judge agree with people?
 
-**19 of 22 decided clips agreed with human-verified labels. Two more went to review. Both false successes were near misses.**
+We compared two different sources of predictions with the same 24 human-verified RoboReward tasks. Each task has one binary target. Grade 5 is a success.
 
-This is an **external benchmark replay** of Failure Lens’s decision rule. Stanford CRFM ran the two Gemini models, using its own prompts. Our small sample tests the aggregation rule. It does not measure the three-call Helium implementation. The project’s Gemini API tier rejected video inference. A script for the direct measurement is included below.
+| Source | Correct / decided | Review | What failed |
+| --- | ---: | ---: | --- |
+| [Gemini Nano, our run](device.md) | 10 / 16 | 8 | Only one completed task was accepted. |
+| [Gemini 3 Pro + Flash Preview, published by Stanford HELM](#external-benchmark) | 19 / 22 | 2 | Two near misses were accepted by both judges. |
+
+The on-device study used this app’s video review prompts. Stanford CRFM used its own models, preprocessing and prompts. Different inputs and coverage prevent a controlled model comparison. Neither measures the server’s Helium implementation. The project’s Gemini API tier rejected video inference. A separate script for that measurement is included below.
 
 [Interactive results](https://yacine-baghli.github.io/failure-lens/#evaluation) · [Clip-level data](../public/evaluation.json) · [Human-label source](https://huggingface.co/datasets/teetone/RoboReward/tree/469b9af76e8539e8d2ac553b081307738fd92ca5/test) · [Stanford HELM leaderboard](https://crfm.stanford.edu/helm/robo-reward-bench/v0.0.1/#/leaderboard)
 
-## Protocol
+## External benchmark
 
 1. We froze the [sample](sample.json) before examining predictions, in commit `c99dc7e`. Python’s `Random(20270101)` shuffles test indices. The selection skips repeated filename stems after removing common attempt, score and camera suffixes, videos outside 1–60 s, and files over 12 MiB. This reduces duplication without guaranteeing independent episodes.
 2. We selected 12 completed attempts (grade 5), six near misses (4), and two each of grades 1–3. Only grade 5 counts as task success. The source includes counterfactual task descriptions and clipped sequences. Scores in this test split were human-verified by the dataset authors.
@@ -48,7 +53,7 @@ Only grade 5 is complete. The joint rule sent 638 split decisions and 12 missing
 
 The always-failure rule gets high raw agreement because the dataset contains 2,292 failures and 515 successes. Balanced accuracy averages the fraction of actual successes correctly accepted and actual failures correctly rejected, calculated on decided items only. The methods cover different items. Inspecting coverage alongside agreement makes this trade-off explicit. Counting deferrals as incorrect gives the joint rule 1,719/2,807 (61.2%).
 
-[Download the paired grades](../public/benchmark.json) or open [Evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation) and change the rule in **Would you trust a success call?** The data file contains zero-based test indices, human grades and the two published grades. Each missing response is null.
+[Download the paired grades](../public/benchmark.json) or open [Evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation), select **Stanford HELM** and change the rule in **Would you trust a success call?** The data file contains zero-based test indices, human grades and the two published grades. Each missing response is null.
 
 ## Reproduce
 
@@ -76,4 +81,4 @@ The [direct evaluation script](run.ts) passes the task, duration and encoded vid
 
 ## Attribution
 
-Human-verified test metadata, task descriptions and grades are from Tony Lee et al., [RoboReward](https://arxiv.org/abs/2601.00675), 2026, [dataset](https://huggingface.co/datasets/teetone/RoboReward), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected 24 rows, added durations and binarized the grades. For the other 2,807 rows we retained the numeric indices and grades. [Stanford CRFM HELM](https://crfm.stanford.edu/helm/robo-reward-bench/v0.0.1/#/leaderboard) supplied the published predictions. We extracted numerical grades only. Source clips and model rationales are excluded from the repository.
+Human-verified test metadata, task descriptions, grades and imagery are from Tony Lee et al., [RoboReward](https://arxiv.org/abs/2601.00675), 2026, [dataset](https://huggingface.co/datasets/teetone/RoboReward), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected 24 rows, added durations, sampled and encoded four frames per video and binarized the grades. We include two RoboArena clips (1725 and companion 1998) for the field demonstration. For the larger comparison we retained indices and grades. [Stanford CRFM HELM](https://crfm.stanford.edu/helm/robo-reward-bench/v0.0.1/#/leaderboard) supplied published predictions. We extracted numerical grades only. The on-device responses are our own recordings. [Full attribution and changes](../docs/third-party.md)

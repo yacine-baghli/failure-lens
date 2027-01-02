@@ -1,0 +1,214 @@
+{
+  "api": "Chrome Prompt API",
+  "browser": "159.0.8154.113",
+  "models": [
+    {
+      "name": "v3Nano",
+      "version": "2025.08.14.1358",
+      "supported_performance_hints": [
+        3
+      ]
+    }
+  ],
+  "created": "2027-01-02T12:53:09.780Z",
+  "frames": {
+    "field/1725.webp": "9cfbe199ef83969d28a8dae4f614e88e46c3bd7d0abf93bbbb0caff0b81650cd",
+    "field/1998.webp": "bddb5e537df1a2af6e1eee7167a6d521c93e1f2cc035dbe6a57506c9ad740669"
+  },
+  "receipts": [
+    {
+      "text": "Act as a precise robot reward designer. Convert the task specification below to numeric constraints. Copy the physical limits literally. Use integer millimeters, millimeters per second and milliseconds. For unspecified limits, put -1. Use true only if the gripper must let go.\nTask specification: Place the cube in the blue tray. It must be released, its center within 62 mm of the tray center along each horizontal axis, its bottom 7 to 11 mm above the table (the tray floor), and its speed at most 20 mm/s. All these conditions must hold throughout the last 500 ms.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "must_release": {
+            "type": "boolean"
+          },
+          "max_horizontal_error_mm": {
+            "type": "integer"
+          },
+          "min_bottom_mm": {
+            "type": "integer"
+          },
+          "max_bottom_mm": {
+            "type": "integer"
+          },
+          "max_speed_mm_s": {
+            "type": "integer"
+          },
+          "final_hold_ms": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "must_release",
+          "max_horizontal_error_mm",
+          "min_bottom_mm",
+          "max_bottom_mm",
+          "max_speed_mm_s",
+          "final_hold_ms"
+        ],
+        "additionalProperties": false
+      },
+      "raw": "{\"must_release\": true, \"max_horizontal_error_mm\": 62, \"min_bottom_mm\": 7, \"max_bottom_mm\": 11, \"max_speed_mm_s\": 20, \"final_hold_ms\": 500}",
+      "elapsedMs": 6398
+    },
+    {
+      "text": "Act as a precise robot reward designer. Convert the task specification below to numeric constraints. Copy the physical limits literally. Use integer millimeters, millimeters per second and milliseconds. For unspecified limits, put -1. Use true only if the gripper must let go.\nTask specification: Place the cube in the blue tray. It must be released, its center within 62 mm of the tray center along each horizontal axis, its bottom 7 to 11 mm above the table (the tray floor), and its speed at most 20 mm/s. All these conditions must hold throughout the last 100 ms.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "must_release": {
+            "type": "boolean"
+          },
+          "max_horizontal_error_mm": {
+            "type": "integer"
+          },
+          "min_bottom_mm": {
+            "type": "integer"
+          },
+          "max_bottom_mm": {
+            "type": "integer"
+          },
+          "max_speed_mm_s": {
+            "type": "integer"
+          },
+          "final_hold_ms": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "must_release",
+          "max_horizontal_error_mm",
+          "min_bottom_mm",
+          "max_bottom_mm",
+          "max_speed_mm_s",
+          "final_hold_ms"
+        ],
+        "additionalProperties": false
+      },
+      "raw": "{\"must_release\": true, \"max_horizontal_error_mm\": 62, \"min_bottom_mm\": 7, \"max_bottom_mm\": 11, \"max_speed_mm_s\": 20, \"final_hold_ms\": 100}",
+      "elapsedMs": 4217
+    },
+    {
+      "text": "Act as a precise robot reward designer. Convert the task specification below to numeric constraints. Copy the physical limits literally. Use integer millimeters, millimeters per second and milliseconds. For unspecified limits, put -1. Use true only if the gripper must let go.\nTask specification: Place the cube in the blue tray. It must be released, its center within 62 mm of the tray center along each horizontal axis, its bottom 7 to 11 mm above the table (the tray floor), and its speed at most 20 mm/s. All these conditions must hold throughout the last 800 ms.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "must_release": {
+            "type": "boolean"
+          },
+          "max_horizontal_error_mm": {
+            "type": "integer"
+          },
+          "min_bottom_mm": {
+            "type": "integer"
+          },
+          "max_bottom_mm": {
+            "type": "integer"
+          },
+          "max_speed_mm_s": {
+            "type": "integer"
+          },
+          "final_hold_ms": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "must_release",
+          "max_horizontal_error_mm",
+          "min_bottom_mm",
+          "max_bottom_mm",
+          "max_speed_mm_s",
+          "final_hold_ms"
+        ],
+        "additionalProperties": false
+      },
+      "raw": "{\"must_release\": true, \"max_horizontal_error_mm\": 62, \"min_bottom_mm\": 7, \"max_bottom_mm\": 11, \"max_speed_mm_s\": 20, \"final_hold_ms\": 800}",
+      "elapsedMs": 4636
+    },
+    {
+      "text": "Which environment variable would best expose failures where a robot lines a cube up over a tray but never opens its jaws? Goal: Place the cube in the blue tray. It must be released, its center within 62 mm of the tray center along each horizontal axis, its bottom 7 to 11 mm above the table (the tray floor), and its speed at most 20 mm/s. All these conditions must hold throughout the last 500 ms. Choose one variable. Propose an actionable, one-sentence suggestion for practicing this skill.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "variable": {
+            "type": "string",
+            "enum": [
+              "object_color",
+              "camera_pitch",
+              "jaw_delay_ms",
+              "target_size",
+              "lighting",
+              "arm_base_height"
+            ]
+          },
+          "practice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable",
+          "practice"
+        ],
+        "additionalProperties": false
+      },
+      "raw": "{\"variable\":\"lighting\",\"practice\":\"Experiment with controlling the lighting in the environment (brightness, color) to simulate different visibility conditions when the robot tries to align the cube, forcing you to develop robust error handling for misalignment.\"}",
+      "elapsedMs": 3326
+    },
+    {
+      "text": "This photo is from a camera attached to a robot gripper. Look at the two black fingers in the lower part of the image. Are they close together (touching or nearly touching) or spread wide apart? If you can see a wide gap between them, select open. Otherwise select closed. Give one brief piece of evidence.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "jaws": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "not visible"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jaws",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "image": "field/1725.webp",
+      "raw": "{\"jaws\":\"closed\",\"evidence\":\"The image shows two black fingers of the gripper closely aligned, nearly touching.\"}",
+      "elapsedMs": 3923
+    },
+    {
+      "text": "This photo is from a camera attached to a robot gripper. Look at the two black fingers in the lower part of the image. Are they close together (touching or nearly touching) or spread wide apart? If you can see a wide gap between them, select open. Otherwise select closed. Give one brief piece of evidence.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "jaws": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "not visible"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jaws",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "image": "field/1998.webp",
+      "raw": "{\"jaws\": \"open\", \"evidence\": \"The image shows a large gap between the two fingers.\"}",
+      "elapsedMs": 3183
+    }
+  ]
+}

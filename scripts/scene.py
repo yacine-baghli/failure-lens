@@ -13,6 +13,7 @@ Y = Vector((0,1,0))
 SIDEWAYS = (pi/2,0,0)
 counter = 0
 group = None
+web_mesh = False
 
 
 def coll(name):
@@ -88,7 +89,7 @@ def mesh(name, verts, faces, pos, material, parent=None, rot=None, smooth=False,
     if bevel:
         b=ob.modifiers.new("Fillet","BEVEL")
         b.width=bevel
-        b.segments=segments
+        b.segments=(min(segments,2) if bevel>.001 else 1) if web_mesh else segments
         b.harden_normals=True
         b.use_clamp_overlap=True
         w=ob.modifiers.new("PlateNormals","WEIGHTED_NORMAL")
@@ -115,6 +116,9 @@ def surface(name,rings,pos,material,parent=None,rot=None,smooth=True):
 
 
 def turn(pos,profile,material,parent=None,rot=None,n=64,name="Turned"):
+    if web_mesh:
+        r=max(w for _,w in profile)
+        n=min(n,8 if r<.005 else 12 if r<.014 else 24 if r<.042 else 40)
     rings=[[(r*cos(i*2*pi/n),r*sin(i*2*pi/n),h) for i in range(n)] for h,r in profile]
     return surface(name,rings,pos,material,parent,rot)
 
@@ -122,8 +126,10 @@ def turn(pos,profile,material,parent=None,rot=None,n=64,name="Turned"):
 def cyl(pos,r,h,material,bevel=.001,parent=None,rot=None,n=48,name="Axle"):
     a=h/2
     b=min(a*.48,r*.45,bevel)
-    if not b:
+    if not b or (web_mesh and r<.008):
         profile=[(-a,r),(a,r)]
+    elif web_mesh:
+        profile=[(-a,r-b),(-a+b,r),(a-b,r),(a,r-b)]
     else:
         profile=[(-a,r-b),(-a+b*.28,r-b*.28),(-a+b,r),(a-b,r),(a-b*.28,r-b*.28),(a,r-b)]
     return turn(pos,profile,material,parent,rot,n,name)
@@ -132,9 +138,9 @@ def cyl(pos,r,h,material,bevel=.001,parent=None,rot=None,n=48,name="Axle"):
 def pipe(points,r,material,parent=None,name="Hose"):
     data=bpy.data.curves.new(name,'CURVE')
     data.dimensions='3D'
-    data.resolution_u=12
+    data.resolution_u=5 if web_mesh else 12
     data.bevel_depth=r
-    data.bevel_resolution=4
+    data.bevel_resolution=1 if web_mesh else 4
     data.use_fill_caps=True
     s=data.splines.new('BEZIER')
     s.bezier_points.add(len(points)-1)
@@ -364,7 +370,32 @@ def studio(task):
     box((0,.825,.493),(4,.02,.017),mat("Strip","E2F2FF",.35,0,2.),.004)
 
 
-def setup(task):
+def lab_studio():
+    coll("ASSET_Workcell")
+    worktop=mat("Ceramic","C8CBCB",.59,.07)
+    mark=mat("Etch","889294",.59,.25)
+    dark=mat("Socket","42494F",.5,.1)
+    box((0,0,-.04),(9,9,.08),worktop,0,name="Bench")
+    for i in range(-6,7):
+        for j in range(-4,7):
+            x,y=i*.10,j*.10
+            if (x+.318)**2+(y-.134)**2<.11**2 or (abs(x-.167)<.106 and abs(y+.045)<.106):
+                continue
+            cyl((x,y,.00002),.0048,.00016,steel,0,n=24,name="Rim")
+            cyl((x,y,.0001),.00335,.00014,dark,0,n=24,name="Bore")
+    for i in range(-24,25):
+        tick=.007 if i%5 else .016
+        box((i*.02,-.2425+tick/2,.00005),(.00065,tick,.0001),mark,0,name="Index")
+    for s in (-1,1):
+        for t in (-1,1):
+            x,y=TRAY[0]+s*.125,TRAY[1]+t*.125
+            box((x-s*.014,y,.00005),(.029,.001,.0001),dark,0,name="Register")
+            box((x,y-t*.014,.00005),(.001,.027,.0001),dark,0,name="Register")
+
+
+def setup(task, *, lab=False, web=False, parts=None):
+    global web_mesh
+    web_mesh=web
     # This script runs inside an isolated bpy Python process, never a user scene.
     assert not bpy.data.filepath
     for ob in list(bpy.context.scene.objects):
@@ -374,9 +405,12 @@ def setup(task):
     sc.unit_settings.system="METRIC"
     sc.unit_settings.scale_length=1
     materials()
-    studio(task)
+    if lab: lab_studio()
+    else: studio(task)
     arm=assembly()
     objects=props(task)
+    if parts is not None:
+        parts.update(arm=arm,objects=objects)
     coll("STAGE_Lighting")
     for pos,aim,power,size,tint in [
         ((-.68,-.65,1.65),(.05,0,.18),55,.89,(1.,.96,.90)),
@@ -409,14 +443,17 @@ def setup(task):
     sc.view_settings.view_transform="AgX"
     sc.view_settings.look="AgX - Medium High Contrast"
     frames=[]
-    def update(mode,t):
-        p=pose(task,mode,t)
+    def update(mode,t=0):
+        p=mode if isinstance(mode,dict) else pose(task,mode,t)
         articulate(arm,p)
         if task=="drawer":
             objects[0].location=(.066,-p["drawer"],0)
         else:
             for ob,key in zip(objects,("target","distractor")):
                 ob.location=p[key]
+            if "q" in p:
+                objects[0].rotation_mode='QUATERNION'
+                objects[0].rotation_quaternion=p["q"]
         bpy.context.view_layer.update()
         return p
     return sc,update

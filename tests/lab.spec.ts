@@ -1,0 +1,216 @@
+import { test, expect, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const open = async (page: Page) => {
+  await page.goto('./')
+  await expect(page.locator('.lab-instrument')).toHaveAttribute('aria-busy', 'false')
+  await expect(page.locator('.stage:not(.mode-loading)')).toBeVisible({ timeout: 15000 })
+}
+const wins = (page: Page) => page.locator('.win-count strong')
+test.use({ reducedMotion: 'reduce' })
+test('browser physics, stepper, trial bars, lag and retraining stay in sync', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await open(page)
+  await expect(page.locator('.arm-score strong')).toHaveText(['1.000', '1.000'])
+  await expect(wins(page)).toHaveText([/0\s*\/\s*48/, /48\s*\/\s*48/])
+  await expect(page.locator('.dimension span')).toHaveText(['103 mm', '671 ms'])
+  await expect(page.locator('.test-bar button')).toHaveCount(96)
+  await button(page, 'Go to release').click()
+  await expect(page.locator('.elapsed')).toContainText('0.733')
+  await button(page, 'Next sample').click()
+  await expect(page.locator('.elapsed')).toContainText('0.742')
+  await button(page, 'Go to final 500 milliseconds').click()
+  await expect(page.locator('.elapsed')).toContainText('1.100')
+  await button(page, 'Expand playback').click()
+  await expect(page.getByRole('dialog', { name: 'Paired playback' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await button(page, 'Next trial').click()
+  await expect(page.locator('.trial-jump')).toContainText('Trial 02')
+  await page.locator('.test-bar').first().locator('button').nth(1).press('Home')
+  await expect(page.locator('.trial-jump')).toContainText('Trial 01')
+  await button(page, 'Add 180 ms of lag').click()
+  await expect(wins(page).last()).toContainText('16')
+  await expect(page.locator('.run-telemetry')).toContainText('492 ms')
+  await button(page, 'Retrain at 220 ms').click()
+  await expect(page.locator('.hypothesis')).toContainText('16 to 48')
+  await expect(page.locator('.run-telemetry')).toContainText('550 ms')
+  await button(page, '48 new trials').click()
+  await expect(page.locator('.hypothesis')).not.toContainText('16 to 48')
+  await button(page, 'Reset experiment').click()
+  await expect(button(page, 'Add 180 ms of lag')).toBeVisible()
+  await page.locator('.training-details summary').click()
+  await expect(page.locator('.sweep button')).toHaveCount(28)
+  const download = page.waitForEvent('download')
+  await button(page, 'Results').click()
+  const experiment = JSON.parse(readFileSync(await (await download).path(), 'utf8'))
+  expect(experiment.heldOut.length).toBe(48)
+  expect(experiment.training.selected).toEqual([null, 700])
+  expect(experiment.rewardSource.model.name).toEqual('v3Nano')
+  expect(errors).toEqual([])
+})
+
+test('the naive patch fails in flight, saved Nano rules run on-device regression before optimization', async ({
+  page,
+}) => {
+  await open(page)
+  await button(page, 'Open over tray').click()
+  await expect(page.locator('.arm-score strong').last()).toHaveText('0.999')
+  await expect(page.locator('.dimension span').last()).toHaveText('34 mm')
+  await expect(page.locator('.trial-state').last()).toHaveText('In flight')
+  await page.locator('.model-link').click()
+  await expect(page.locator('.check-replay summary')).toContainText('14 / 14')
+  await page.getByText('Inspect the prompt and raw response').click()
+  await expect(page.locator('.receipt-entry').first()).toContainText('"max_horizontal_error_mm": 62')
+  await page.getByText('Why we rejected a second suggestion').click()
+  await expect(page.locator('.receipt-body').last()).toContainText('lighting')
+  await button(page, '100 ms').click()
+  await expect(page.locator('.check-replay summary')).toContainText('12 / 14')
+  await expect(page.locator('.check-replay')).toContainText('brief vibration, late release')
+  await button(page, 'Train B').click()
+  await expect(page.locator('.hypothesis')).toContainText('48 failed placements')
+  await expect(page.locator('.arm-score strong').last()).toHaveText('1.000')
+  await expect(wins(page).last()).toHaveText(/^0\s*\/\s*48/)
+  await page.locator('.model-link').click()
+  await button(page, '500 ms').click()
+  await page.locator('.check-replay summary').click()
+  const download = page.waitForEvent('download')
+  await button(page, 'Python tests').click()
+  const run = spawnSync('python3', [await (await download).path()], { encoding: 'utf8' })
+  expect(run.status, run.stderr).toBe(0)
+  expect(run.stdout).toContain('14/14 matched')
+  await button(page, 'Edit conditions').click()
+  await button(page, 'Train controller').click()
+  await expect(wins(page).last()).toHaveText(/^48\s*\/\s*48/)
+})
+
+test('a simulated pair remains inspectable and an inspector check can train the controller', async ({
+  page,
+}) => {
+  await open(page)
+  await button(page, 'Inspect this pair').click()
+  await expect(page.locator('h1')).toContainText('Release timing')
+  await expect(page.locator('.viewer .stage')).toBeVisible()
+  await button(page, 'Test reward fix').click()
+  await button(page, 'Train with this reward').click()
+  await expect(page.locator('.arm-title').last()).toContainText('Inspector rules')
+  await expect(wins(page).last()).toHaveText(/^48\s*\/\s*48/)
+})
+
+test('field footage stays blind until a choice and can be inspected with measured jaw traces', async ({
+  page,
+}) => {
+  await page.goto('./#field')
+  await expect(page.locator('.grade-stack')).toHaveCount(0)
+  await button(page, 'Play footage').click()
+  await expect(page.locator('.field-play .elapsed')).toContainText('−')
+  await button(page, 'Pause footage').click()
+  await button(page, 'B only').click()
+  await expect(page.locator('.field-recap')).toContainText('You chose B only.')
+  await expect(page.locator('.grade-stack b')).toHaveText(['5/5', '5/5', '4/5', '5/5', '5/5', '5/5'])
+  await expect(page.locator('.probe-state')).toHaveText(['No open-jaw signal', 'Open jaws detected'])
+  await expect(page.locator('.frame-results h3')).toHaveText([/Closed/, /Open/])
+  await page.getByText('Inspect the prompt and responses').click()
+  await expect(page.locator('.receipt-entry')).toHaveCount(2)
+  await button(page, 'Inspect both clips').click()
+  await expect(page.locator('h1')).toContainText('Cup placement')
+  await expect(page.locator('.viewer video')).toBeVisible()
+  await button(page, 'Reward audit').click()
+  await expect(page.locator('.audit-view')).toContainText('jaws_open')
+})
+
+test('private review steps one real frame, preserves human labels and makes no upload', async ({
+  page,
+}) => {
+  const requests: string[] = []
+  page.on('request', (r) => {
+    if (
+      r.method() !== 'GET' ||
+      (r.url().startsWith('http') &&
+        !['script', 'image', 'document', 'font', 'stylesheet', 'fetch', 'media', 'other'].includes(
+          r.resourceType(),
+        ))
+    )
+      requests.push(r.method() + ' ' + r.url())
+  })
+  await page.goto('./#field')
+  await button(page, 'Upload rollouts').click()
+  await button(page, 'Video review').click()
+  await page
+    .locator('input[type=file]')
+    .setInputFiles(['public/field/1725.mp4', 'public/field/1998.mp4'])
+  await page
+    .getByPlaceholder('e.g. Place the cube in the tray and let go.')
+    .fill('Place the cup on the dish.')
+  await button(page, 'Open video review').click()
+  await expect(page.locator('.camera-strip img')).toHaveCount(4, { timeout: 13000 })
+  await expect(page.locator('.packet-step')).toContainText('Frame 1 / 362')
+  await button(page, 'Next video frame').click()
+  await expect(page.locator('.packet-step')).toContainText('Frame 2 / 362')
+  await button(page, 'Seek to End').click()
+  await expect(page.locator('.packet-step')).toContainText('Frame 362 / 362')
+  await button(page, 'Mark this time').click()
+  await button(page, 'Incomplete').click()
+  await page.locator('#clip-note').fill('No visible release')
+  await button(page, 'Next clip').click()
+  await button(page, 'Complete').click()
+  const download = page.waitForEvent('download')
+  await button(page, 'Export review').click()
+  const exported = JSON.parse(readFileSync(await (await download).path(), 'utf8'))
+  expect(exported.episodes[0].comment).toBe('No visible release')
+  expect(exported.episodes[0].markedSeconds).toBeCloseTo(36.2, 2)
+  expect(exported.episodes[0].success).toBe(false)
+  expect(exported.episodes[1].success).toBe(true)
+  expect(exported.episodes[0].model).toBeUndefined()
+  expect(requests).toEqual([])
+})
+
+for (const width of [320, 390, 768])
+  test(`lab, reward sheet and field trial fit at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 830 })
+    await open(page)
+    const fits = async () =>
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(
+        0,
+      )
+    await fits()
+    await page.locator('.model-link').click()
+    await button(page, '100 ms').click()
+    expect(
+      await page.locator('dialog').evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1)
+    await button(page, 'Close').click()
+    await button(page, 'Field test').click()
+    await button(page, 'Reveal grades').click()
+    await fits()
+  })
+
+test('recorded device decisions include the exact frames and disagreements', async ({ page }) => {
+  await page.goto('./#evaluation')
+  await expect(page.locator('.case-strip button')).toHaveCount(6)
+  await expect(page.locator('.human-cases')).toContainText('10 matched')
+  await expect(page.locator('.model-votes')).toContainText('Incomplete')
+  await button(page, 'Review 8').click()
+  await expect(page.locator('.case-strip button')).toHaveCount(8)
+  await expect(page.locator('.model-votes .vote-line')).toContainText('Review')
+  await button(page, 'Next study clip').click()
+  await expect(page.locator('.case-pager')).toContainText('2 / 8')
+  await button(page, '50%').click()
+  await expect(page.locator('.review-image')).toHaveAttribute('src', /-1\.webp/)
+  await page.locator('.receipt summary').first().click()
+  await expect(page.locator('.receipt-entry pre').first()).toContainText('verdict')
+  await button(page, 'All 24').click()
+  await expect(page.locator('.case-strip button')).toHaveCount(24)
+  await page.setViewportSize({ width: 320, height: 750 })
+  await page.locator('.case-strip button').nth(6).click()
+  await expect(page.locator('.case-study h2')).toContainText('blue gear')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await button(page, 'Field test').click()
+  await button(page, 'Reveal grades').click()
+  await button(page, 'View run 2').click()
+  await expect(page.locator('.frame-results h3')).toHaveText([/Closed/, /Closed/])
+  await button(page, 'View run 5').click()
+  await expect(page.locator('.frame-results h3')).toHaveText([/Open/, /Closed/])
+})

@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 const manifest = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages
 const browser = [
+  'three',
+  'mediabunny',
   'react',
   'react-dom',
   'scheduler',
@@ -13,6 +15,20 @@ const licenseFiles = browser.map((name) => {
   const version = manifest[folder].version
   return name + ' ' + version + '\n\n' + readFileSync(folder + '/LICENSE', 'utf8').trim()
 })
+licenseFiles.push(
+  'Mediabunny source, unmodified, Mozilla Public License 2.0\nhttps://registry.npmjs.org/mediabunny/-/mediabunny-' +
+    manifest['node_modules/mediabunny'].version +
+    '.tgz',
+  'Meshoptimizer 1.3 decoder, via Three.js\nhttps://github.com/zeux/meshoptimizer/tree/v1.3\n\n' +
+    readFileSync('docs/licenses/meshoptimizer.txt', 'utf8').trim(),
+  'MuJoCo 4.2.0, Google DeepMind\nhttps://github.com/google-deepmind/mujoco/tree/4.2.0\nBrowser build uses static closures in place of two dynamic Emscripten constructors. See src/lab/bindings.ts. The WebAssembly binary is unmodified.\n\n' +
+    readFileSync('docs/licenses/mujoco.txt', 'utf8').trim(),
+  'Emscripten JS bindings, adapted for the site’s Content Security Policy.\nhttps://github.com/emscripten-core/emscripten\n\n' +
+    readFileSync('docs/licenses/emscripten.txt', 'utf8').trim(),
+  'Complete upstream MuJoCo distribution notices. The WebAssembly build uses a subset.\n\n' +
+    readFileSync('docs/licenses/mujoco-notices.txt', 'utf8').trim(),
+  'RoboReward, Tony Lee et al. CC BY 4.0\nhttps://huggingface.co/datasets/teetone/RoboReward/tree/469b9af76e8539e8d2ac553b081307738fd92ca5/test\nhttps://creativecommons.org/licenses/by/4.0/\nThe site includes two original wrist videos, aligned playback, resized frames, derived pixel readings and labels. Stanford HELM supplied the comparison model grades. Sources and changes at https://github.com/yacine-baghli/failure-lens/blob/main/docs/third-party.md',
+)
 writeFileSync('public/third-party.txt', licenseFiles.join('\n\n' + '='.repeat(72) + '\n\n') + '\n')
 
 const entries = Object.entries(manifest)

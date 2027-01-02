@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Pause, Play, RotateCcw, ScanSearch, X } from 'lucide-react'
 import { comparisonPeer, sampleAt } from '../shared/compare'
 import { describeRule, signals } from '../shared/checks'
+import { Stage } from './lab/Stage'
 import { Modal } from './Dialog'
 import { activeCheck, asset, format, type Session, type Row } from './data'
 
@@ -60,6 +61,8 @@ function Footage({
           onLoadedData={sync}
           onError={() => setFailed(true)}
         />
+      ) : session.simulated ? (
+        <Stage trials={[session.simulated[index]]} time={time} />
       ) : (
         <div className="compare-log">
           {failed && <p>Video unavailable. Showing recorded signals.</p>}

@@ -12,7 +12,7 @@ const simulator = async (page: Page) => {
   await expect(button).toContainText('Simulation checks')
 }
 const open = async (page: Page) => {
-  await page.goto('./')
+  await page.goto('./#place')
   await expect(page.getByRole('heading', { name: /Pick & place/ })).toBeVisible()
   await simulator(page)
   await expect(page.locator('.viewer video')).toHaveJSProperty('readyState', 4, { timeout: 12000 })
@@ -107,6 +107,7 @@ test('accepts the sample, exports a full report and rejects invalid JSON', async
 
 test('evaluation and method have working navigation and review filters', async ({ page }) => {
   await page.goto('./#evaluation')
+  await page.getByRole('button', { name: /Stanford HELM|Gemini API & HELM/ }).click()
   await expect(page.locator('tbody tr')).toHaveCount(24)
   await button(page, 'Errors').click()
   await expect(page.locator('tbody tr')).toHaveCount(3)
@@ -282,13 +283,13 @@ test('comparison keeps local telemetry readable at phone width', async ({ page }
 })
 
 for (const width of [320, 1440]) {
-  test(`captioned demo opens, seeks and returns to the workspace at ${width}px`, async ({ page }) => {
+  test(`captioned demo opens, seeks and opens the lab at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 })
     await page.goto('./#demo')
     const video = page.locator('.watch-screen video')
     await expect
       .poll(() => video.evaluate((v) => (v as HTMLVideoElement).duration), { timeout: 15000 })
-      .toBeGreaterThan(100)
+      .toBeCloseTo(2401 / 24, 1)
     const meta = await video.evaluate((v) => {
       const clip = v as HTMLVideoElement
       clip.textTracks[0].mode = 'hidden'
@@ -298,17 +299,17 @@ for (const width of [320, 1440]) {
     await expect
       .poll(() => video.evaluate((v) => (v as HTMLVideoElement).textTracks[0].cues?.length))
       .toBeGreaterThan(20)
-    await page.locator('.chapters button').filter({ hasText: 'Try to break it' }).click()
+    await page.locator('.chapters button').filter({ hasText: 'A slower gripper' }).click()
     await expect
       .poll(() => video.evaluate((v) => (v as HTMLVideoElement).currentTime))
       .toBeGreaterThan(60)
     await expect(video).toHaveJSProperty('paused', false)
-    await expect(page.locator('.chapters button[aria-current]')).toContainText('Try to break it')
+    await expect(page.locator('.chapters button[aria-current]')).toContainText('A slower gripper')
     await page.getByText('Read the transcript').click()
-    await expect(page.locator('.watch-note details')).toContainText('real hardware')
+    await expect(page.locator('.watch-note details')).toContainText('real robot')
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
-    await button(page, 'Try the example').click()
-    await expect(page.locator('.target')).toContainText('No release')
+    await button(page, 'Try the experiment').click()
+    await expect(page.locator('.win-count').last()).toContainText('48')
   })
 }
 
@@ -389,7 +390,7 @@ test('repeated breaches stay individually navigable and count once per rollout o
 }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await open(page)
-  await button(page, 'Upload').click()
+  await button(page, 'Upload rollouts').click()
   const local = button(page, 'Local checks')
   if (await local.count()) await local.click()
   const data = {
@@ -440,6 +441,7 @@ test('larger benchmark exposes the cost of deferrals and the always-failure base
 }) => {
   await page.setViewportSize({ width: 320, height: 760 })
   await page.goto('./#evaluation')
+  await page.getByRole('button', { name: /Stanford HELM|Gemini API & HELM/ }).click()
   const stats = page.locator('.bench-reading')
   await expect(stats).toContainText('399 of 798')
   await expect(stats).toContainText('79.7%')
@@ -466,7 +468,7 @@ test('reviewed labels override the payout comparison, protect supplied labels an
 }) => {
   await page.setViewportSize({ width: 320, height: 760 })
   await open(page)
-  await button(page, 'Upload').click()
+  await button(page, 'Upload rollouts').click()
   if (await button(page, 'Local checks').count()) await button(page, 'Local checks').click()
   const data = {
     task: 'Close the drawer and release it.',

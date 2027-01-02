@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Stage } from './lab/Stage'
 import {
   AlertCircle,
   ChevronLeft,
@@ -152,7 +153,8 @@ export function Viewer({ session, rows, time, onTime, cue, focus }: Props) {
             className={failed ? 'media-hidden' : ''}
           />
         )}
-        {!video && (
+        {!video && session.simulated && <Stage trials={[session.simulated[i]]} time={time} />}
+        {!video && !session.simulated && (
           <div className="signals">
             <div className="signal-title">
               {failed ? (

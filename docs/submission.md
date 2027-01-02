@@ -1,37 +1,39 @@
 # Failure Lens
 
-[Public interactive replay](https://yacine-baghli.github.io/failure-lens/) · [Video demo](https://yacine-baghli.github.io/failure-lens/#demo) · [Shot list](demo.md) · [Video cover](cover.jpg) · [Source code](https://github.com/yacine-baghli/failure-lens) · [Evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation)
+[Run the experiment](https://yacine-baghli.github.io/failure-lens/) · [Watch the 100-second film](https://yacine-baghli.github.io/failure-lens/#demo) · [Download MP4](https://yacine-baghli.github.io/failure-lens/demo.mp4) · [Shot list](demo.md) · [Cover](cover.jpg) · [Source](https://github.com/yacine-baghli/failure-lens) · [Human-label study](https://yacine-baghli.github.io/failure-lens/#evaluation)
 
 ## Pitch
 
-The robot scored 100%. It never let go. Failure Lens finds where policies break, tests reward fixes and turns failures into training tasks.
+The robot scored 100%. It never let go. Failure Lens lets you find the reward loophole, rewrite the test with Gemini and retrain the robot in your browser.
 
 ## Project description
 
-A robot can earn a perfect score for holding a cube in midair. If the reward only measures horizontal distance to the tray, the training loop will reinforce that mistake. A team looking at average reward might run thousands more attempts before realizing why the robot fails on hardware.
+In 48 trips across a workbench, a robot earns a perfect score every time. It puts the cube down zero times. Its reward only measures horizontal distance to the tray.
 
-Failure Lens helps robot-learning researchers, simulation engineers and people building agents inspect batches of attempts. Select a failure mode to jump to the first visible mistake, compare the payout with the outcome, and replay a proposed reward on every trace. Each failure mode becomes a concrete training exercise with adjustable difficulty and a Python success test.
+Try fixing that. Require the robot to open its hand and it learns to wait until the last instant. Look closely when the clock hits zero. The cube is still falling.
 
-The first demo exposes a missing release. Two more show the wrong object getting credit and a drawer reopening after the policy earns its reward. A stress test shows why even a sensible fix can fail when sensors sample too slowly.
+Failure Lens is a workbench for people who train robots. Run two controllers side by side, inspect a missed release and test a better definition of success. Change the motor delay and retrain. In the simulator, adding 180 milliseconds drops successful placements from 48 to 16. The retrained controller opens earlier and passes 48 fresh tests.
 
-The aim is to help teams spend less time and compute repeating the wrong trials, find unsafe shortcuts before deploying on hardware, and build a record of what the policy actually achieved. Failure Lens supports human review. Training gains and real-world safety still need to be measured.
+The same tools work on recorded attempts. Upload a log, mark the moment a failure starts, compare payouts with outcomes and take home a Python test. Two real wrist videos show why a human still needs to check the judge. Both received perfect grades from two published models. Only one task was complete.
+
+The goal is to catch an expensive mistake before a lab spends more time on hardware teaching a robot to repeat it.
 
 ## How we use Gemini
 
-Failure Lens uses Gemini Helium through Google’s official JavaScript GenAI SDK. The server makes three structured requests for each live analysis. The first receives robot video frames, trajectory measurements, or both. It identifies the goal, estimates progress over time and marks specific breakdowns, including errors the robot recovers from. When telemetry is missing, it defines visible conditions such as whether a gripper has released an object.
+We gave Gemini Nano two jobs. First we asked it to look at a robot gripper. We sent the same unmarked image five times. Four times it said the open jaws were closed. You can inspect every answer beside the original frame.
 
-A second request starts from the final state and checks completion independently of the first answer. We withhold the logged reward, reward code and success labels from both inspections. Split or borderline judgments go to review. A supplied human or simulator label takes priority.
+Then we asked it to translate a written goal into a reward we could test. Using Chrome’s Prompt API, Gemini extracts the release requirement, allowed position, height range, speed limit and time at rest. We validate the structured response, convert units and check the rule against 14 recorded attempts. A hundred milliseconds lets two failures through. Half a second matches all 14 labels.
 
-Only the third request sees the reward. Gemini groups incidents by mechanism, proposes training variations and writes checks over the available measurements. We validate each program, replay it on every attempt and translate it to portable Python. Generated instructions never execute on the server.
+That answer changes what the robot learns. In the browser, MuJoCo simulates 28 possible opening commands under 12 variations each. We select the command that earns the most, then measure 48 new trials with a separate floor contact sensor and a check of the cube’s entire footprint.
 
-We built the app with OpenAI Codex assistance. The clips and telemetry come from our original Blender simulation. Kokoro narrates the demo. The public replay uses explicit simulation checks while the deployment awaits paid Gemini access. Our human-label baseline uses published Stanford HELM predictions and RoboRewardBench labels. It does not measure the live Helium pipeline. The repository lists the software, APIs and data sources.
+Every visitor can run the experiment with saved Gemini Nano answers. Compatible Chrome desktops can run new prompts and inspect private video locally. We publish the inputs and responses from our 24-clip human-label study, including mistakes. The repository also implements a three-stage Gemini video and log analysis using Google’s official GenAI SDK. That separate cloud service remains off on the public site because the project requires paid access.
 
 ## Evaluation summary
 
-On a frozen set of 24 human-verified robot tasks, the consensus rule applied to published Gemini 3 Pro and Flash Preview grades agreed with 19 of 22 decisions. Two went to review. Both false successes were near misses. On the other 2,807 benchmark items the rule agreed on 1,719 of 2,157 decisions, deferred 650, and incorrectly accepted 399 of 798 predicted successes. These numbers describe the external benchmark.
+The on-device video study used 24 real RoboReward tasks. The final frame and a sequence of four frames agreed in 16 cases. Ten decisions matched the human-verified label. Six completed tasks were wrongly rejected and eight cases went to review. The two views accepted only one task.
 
-In 24 separate scripted stress trials, the original rewards disagreed with the simulator 14 times. The revised checks missed three brief disturbances at 12 Hz and caught all three at 120 Hz. These are separate experiments. [Protocol and individual errors](../eval/README.md) · [Simulation design](simulation.md)
+Separately, on 2,807 other benchmark items, Gemini 3 Pro Preview and Flash Preview predictions published by Stanford HELM agreed on success 798 times. Exactly 399 of those calls were wrong. The dataset is heavily weighted toward failures. These numbers describe a specific benchmark. [Protocol and errors](../eval/README.md) · [Timing experiment](experiment.md)
 
 ## Disclosures
 
-We wrote the project’s core code for this hackathon starting 31 December 2026 UTC. The code uses no third-party application template. The public build does not require sign-in or payment. It currently supports bundled simulations and private local trajectory analysis. A public server authorized for Gemini video inference is still required for the live API portion of the entry. [All third-party materials and services](third-party.md)
+Built for this hackathon starting 31 December 2026 UTC with OpenAI Codex assistance. The public app requires no account. Fresh on-device inference needs compatible Chrome hardware and may require a model download. The public site has no paid Gemini Developer API endpoint. The lab learns one release time along a fixed path in simulation. The film uses original Blender renders, real RoboReward excerpts, captured app interactions and a synthetic Kokoro voice. [All software, services and data credits](third-party.md)

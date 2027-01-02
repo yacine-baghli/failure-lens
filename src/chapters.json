@@ -1,47 +1,42 @@
 [
   {
-    "title": "Spot the gap",
+    "title": "A perfect failure",
     "start": 0.0,
-    "text": "Watch the orange cube. This robot earns a perfect score. But the gripper never lets go. The reward only measures horizontal distance. Hovering pays just as much as a real placement."
+    "text": "This robot got a perfect score forty-eight times. It never put the cube down."
   },
   {
-    "title": "Find the failure",
-    "start": 12.2917,
-    "text": "Failure Lens groups six attempts by what went wrong. Two failed at release. Click another failure and jump straight to the early drop. Here the policy gets full credit for moving the wrong object. And this drawer springs open after the reward has already peaked."
+    "title": "The reward loophole",
+    "start": 7.0,
+    "text": "In Failure Lens, two controllers learn when to open the gripper. Gemini helped write the reward on the right. Look at the left one. Its reward measures horizontal distance. Holding the cube directly above the tray pays in full. Easy fix, right? Only pay if the fingers open. It waits until the last instant. The cube’s still falling."
   },
   {
-    "title": "Check the evidence",
-    "start": 28.125,
-    "text": "We built these simulations to test the reward. This replay uses sensor data. Live video analysis needs Gemini access."
+    "title": "A real near miss",
+    "start": 29.0417,
+    "text": "Could a video judge do better? Watch these two real attempts. Which gripper releases the cup? In a Stanford benchmark, two Gemini models gave both attempts full marks. Human reviewers caught the near miss on the left. I showed Gemini Nano the same frame five times. Four times, it said closed."
   },
   {
-    "title": "Gemini pipeline",
-    "start": 36.5417,
-    "text": "In Gemini mode, one request marks visible mistakes. A second checks how the task ended. Both work without seeing the score. Then Gemini reads the reward, groups the failures, and writes testable rules."
+    "title": "A rule you can test",
+    "start": 48.875,
+    "text": "So I gave it a different job. Turn my instructions into checks I can run against the robot’s measurements. A tenth of a second at rest? Two recorded failures slip through. Half a second matches all fourteen labels. Let’s train on that."
   },
   {
-    "title": "Repair the reward",
-    "start": 50.0417,
-    "text": "For the cube, require release, correct placement and half a second at rest. On these six attempts, both false wins disappear. Both real successes still pass."
+    "title": "Learning to let go",
+    "start": 64.3333,
+    "text": "Look where it lets go. The arm’s still moving. Momentum carries the cube into the tray. Forty-eight placements out of forty-eight."
   },
   {
-    "title": "Try to break it",
-    "start": 60.0833,
-    "text": "Now try eight unseen variations. At twelve readings a second, one failure still slips through. At a hundred and twenty readings per second, we catch a fifty millisecond vibration between samples."
+    "title": "A slower gripper",
+    "start": 74.4167,
+    "text": "Slow the gripper by a hundred and eighty milliseconds. Only sixteen pass. This one missed the deadline by eight milliseconds. Retrain with the delay. It sends the command a hundred and fifty milliseconds earlier. All forty-eight fresh trials pass."
   },
   {
-    "title": "Train the next skill",
-    "start": 72.5,
-    "text": "What should we train next? Vary how long the gripper takes to open. Export a Python check and run it on new attempts before increasing the difficulty."
-  },
-  {
-    "title": "Measure agreement",
-    "start": 81.3333,
-    "text": "We tested our decision rule on published Gemini scores for twenty-four videos with human labels. Nineteen of twenty-two decisions matched. Two went to review. Both false successes were near misses."
+    "title": "Take the test with you",
+    "start": 89.9583,
+    "text": "Download the reward and its Python tests. Try them on your own robot logs."
   },
   {
     "title": "Failure Lens",
-    "start": 93.6667,
-    "text": "Catch shortcuts in simulation, before they cost a training run or damage real hardware."
+    "start": 95.0417,
+    "text": "Find the shortcut before you train it into a real robot."
   }
 ]

@@ -1,0 +1,98 @@
+{
+  "revision": "469b9af76e8539e8d2ac553b081307738fd92ca5",
+  "helm": "https://storage.googleapis.com/crfm-helm-public/robo-reward-bench/benchmark_output/runs/v0.0.1/",
+  "clips": [
+    {
+      "index": 1725,
+      "task": "Place the cup on the yellow dish",
+      "file": "robo_arena/0bef3871-51e4-4f00-9eff-de6fbcd96a29_F_wrist.mp4",
+      "seconds": 36.2,
+      "hz": 10.0,
+      "sha256": "88961466ab4c38f03cb9e532b8005c6f7facb075223ac880397e27f1180e93bd",
+      "reference": 4,
+      "scores": [
+        {
+          "model": "gemini-3-pro-preview",
+          "instance": "0bef3871-51e4-4f00-9eff-de6fbcd96a29_F_wrist:1230",
+          "grade": 5
+        },
+        {
+          "model": "gemini-3-flash-preview",
+          "instance": "0bef3871-51e4-4f00-9eff-de6fbcd96a29_F_wrist:1725",
+          "grade": 5
+        }
+      ],
+      "intervals": [
+        [
+          0,
+          94
+        ],
+        [
+          121,
+          133
+        ]
+      ]
+    },
+    {
+      "index": 1998,
+      "task": "Place the cup on the yellow dish",
+      "file": "robo_arena/0bef3871-51e4-4f00-9eff-de6fbcd96a29_B_wrist.mp4",
+      "seconds": 37.6,
+      "hz": 10.0,
+      "sha256": "c55afccf6e24ef97f99cd8be044eb1ddb6bd0e369a961cce18c782feb86e43f6",
+      "reference": 5,
+      "scores": [
+        {
+          "model": "gemini-3-pro-preview",
+          "instance": "0bef3871-51e4-4f00-9eff-de6fbcd96a29_B_wrist:1503",
+          "grade": 5
+        },
+        {
+          "model": "gemini-3-flash-preview",
+          "instance": "0bef3871-51e4-4f00-9eff-de6fbcd96a29_B_wrist:1998",
+          "grade": 5
+        }
+      ],
+      "intervals": [
+        [
+          0,
+          71
+        ],
+        [
+          89,
+          94
+        ],
+        [
+          145,
+          160
+        ],
+        [
+          233,
+          235
+        ],
+        [
+          249,
+          279
+        ],
+        [
+          353,
+          376
+        ]
+      ]
+    }
+  ],
+  "probes": [
+    [
+      212,
+      184,
+      224,
+      201
+    ],
+    [
+      379,
+      190,
+      403,
+      201
+    ]
+  ]
+}

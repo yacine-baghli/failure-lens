@@ -35,6 +35,7 @@ import type { Check as Program, Issue, Lesson } from '../shared/types'
 
 export type ShowProgram = (name: string, rules: Program, reward: boolean) => void
 interface PanelProps {
+  train?: () => void
   session: Session
   rows: Row[]
   index: number
@@ -309,7 +310,7 @@ function ProgramButtons({
   )
 }
 
-function Audit({ session, rows, focus, index, showCode, testId, edit, review }: PanelProps) {
+function Audit({ session, rows, focus, index, showCode, testId, edit, review, train }: PanelProps) {
   const { batch, report } = session
   const plan = report.audit
   const check = activeCheck(session)
@@ -427,6 +428,11 @@ function Audit({ session, rows, focus, index, showCode, testId, edit, review }: 
                 )}
               </div>
             </div>
+            {train && (
+              <button className="train-hook" onClick={train}>
+                Train with this reward <ArrowRight size={15} />
+              </button>
+            )}
             <StressTest session={session} />
             <div className="test-table">
               <div>

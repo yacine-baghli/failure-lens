@@ -2,12 +2,14 @@ import { useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Captions, CirclePlay, Download, Play } from 'lucide-react'
 import { base, repository } from './data'
 import chapters from './chapters.json'
+import film from './film.json'
+const length = Math.round(film.frames / film.fps)
 
 function clock(seconds: number) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
 }
 
-export function Demo({ choose }: { choose: (id: string) => void }) {
+export function Demo({ open }: { open: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const [position, setPosition] = useState(0)
   const [failed, setFailed] = useState(false)
@@ -33,8 +35,8 @@ export function Demo({ choose }: { choose: (id: string) => void }) {
       </div>
       <div className="watch-title">
         <h1>A perfect score for a failed placement</h1>
-        <button className="primary" onClick={() => choose('place')}>
-          Try the example <ArrowRight size={16} />
+        <button className="primary" onClick={open}>
+          Try the experiment <ArrowRight size={16} />
         </button>
       </div>
       <div className="watch-grid">
@@ -62,7 +64,9 @@ export function Demo({ choose }: { choose: (id: string) => void }) {
             )}
           </div>
           <div className="watch-info">
-            <span>1 min 41 s · English · 1080p</span>
+            <span>
+              {Math.floor(length / 60)} min {length % 60} s · English · 1080p
+            </span>
             <div className="text-links">
               <a href={base('demo.mp4')} download="Failure-Lens.mp4">
                 <Download size={15} />
@@ -91,15 +95,16 @@ export function Demo({ choose }: { choose: (id: string) => void }) {
         </aside>
       </div>
       <section className="reading watch-note">
-        <h2>How to reproduce the result</h2>
+        <h2>Reproduce the timing experiment</h2>
         <p>
-          Open Pick &amp; place and select <b>Compare</b> on rollout 01. Both attempts earned 1.00.
-          Check which gripper opened, then test the reward fix and change the sampling rate on the eight
-          additional trials.
+          Open the <a href="#lab">reward lab</a> and choose <b>Open over tray</b>. Pause at the end of
+          trial 01 and check the gap below the cube. Switch to <b>Settle for 500 ms</b>, add 180 ms of
+          lag, then retrain. All 48 test pairs run in your browser.
         </p>
         <p>
-          This recording uses simulator measurements. The evaluation replays published Stanford HELM
-          scores against human labels. The Gemini pipeline section explains the server implementation.
+          The close-ups follow simulated trajectories. The <a href="#field">wrist footage</a> is real.
+          Stanford HELM supplied the two video grades. The on-device segment shows a Chrome Prompt API
+          run with the wait shortened. The selectable rules are saved Gemini Nano responses.
         </p>
         <details>
           <summary>Read the transcript</summary>

@@ -1,222 +1,214 @@
-// Capture a real, key-free workspace at 2× resolution. Each animated frame
-// uses the same seek input as a viewer. No model replies or UI are simulated.
+// Record the shipping app. The optional --model pass uses installed Google
+// Chrome with a real on-device model. No generated answers or mock responses.
 import { chromium } from 'playwright'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { mkdirSync, existsSync, writeFileSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { createApp } from '../dist/server/app.js'
+import { browser as installed } from '../scripts/chrome.mjs'
 
-const dir = '.work/demo/shots'
-await mkdir(dir, { recursive: true })
-const cues = JSON.parse(await readFile('.work/demo/timing.json', 'utf8'))
-const length = (key) => cues.find((c) => c.key === key).frames
+const dir = '.work/demo/screen'
+mkdirSync(dir, { recursive: true })
+const withModel = process.argv.includes('--model')
 const motion = process.argv.includes('--motion')
-const scale = 2
 delete process.env.GEMINI_API_KEY
 const app = await createApp()
 const server = app.listen(0, '127.0.0.1')
-await new Promise((resolve) => server.once('listening', resolve))
-const browser = await chromium.launch()
-const page = await browser.newPage({
-  viewport: { width: 1280, height: 1300 },
+await new Promise((ok) => server.once('listening', ok))
+const url = 'http://127.0.0.1:' + server.address().port + '/'
+const scale = 2
+const opts = {
+  viewport: { width: 1280, height: 768 },
   deviceScaleFactor: scale,
-  locale: 'en-US',
   reducedMotion: 'reduce',
-})
+  locale: 'en-US',
+}
+const browser = withModel ? null : await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
+const context = withModel ? await installed(opts) : await browser.newContext(opts)
+const page = context.pages()[0] ?? (await context.newPage())
 const errors = []
-page.on('pageerror', (e) => errors.push(e.message))
+page.on('pageerror', (err) => errors.push(err.message.slice(0, 200)))
+page.setDefaultTimeout(16000)
 const button = (name) => page.getByRole('button', { name, exact: true })
-const seek = page.getByLabel('Seek rollout', { exact: true })
-const controls = page.locator('.viewer video')
-const selectors = {
-  brand: '.brand',
-  intro: '.intro',
-  layout: '.layout',
-  player: '.playback',
-  viewer: '.viewer',
-  inspector: '.inspector',
-  map: '.map-view',
-  modes: '.mode-list',
-  selected: '.mode.active',
-  early: '.mode-list .mode:nth-child(2) .mode-header',
-  evidence: '.evidence-bar',
-  compare: '.compare-button',
-  clips: '.rollout-strip',
-  dialog: '.dialog',
-  pair: '.compare-grid',
-  compareArea: '.compare-criteria',
-  scores: '.score-row',
-  audit: '.audit-view',
-  rules: '.rules',
-  test: '.test-body',
-  testButton: '.tests .primary',
-  stressButton: '.stress-open',
-  stress: '.stress-detail',
-  rates: '.stress-head .switcher',
-  stressTable: '.stress-table',
-  lesson: '.lesson.current',
-  tests: '.lesson-tests',
-  python: '.code-block',
-  download: '.actions .primary',
-  method: '.method-list',
-  metrics: '.eval-metrics',
-  evaluation: '.eval-detail',
-  source: '.eval-source',
-  evaluationHeading: '.learn h1',
-  errorButton: '.eval-detail .filters button:nth-child(2)',
-  tryButton: '.run-actions .primary',
-  tabs: '.pane-tabs',
-  chart: '.timeline',
-}
+const $ = (css) => page.locator(css).first()
 const rects = {}
-async function settle() {
-  await page.mouse.move(0, 0)
-  await page.evaluate(async () => {
-    await document.fonts.ready
-    await Promise.all(Array.from(document.images).map((i) => i.decode().catch(() => {})))
-  })
-  await page.waitForTimeout(90)
+const selectors = {
+  lab: '.lab-instrument',
+  stage: '.twin-frame',
+  instrument: '.lab-viewport',
+  theme: '.model-link',
+  open: '.switch-reward button:first-child',
+  fixed: '.switch-reward button:nth-child(2)',
+  left: '.arm-title:first-child',
+  right: '.arm-title:nth-child(2)',
+  counts: '.trial-pairs',
+  score: '.arm-title:first-child .arm-score',
+  next: '.inspect-link',
+  cta: '.perturb .do-lab',
+  change: '.intervention',
+  lag: '.delay-adjust',
+  telemetry: '.run-telemetry',
+  reason: '.hypothesis',
+  opening: '.run-telemetry span:nth-child(2)',
+  still: '.run-telemetry span:nth-child(3)',
+  play: '.play-toggle',
+  inspect: '.inspector',
+  layout: '.layout',
+  mode: '.mode.active',
+  img: '.viewer',
+  track: '.timeline',
+  audit: '.audit-view',
+  test: '.intro .primary',
+  prompt: '.rule-input textarea',
+  dialog: '.dialog-body',
+  checks: '.reward-values',
+  recorded: '.check-replay summary',
+  train: '.dialog .actions .primary',
+  select100: '.device-tabs button:first-child',
+  select500: '.device-tabs button:nth-child(2)',
+  request: '.device-control button:first-child',
+  download: '.rule-sheet>div:nth-child(2) .device-link',
+  data: '.check-replay .device-link',
+  report: '.frame-observation',
+  vote: '.frame-results',
+  run1: '.repeat-runs button:nth-of-type(1)',
+  run2: '.repeat-runs button:nth-of-type(2)',
+  run5: '.repeat-runs button:nth-of-type(5)',
 }
-async function workspace(id) {
-  await page.goto('http://127.0.0.1:' + server.address().port + '/#' + id)
-  await page.locator('.viewer video[src*="/' + id + '/1.mp4"]').waitFor()
-  await page.waitForFunction(() => {
-    const v = document.querySelector('.viewer video')
-    return v?.readyState >= 2 && !v.seeking
-  })
-  const simulation = page.locator('.evidence-bar button')
-  if (!(await simulation.innerText()).includes('Simulation checks')) {
-    await simulation.click()
-    await button('Compare with simulator checks').click()
-    await page.getByText('Simulation checks', { exact: false }).first().waitFor()
-  }
-  await settle()
-}
-async function still(name) {
-  await settle()
-  rects[name] = await page.evaluate(
-    (sels) =>
+async function snap(name, wait = 120) {
+  await page.mouse.move(2, 6)
+  await page.waitForTimeout(wait)
+  await page.evaluate(() => document.fonts.ready)
+  const list = await page.evaluate(
+    (selectors) =>
       Object.fromEntries(
-        Object.entries(sels).flatMap(([key, selector]) => {
-          const el = document.querySelector(selector)
-          if (!el) return []
-          const { x, y, width, height } = el.getBoundingClientRect()
-          return [[key, [x + scrollX, y + scrollY, width, height]]]
+        Object.entries(selectors).map(([key, query]) => {
+          const r = document.querySelector(query)?.getBoundingClientRect()
+          return [key, r ? [r.x, r.y, r.width, r.height] : null]
         }),
       ),
     selectors,
   )
-  await page.screenshot({ path: dir + '/' + name + '.png', fullPage: true, animations: 'disabled' })
-  await writeFile(dir + '/rects.json', JSON.stringify(rects, null, 2))
-  console.log('Captured', name)
+  rects[name] = list
+  await page.screenshot({ path: `${dir}/${name}.png`, animations: 'disabled' })
+  console.log(name)
 }
-async function frame(range, value, videos) {
-  await range.evaluate((el, time) => {
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
-    setter.call(el, String(time))
-    el.dispatchEvent(new Event('input', { bubbles: true }))
-  }, value)
-  await videos.evaluateAll(async (els, t) => {
-    const ready = () =>
-      els.every((v) => v.readyState >= 2 && !v.seeking && Math.abs(v.currentTime - t) < 0.016)
-    for (let n = 0; n < 120; n++) {
-      await new Promise(requestAnimationFrame)
-      if (ready()) return
-    }
-    throw Error('Could not seek to ' + t + ': ' + els.map((v) => v.currentTime))
-  }, value)
+async function state() {
+  await $('.lab-instrument[aria-busy=false] .stage.mode-3d').waitFor()
+  await page.evaluate(() => window.scrollTo(0, 0))
 }
-async function sequence(name, count, first, last, selector = '.layout', together = false) {
-  if (!motion) return
-  const range = together ? page.getByLabel('Shared time in seconds') : seek
-  const vs = together ? page.locator('.compare-grid video') : controls
-  await settle()
-  const box = await page.locator(selector).boundingBox()
-  const clip = {
-    x: Math.floor(box.x) - 3,
-    y: Math.floor(box.y) - 3,
-    width: Math.ceil(box.width) + 7,
-    height: Math.ceil(box.height) + 7,
-  }
-  for (let j = 0; j < count; j++) {
-    const path = dir + '/' + name + '-' + String(j).padStart(3, '0') + '.jpg'
+async function clickAndFit(name) {
+  await button(name).click()
+  await state()
+}
+async function movie(name, frames, start = 0, end = 1.6) {
+  const folder = dir + '/' + name
+  mkdirSync(folder, { recursive: true })
+  const seek = page.getByLabel('Experiment time')
+  for (let i = 0; i < frames; i++) {
+    const path = folder + '/' + String(i).padStart(4, '0') + '.jpg'
     if (existsSync(path) && !process.argv.includes('--refresh')) continue
-    const t = Math.round((first + ((last - first) * j) / (count - 1)) * 100) / 100
-    await frame(range, t, vs)
-    await page.screenshot({ path, type: 'jpeg', quality: 96, clip })
+    const value = +(start + ((end - start) * i) / (frames - 1)).toFixed(3)
+    await seek.evaluate((el, t) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, String(t))
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    }, value)
+    await page.waitForFunction(
+      (t) => document.querySelector('.elapsed').textContent.includes(t.toFixed(3)),
+      value,
+    )
+    await page.screenshot({ path, type: 'jpeg', quality: 96, animations: 'disabled' })
+    if (i % 12 === 0) console.log(name, i, frames)
   }
-  console.log(name, count, 'frames')
 }
-try {
-  await workspace('place')
-  await still('map')
-  await button('Compare rollouts').click()
-  await page.locator('.compare-grid video').nth(1).waitFor()
-  await frame(page.getByLabel('Shared time in seconds'), 6, page.locator('.compare-grid video'))
-  await still('control')
-  await page.keyboard.press('Escape')
-  await page.locator('.mode-header').filter({ hasText: 'Early drop' }).click()
-  await frame(seek, 4.85, controls)
-  await still('drop')
-  for (const id of ['sort', 'drawer']) {
-    await workspace(id)
-    await still(id)
+async function saveDownload(file, locator) {
+  const got = page.waitForEvent('download')
+  await locator.click()
+  await (await got).saveAs(dir + '/' + file)
+}
+async function reward() {
+  await $('.model-link').click()
+  await $('.check-replay summary').waitFor()
+  await snap('sheet')
+  if (withModel) {
+    const run = button('Run on this device')
+    await run.waitFor()
+    await snap('device')
+    const started = Date.now()
+    await run.click()
+    await $('.device-wait').waitFor()
+    await snap('working')
+    await page.getByText('Chrome · live result', { exact: true }).waitFor({ timeout: 105000 })
+    const elapsedMs = Date.now() - started
+    await snap('result')
+    await page.getByText('Inspect the prompt and raw response').click()
+    const raw = await $('.receipt-entry pre').textContent()
+    writeFileSync(
+      dir + '/live.json',
+      JSON.stringify({ raw, elapsedMs, created: new Date().toISOString() }, null, 2),
+    )
+    console.log(raw, elapsedMs)
+    await page.getByText('Inspect the prompt and raw response').click()
   }
-  await workspace('place')
-  await page.locator('.evidence-bar button').click()
-  await still('source')
-  await page.keyboard.press('Escape')
-  await button('Reward audit').click()
-  await button('Original reward function').click()
-  await still('audit')
-  await button('Original reward function').click()
-  await button('Test fix on 6 rollouts').click()
-  await still('replay')
-  await button('Stress-test on 8 new variations').click()
-  await page.locator('.pulse-box').waitFor()
-  await still('pulse')
-  await button('120 Hz').click()
-  await still('dense')
-  await page.keyboard.press('Escape')
-  await button('Curriculum').click()
-  await still('lesson')
-  await button('Test check').click()
-  await still('lesson-test')
-  await button('View Python').click()
-  await page.locator('.code-block').evaluate((el) => {
+  await button('100 ms').click()
+  await snap('short')
+  assert.match(await $('.check-replay').innerText(), /12 \/ 14/)
+  await button('500 ms').click()
+  assert.match(await $('.check-replay').innerText(), /14 \/ 14/)
+  await snap('fixed')
+  await saveDownload('reward.py', button('Download reward.py'))
+  await $('.check-replay summary').click()
+  await $('.dialog').evaluate((el) => {
     el.scrollTop = el.scrollHeight
   })
-  await still('python')
-  const downloaded = page.waitForEvent('download')
-  await button('Download .py').click()
-  await (await downloaded).saveAs('.work/demo/success.py')
-  await page.keyboard.press('Escape')
-  await button('Method').click()
-  await still('method')
-  await button('Evaluation').click()
-  await page.locator('tbody tr').first().waitFor()
-  await still('evaluation')
-  await button('Errors').click()
-  await still('errors')
-  if (motion) {
-    await workspace('place')
-    await sequence('hover', length('hover'), 0.6, 4.55, '.playback')
-    await sequence('perfect', length('perfect'), 4.58, 5.98, '.playback')
-    await button('Compare rollouts').click()
-    await sequence('control', length('control'), 0.4, 5.98, '.compare-grid', true)
-    await page.keyboard.press('Escape')
-    await page.locator('.mode-header').filter({ hasText: 'Early drop' }).click()
-    await sequence('drop', length('drop'), 2.63, 5.98)
-    for (const [name, start] of [
-      ['sort', 1.22],
-      ['drawer', 2.1],
-    ]) {
-      await workspace(name)
-      await sequence(name, length(name), start, 5.98)
-    }
+  await snap('tests')
+  await saveDownload('test_reward.py', button('Python tests'))
+  await $('.check-replay summary').click()
+  await snap('restored')
+  await clickAndFit('Train B')
+}
+try {
+  await page.goto(url)
+  await state()
+  if (!withModel) {
+    await snap('lab')
+    if (motion) await movie('motion', 83)
+    await button('Inspect this pair').click()
+    await $('.viewer .stage.mode-3d').waitFor()
+    await snap('inspect')
+    await button('Test reward fix').click()
+    await $('.audit-view').waitFor()
+    await snap('audit')
+    await button('Reward lab').click()
+    await state()
+  }
+  await clickAndFit('Open over tray')
+  assert.match(await $('.trial-state:nth-child(2)').innerText(), /in flight/i)
+  await snap('naive')
+  await reward()
+  await state()
+  await snap('wins')
+  await clickAndFit('Add 180 ms of lag')
+  assert.match(await $('.test-pass:nth-child(2)').innerText(), /16/)
+  await snap('lag')
+  if (motion) await movie('delay', 53, 0.686, 1.6)
+  await clickAndFit('Retrain at 220 ms')
+  assert.match(await $('.run-telemetry').innerText(), /550/)
+  await snap('trained')
+  if (motion) await movie('retrained', 71, 0.215, 1.6)
+  await button('Field test').click()
+  await button('B only').click()
+  await $('.repeat-runs').waitFor()
+  await $('.frame-observation').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  for (const n of [1, 2, 3, 4, 5]) {
+    await button('View run ' + n).click()
+    await snap('vote' + n)
   }
   assert.deepEqual(errors, [])
+  const file = dir + '/rects.json'
+  const prior = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+  writeFileSync(file, JSON.stringify({ ...prior, ...rects }, null, 2))
 } finally {
-  await browser.close()
+  await context.close()
+  await browser?.close()
   server.close()
 }

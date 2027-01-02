@@ -1,6 +1,7 @@
+import { VideoReview } from './device/VideoReview'
 import { RuleEditor, compileCheck, firstRule, fromRules, type Editable } from './RuleEditor'
 import { regression } from '../shared/challenge'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import {
   AlertCircle,
   ArrowUpRight,
@@ -23,60 +24,8 @@ import { python, results, signals } from '../shared/checks'
 import { localCheck } from '../shared/reference'
 import { activeCheck, base, download, readDraft, repository, type Session, type Draft } from './data'
 
-export function Modal({
-  title,
-  subtitle,
-  onClose,
-  children,
-  wide = false,
-  size,
-}: {
-  title: string
-  subtitle?: string
-  onClose: () => void
-  children: ReactNode
-  wide?: boolean
-  size?: 'compare' | 'editor'
-}) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const el = ref.current!
-    el.showModal()
-    const old = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = old
-      el.close()
-    }
-  }, [])
-  return (
-    <dialog
-      className={'dialog' + (size ? ' ' + size + '-modal' : wide ? ' wide-modal' : '')}
-      ref={ref}
-      aria-label={title}
-      onCancel={(e) => {
-        e.preventDefault()
-        onClose()
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose()
-      }}
-    >
-      <div className="dialog-body">
-        <div className="dialog-head">
-          <div>
-            <h2>{title}</h2>
-            {subtitle && <p>{subtitle}</p>}
-          </div>
-          <button className="icon-btn" onClick={onClose} aria-label="Close">
-            <X size={19} />
-          </button>
-        </div>
-        {children}
-      </div>
-    </dialog>
-  )
-}
+import { Modal } from './Modal'
+export { Modal }
 
 export interface ProgramInfo {
   name: string
@@ -294,6 +243,8 @@ export function UploadModal({ live, onClose, onStart, previous }: UploadProps) {
   )
   const [task, setTask] = useState(previous?.batch.task ?? ''),
     [reward, setReward] = useState(previous?.batch.rewardFn ?? '')
+  const [film, watch] = useState(false)
+  const [privateReview, show] = useState<Draft>()
   const [ai, setAI] = useState(live),
     [drag, setDrag] = useState(false),
     [busy, setBusy] = useState(false),
@@ -330,10 +281,19 @@ export function UploadModal({ live, onClose, onStart, previous }: UploadProps) {
       setError('The sample log could not be loaded. Try again.')
     }
   }
+  if (privateReview)
+    return <VideoReview draft={privateReview} back={() => show(undefined)} close={onClose} />
   async function run() {
     setError('')
     setBusy(true)
     try {
+      if (film) {
+        if (files.some((f) => f.name.toLowerCase().endsWith('.json')))
+          throw Error('For video review, remove JSON logs or switch to local checks.')
+        if (!task.trim()) throw Error('Describe the task before reviewing the clip.')
+        show(await readDraft(files, task, ''))
+        return
+      }
       const draft = given
         ? { ...given, batch: { ...given.batch, task: task.trim(), rewardFn: reward.trim() } }
         : await readDraft(files, task, reward)
@@ -341,7 +301,7 @@ export function UploadModal({ live, onClose, onStart, previous }: UploadProps) {
         const keys = Object.keys(draft.batch.signals)
         if (!keys.length)
           throw Error(
-            'Local checks need a JSON trajectory. For video without telemetry, use a Gemini-enabled server.',
+            'Local checks need a JSON trajectory. Choose Video review to inspect footage on this device.',
           )
         if (rules.length) draft.check = compileCheck(rules)
         else if (!draft.check) {
@@ -363,41 +323,55 @@ export function UploadModal({ live, onClose, onStart, previous }: UploadProps) {
     <Modal
       title="Analyze rollouts"
       subtitle={
-        ai
-          ? 'Use Gemini to inspect video, logs, or both.'
-          : 'Test recorded states against a measurable goal in your browser.'
+        film
+          ? 'Review footage privately. On supported desktops, Chrome can give a second opinion.'
+          : ai
+            ? 'Use Gemini to inspect video, logs, or both.'
+            : 'Test recorded states against a measurable goal in your browser.'
       }
       onClose={onClose}
     >
-      {live && (
-        <div className="switcher">
+      <div className="switcher">
+        {live && (
           <button
             aria-pressed={ai}
             onClick={() => {
+              watch(false)
               setAI(true)
               setError('')
             }}
           >
             <Sparkles size={15} />
-            Gemini
+            Gemini API
           </button>
-          <button
-            aria-pressed={!ai}
-            onClick={() => {
-              setAI(false)
-              setError('')
-            }}
-          >
-            <Monitor size={15} />
-            Local checks
-          </button>
-        </div>
-      )}
+        )}
+        <button
+          aria-pressed={!ai && !film}
+          onClick={() => {
+            watch(false)
+            setAI(false)
+            setError('')
+          }}
+        >
+          <Monitor size={15} />
+          Local checks
+        </button>
+        <button
+          aria-pressed={film}
+          onClick={() => {
+            watch(true)
+            setAI(false)
+            setError('')
+          }}
+        >
+          <FileVideo size={15} /> Video review
+        </button>
+      </div>
       <input
         ref={fileInput}
         type="file"
         multiple
-        accept=".mp4,.mov,.webm,.json"
+        accept={film ? '.mp4,.mov,.webm' : '.mp4,.mov,.webm,.json'}
         hidden
         onChange={(e) => {
           add(e.target.files)
@@ -420,10 +394,17 @@ export function UploadModal({ live, onClose, onStart, previous }: UploadProps) {
       >
         <FileUp size={24} />
         <b>
-          {files.length ? 'Add more files' : ai ? 'Choose videos or a JSON log' : 'Choose a JSON log'}
+          {files.length
+            ? 'Add more files'
+            : film
+              ? 'Choose videos'
+              : ai
+                ? 'Choose videos or a JSON log'
+                : 'Choose a JSON log'}
         </b>
         <span>
-          {ai ? 'MP4, WebM, MOV or JSON' : 'Optional matching videos'} · 6 rollouts · 12 MB · 60 s each
+          {film ? 'MP4, WebM or MOV' : ai ? 'MP4, WebM, MOV or JSON' : 'Optional matching videos'} · 6
+          rollouts · 12 MB · 60 s each
         </span>
       </button>
       {!!files.length && (
@@ -452,17 +433,19 @@ export function UploadModal({ live, onClose, onStart, previous }: UploadProps) {
           ))}
         </div>
       )}
-      <div className="sample-actions">
-        <button className="text-link" onClick={example}>
-          Load a sample log
-        </button>
-        <a href={base('sample-log.json')} download>
-          <Download size={13} />
-          JSON format
-        </a>
-      </div>
+      {!film && (
+        <div className="sample-actions">
+          <button className="text-link" onClick={example}>
+            Load a sample log
+          </button>
+          <a href={base('sample-log.json')} download>
+            <Download size={13} />
+            JSON format
+          </a>
+        </div>
+      )}
       <label className="field">
-        Task <span>optional</span>
+        Task {!film && <span>optional</span>}
         <textarea
           value={task}
           onChange={(e) => setTask(e.target.value)}
@@ -471,21 +454,23 @@ export function UploadModal({ live, onClose, onStart, previous }: UploadProps) {
           rows={2}
         />
       </label>
-      <label className="field">
-        Current reward <span>optional · treated as text</span>
-        <textarea
-          value={reward}
-          onChange={(e) => setReward(e.target.value)}
-          className="mono"
-          maxLength={2000}
-          placeholder="reward = 1 - distance_to_target"
-          rows={2}
-        />
-      </label>
-      {!ai && given && rules.length > 0 && (
+      {!film && (
+        <label className="field">
+          Current reward <span>optional · treated as text</span>
+          <textarea
+            value={reward}
+            onChange={(e) => setReward(e.target.value)}
+            className="mono"
+            maxLength={2000}
+            placeholder="reward = 1 - distance_to_target"
+            rows={2}
+          />
+        </label>
+      )}
+      {!film && !ai && given && rules.length > 0 && (
         <RuleEditor channels={Object.keys(given.batch.signals)} rules={rules} update={setRules} />
       )}
-      {!ai && given && !!given.check && !rules.length && (
+      {!film && !ai && given && !!given.check && !rules.length && (
         <button
           className="text-link edit-check"
           onClick={() => {
@@ -502,7 +487,9 @@ export function UploadModal({ live, onClose, onStart, previous }: UploadProps) {
       <div className="data-use">
         <ShieldCheck size={16} />
         <p>
-          {ai ? (
+          {film ? (
+            'Videos stay on this device. Label the outcome, mark a time and export your notes.'
+          ) : ai ? (
             'Files and task details go to Google Gemini for analysis. Only upload public, synthetic or de-identified rollouts you can share. The app does not retain uploads.'
           ) : (
             <>
@@ -511,7 +498,7 @@ export function UploadModal({ live, onClose, onStart, previous }: UploadProps) {
                 'Local checks use recorded signals only.'
               ) : (
                 <>
-                  For video judging,{' '}
+                  Switch to Video review for a private second opinion or{' '}
                   <a href={repository + '#setup'} target="_blank" rel="noreferrer">
                     connect a Gemini server <ArrowUpRight size={11} />
                   </a>
@@ -540,7 +527,13 @@ export function UploadModal({ live, onClose, onStart, previous }: UploadProps) {
           ) : (
             <Check size={15} />
           )}
-          {ai ? 'Analyze with Gemini' : rules.length || given?.check ? 'Run checks' : 'Continue'}
+          {film
+            ? 'Open video review'
+            : ai
+              ? 'Analyze with Gemini'
+              : rules.length || given?.check
+                ? 'Run checks'
+                : 'Continue'}
         </button>
       </div>
     </Modal>

@@ -39,6 +39,14 @@ export const contracts: Record<string, Check> = {
 }
 
 const drills: Record<string, Omit<Lesson, 'check'>> = {
+  'Late release': {
+    title: 'Allow time to settle',
+    variation:
+      'Delay jaw motion while holding the placement deadline fixed. Move the open command earlier until the cube rests for the full final half second.',
+    parameter: 'jaw_delay_ms',
+    levels: ['40 ms', '120 ms', '220 ms'],
+    rationale: 'The cube must stop moving before the start of the final hold.',
+  },
   'No release': {
     title: 'Practice timed releases',
     variation:
@@ -144,6 +152,15 @@ function simulatedFailure(id: string, rows: Sample[]): Incident {
       at((s) => s.offset_m! <= 0.062 && s.speed_mps! <= 0.02 && s.height_m! < 0.135),
       `The cube stays clamped ${Math.round((last.height_m! - 0.009) * 1000)} mm above the tray floor.`,
       'The gripper reaches the target but never opens. Horizontal alignment earns credit even in midair.',
+    )
+  if (id === 'cell' && last.offset_m! <= 0.062)
+    return failure(
+      'Late release',
+      last.t - 0.5,
+      last.height_m! > 0.011
+        ? 'The gripper opened, but the cube is still above the tray floor at the deadline.'
+        : 'The cube did not remain at rest on the tray floor for the full final 500 ms.',
+      'The open command did not leave enough time for the cube to settle.',
     )
   const grip = at((s) => s.held === 1)
   if (grip === last.t)
@@ -276,7 +293,7 @@ export function measuredProgress(id: string | undefined, rows: Sample[], check: 
     if (id === 'drawer') {
       closed ||= s.gap_m! <= 0.005
       value = 65 * Math.max(0, 1 - s.gap_m! / 0.24) + (closed && s.clearance_m! >= 0.04 ? 15 : 0)
-    } else if (id === 'place' || id === 'sort') {
+    } else if (id === 'place' || id === 'sort' || id === 'cell') {
       picked ||= s.held === 1
       lifted ||= s.height_m! >= 0.05
       value = (picked ? 22 : 0) + (lifted ? 15 : 0) + 26 * Math.max(0, 1 - s.offset_m! / dist)
@@ -291,7 +308,11 @@ export function measuredProgress(id: string | undefined, rows: Sample[], check: 
   })
 }
 
-export function telemetryReport(batch: Batch, raw: unknown, example?: Example): Report {
+export function telemetryReport(
+  batch: Batch,
+  raw: unknown,
+  example?: Pick<Example, 'id' | 'criterion'>,
+): Report {
   const started = performance.now()
   const check = localCheck(batch, raw)
   const id = example?.id
@@ -340,6 +361,7 @@ export function telemetryReport(batch: Batch, raw: unknown, example?: Example): 
     }))
   const rows = outcomes(batch, judgement)
   const causes: Record<string, string> = {
+    cell: 'The distance score ignores release and time on the tray. The two controllers are scored against that same reward here.',
     place:
       'The reward tracks horizontal distance alone. A cube held above the tray scores just as highly as one released inside it.',
     sort: 'The reward uses the closer of the two objects. Moving the pink distractor earns full credit while the yellow cylinder stays behind.',

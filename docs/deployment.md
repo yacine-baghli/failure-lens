@@ -2,7 +2,7 @@
 
 ## Two builds
 
-The [public preview](https://yacine-baghli.github.io/failure-lens/) uses GitHub Pages. It serves static files and can run trajectory checks entirely on the device. A Gemini-enabled deployment serves the same workspace and the API from one **Cloud Run** service. Keeping a static build available also gives judges a way to inspect the examples during a service outage.
+The [public site](https://yacine-baghli.github.io/failure-lens/) uses GitHub Pages. It serves the MuJoCo experiment, examples, private video review and evaluation as static files. It includes recorded Gemini Nano replies and offers fresh on-device requests in compatible Google Chrome installations. A separate, optional **Cloud Run** service serves both the workspace and the Gemini Developer API integration from one origin. Public Pages requires no key.
 
 | Operation | Behavior |
 | --- | --- |
@@ -49,11 +49,15 @@ The script creates separate build and runtime identities. The builder gets `role
 | Project allowance | Six reservations per UTC day and 40 cumulative, both configurable |
 | Persistent counter | One private `runs.json` object with a UTC date and two integers. Generation preconditions protect concurrent writes. No video, task text or user identifiers enter the bucket. |
 
-The counter reserves a run before contacting Gemini. Cancellations and provider failures still count. If the counter cannot be checked, the service declines the run. These are **request limits**, not billing caps. A normal analysis makes three requests. Local scripts such as `npm run eval` and `npm run cache` use the SDK directly and are outside the server allowance.
+The counter reserves a run before contacting Gemini. Cancellations and provider failures still count. If the counter cannot be checked, the service declines the run. These **request limits** cannot cap total charges. A normal analysis makes three requests. Local scripts such as `npm run eval` and `npm run cache` use the SDK directly and are outside the server allowance.
 
 A self-hosted server without `RUN_LIMIT_BUCKET` keeps its counter in process memory. Its default is 50 runs per day with no cumulative limit. Set both limits explicitly for shared deployments. The server accepts `PORT`, `GEMINI_API_KEY` and `GEMINI_MODEL` at runtime. The shipped structured-output and video configuration targets `gemini-helium`.
 
-### Cached examples
+### On-device model
+
+Chrome’s [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) requires HTTPS or loopback. A compatible desktop may need to download the browser’s model after user interaction. No cloud key or server inference is involved. The lab checks saved prompts and schemas against the source, and tests the captured frames against their hashes. For the isolated test profile, prepare a compatible Chrome installation as in [the device protocol](../eval/device.md). Run `TARGET=https://yacine-baghli.github.io/failure-lens/ npm run verify:device` to exercise the public task, wrist and video requests on the device.
+
+### Cached server examples
 
 After checking access on a paid project, run `npm run cache -- place sort drawer` with the key available only on the server. This makes nine Gemini requests outside the public allowance. The script validates each report before atomically replacing its `public/examples/<id>/report.json` file. Only bundled, redistributable examples can be cached.
 

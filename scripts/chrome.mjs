@@ -10,9 +10,10 @@ mkdirSync(dir, { recursive: true })
 const options = process.env.CHROME_PATH
   ? { executablePath: resolve(process.env.CHROME_PATH) }
   : { channel: 'chrome' }
-export async function browser() {
+export async function browser(view = {}) {
   return await chromium.launchPersistentContext(profile, {
     ...options,
+    ...view,
     headless: true,
     env: { ...process.env, HOME: dir, CFFIXED_USER_HOME: dir },
     // Playwright's pinned Chromium defaults disable OptimizationHints (also disables Nano).

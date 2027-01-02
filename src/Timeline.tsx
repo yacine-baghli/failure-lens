@@ -50,7 +50,7 @@ export function Timeline({
       ? replayCurve(row.trace, check).map((reward, i) => [row.trace[i].t, reward])
       : []
     const lines = [
-      { name: 'Reward', color: '#6450eb', points: collected },
+      { name: 'Reward', color: '#1266bf', points: collected },
       patched
         ? { name: 'Revised reward', color: '#069e85', points: fixed }
         : { name: 'Task progress', color: '#079b83', points: progress },
@@ -159,8 +159,8 @@ export function Timeline({
         <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden>
           <defs>
             <linearGradient id="reward-fill" x1="0" x2="0" y1="0" y2="1">
-              <stop stopColor="#6b55f2" stopOpacity=".095" />
-              <stop offset="1" stopColor="#6b55f2" stopOpacity=".005" />
+              <stop stopColor="#1e6ebc" stopOpacity=".095" />
+              <stop offset="1" stopColor="#1e6ebc" stopOpacity=".005" />
             </linearGradient>
           </defs>
           {[0, 0.5, 1].map((d) => (
