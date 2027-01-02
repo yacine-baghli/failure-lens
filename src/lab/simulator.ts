@@ -91,8 +91,11 @@ function extents(w: number, x: number, y: number, z: number) {
 export function createCell(mj: MainModule) {
   const model = mj.MjModel.from_xml_string(mjcf)
   const data = new mj.MjData(model)
-  function simulate(command: Action, delay: number, seed: number, record = true): Trial {
+  function simulate(command: Action, delay: number, seed: number, record = true, shortfall = 0): Trial {
     const env = perturbations(seed)
+    // A calibration error can stop the arm short of the tray in the repair exercise.
+    // The tray itself, the objective and the physical referee stay in world coordinates.
+    const reach = X - START - shortfall
     const release =
       command === null
         ? Infinity
@@ -111,8 +114,8 @@ export function createCell(mj: MainModule) {
     for (let tick = 0; tick <= end; tick++) {
       const t = tick / HZ
       const u = sat((t - 0.2) / env.travel)
-      const tx = START + (X - START) * ease(u)
-      const vx = ((X - START) * 30 * u * u * (1 - u) * (1 - u)) / env.travel
+      const tx = START + reach * ease(u)
+      const vx = (reach * 30 * u * u * (1 - u) * (1 - u)) / env.travel
       const elapsed = (tick - release) / HZ
       const opening = SIDE + 0.058 * smooth(elapsed / 0.083)
       const tz = CARRY_Z + 0.078 * smooth((elapsed - 0.05) / 0.36)
