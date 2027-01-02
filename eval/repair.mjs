@@ -5,9 +5,12 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { bundle, serve, browser, start, metadata } from '../scripts/chrome.mjs'
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
-const root = resolve(process.env.REPAIR_DIR || '.work/repair/session')
+const feedback = process.argv.includes('--feedback')
+const root = resolve(process.env.REPAIR_DIR || '.work/repair/session', feedback ? 'feedback' : '.')
 mkdirSync(root, { recursive: true })
-const requests = JSON.parse(readFileSync('.work/repair/requests.json', 'utf8'))
+const requests = JSON.parse(
+  readFileSync(feedback ? '.work/repair/revisions.json' : '.work/repair/requests.json', 'utf8'),
+)
 const code = await bundle('src/device/client.ts')
 const files = {
   '/': [

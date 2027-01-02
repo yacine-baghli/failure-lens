@@ -31,3 +31,9 @@ npm run score:repair
 ```
 
 Use `CHROME_PATH` to select the executable. The preparation step writes `.work/repair/board.json` and `requests.json`. Captures stay in `.work/repair/session` unless `REPAIR_DIR` is set. Choose a new directory for another run. The scoring script verifies file hashes, prompts and model metadata. Its explicit `--publish` option writes a collection under `public/repair`. Numerical outputs can vary across model versions, runs and renderers.
+
+## Exploratory second request
+
+After seeing the first errors, we added a separate follow-up. For every rejected suggestion we repeat that question with the sensor and time window of the initial choice, reporting that both traces passed that condition. The model sees no proposed alternative. Keep the original results unchanged. Score the first follow-up, whether it works or fails. The public UI can request the same kind of correction for a fresh answer.
+
+Run `npm run score:repair -- --publish`, `npx tsx eval/revise.ts`, `npm run eval:repair -- --feedback` and `npx tsx eval/revise.ts --publish` in order after collecting the original study. Follow-ups have their own output file. This is an exploratory analysis planned after the initial requests began.
