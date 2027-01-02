@@ -1,39 +1,44 @@
 # A perfect failure
 
-[Watch with chapters](https://yacine-baghli.github.io/failure-lens/#demo) · [1080p MP4](https://yacine-baghli.github.io/failure-lens/demo.mp4) · [English captions](https://yacine-baghli.github.io/failure-lens/demo.vtt) · [Script](../demo/story.json) · [16:9 cover](cover.jpg) · [Link preview](../public/preview.jpg)
+[Watch with chapters](https://yacine-baghli.github.io/failure-lens/#demo) · [Subtitled MP4, 1080p](https://yacine-baghli.github.io/failure-lens/demo.mp4) · [English SRT](https://yacine-baghli.github.io/failure-lens/demo.srt) · [English WebVTT](https://yacine-baghli.github.io/failure-lens/demo.vtt) · [Script](../demo/story.json) · [16:9 cover](cover.jpg) · [Link preview](../public/preview.jpg)
 
-The **118-second film** follows a single task. A robot has to put a cube in a tray. Its first reward lets it win without opening its hand. Change the reward and the timing changes. Then a slower gripper breaks it again.
+Imagine relying on a robot for a drink of water. A reward for bringing the cup close can give it full credit while you’re still waiting for it to let go.
 
-[![Failure Lens, a reward of 1.000 with a cube still 103 mm in the air](cover.jpg)](https://yacine-baghli.github.io/failure-lens/#demo)
+The **119-second film** opens with that handoff. Ten seconds in, we run the same kind of test in simulation with a cube and a tray. Changing the reward changes when the hand opens. A slower gripper breaks the fix.
+
+[![A robot holds an orange cup above a saucer in the opening scene](opening.webp)](https://yacine-baghli.github.io/failure-lens/#demo)
 
 ## Shot list
 
 | Time | Picture | What the audience learns |
 | --- | --- | --- |
-| 00:00–00:07 | Move from the complete arm to its closed jaws. Mark the 103 mm gap. | Controller A gets 1.000 on all 48 tests. Zero placements. |
-| 00:07–00:14 | Play both controllers in the browser. | Both follow one path and choose when to open. Gemini helped translate B’s instructions. |
-| 00:14–00:21 | Inspect the two traces. Open the reward audit. | Centering over the tray satisfies the distance reward. |
-| 00:21–00:25 | Click **Open over tray**. | What if we also require the jaws to open? |
-| 00:25–00:29 | Count down the last milliseconds in slow motion. | The cube is still 34 mm above the tray floor at the deadline. B averages 0.999. |
-| 00:29–00:35 | Align the last six seconds of two real RoboArena wrist videos. | Which gripper releases the cup? |
-| 00:35–00:43 | Freeze the final frames. Reveal two Stanford HELM scores, then the human-verified grades. | Both Gemini 3 Preview models gave both attempts 5/5. People scored A a near miss. |
-| 00:43–00:49 | Replay the answers to five requests about the same unmarked frame B. | Gemini Nano changed its answer about the open jaws. |
-| 00:49–00:55 | Run Chrome’s local model on a precise task description. | The model extracts limits. Code checks them against measurements. |
-| 00:55–01:00 | Switch to a saved 100 ms specification. | A vibration and a late release slip through. |
-| 01:00–01:04 | Restore 500 ms and click **Train B**. | All 14 recorded outcomes match. |
-| 01:04–01:12 | Follow the moving gripper. Show release, first contact and rest. | B releases at 733 ms in trial 01. Momentum carries the cube into the tray. |
-| 01:12–01:14 | Return to the 48 marks below B. | All 48 held-out placements pass. |
-| 01:14–01:19 | Add 180 ms of jaw delay. Keep the commands fixed. | Only 16 of the same 48 pass. |
-| 01:19–01:22 | Zoom into the rest measurement. | Trial 01 gets 492 ms at rest. It needed 500. |
-| 01:22–01:28 | Click **Retrain at 220 ms**. | The controller shifts its command from 700 to 550 ms. |
-| 01:28–01:30 | Show the new pair and the results strip. | All 48 new tests pass. |
-| 01:30–01:36 | Open the repair challenge. Apply Gemini’s height check. | Paid failures fall from 191 to 11. |
-| 01:36–01:42 | Compare two nearly identical final images. Send the failed position check back. | A difference of 12 mm is well inside the 62 mm limit. |
-| 01:42–01:48 | Plot the first 100 ms of the required hold. Apply the speed revision. | The cube is still moving. All 11 remaining misses lose credit, and 79 placements keep it. |
-| 01:48–01:53 | Download the Python tests. Show the actual local output. | All 672 simulated cases match the independent referee. |
-| 01:53–01:58 | Pull back from the released cube. Hold the URL and QR code. | Try the experiment. |
+| 00:00–00:10 | Bring a cup toward a saucer, then cut close to the fingers still gripping it. | The robot can earn full credit while the person still waits for a drink. |
+| 00:10–00:17 | Move from the complete arm to its closed jaws. Mark the 103 mm gap. | Controller A gets 1.000 on all 48 tests. Zero placements. |
+| 00:17–00:22 | Play both controllers in the browser. | Both follow one path and choose when to open. Gemini helped write B’s reward. |
+| 00:22–00:26 | Inspect the two traces. Open the reward audit. | Centering over the tray satisfies the distance reward. |
+| 00:26–00:30 | Click **Open over tray**. | What if we also require the jaws to open? |
+| 00:30–00:34 | Count down the last milliseconds in slow motion. | The cube is still 34 mm above the tray floor at the deadline. B averages 0.999. |
+| 00:34–00:40 | Align the last six seconds of two real RoboArena wrist videos. | Which gripper releases the cup? |
+| 00:40–00:46 | Freeze the final frames. Reveal two Stanford HELM scores, then the human-verified grades. | Both Gemini 3 Preview models gave both attempts 5/5. People scored A a near miss. |
+| 00:46–00:52 | Replay the answers to five requests about the same unmarked frame B. | Gemini Nano changed its answer about the open jaws. |
+| 00:52–00:57 | Run Chrome’s local model on a precise task description. | The model extracts limits. Code checks them against measurements. |
+| 00:57–01:02 | Switch to a saved 100 ms specification. | A vibration and a late release slip through. |
+| 01:02–01:06 | Restore 500 ms and click **Train B**. | All 14 recorded outcomes match. |
+| 01:06–01:14 | Follow the moving gripper. Show release, first contact and rest. | B releases at 733 ms in trial 01. Momentum carries the cube into the tray. |
+| 01:14–01:16 | Return to the 48 marks below B. | All 48 held-out placements pass. |
+| 01:16–01:21 | Add 180 ms of jaw delay. Keep the commands fixed. | Only 16 of the same 48 pass. |
+| 01:21–01:24 | Zoom into the rest measurement. | Trial 01 gets 492 ms at rest. It needed 500. |
+| 01:24–01:29 | Click **Retrain at 220 ms**. | The controller shifts its command from 700 to 550 ms. |
+| 01:29–01:32 | Show the new pair and the results strip. | All 48 new tests pass. |
+| 01:32–01:38 | Open the repair challenge. Apply Gemini’s height check. | Paid failures fall from 191 to 11. |
+| 01:38–01:44 | Compare two nearly identical final images. Send the failed position check back. | A difference of 12 mm is well inside the 62 mm limit. |
+| 01:44–01:49 | Plot the first 100 ms of the required hold. Apply the speed revision. | The cube is still moving. All 11 remaining misses lose credit, and 79 placements keep it. |
+| 01:49–01:54 | Download the Python tests. Show the actual local output. | All 672 simulated cases match the independent referee. |
+| 01:54–01:59 | Pull back from the released cube. Hold the URL and QR code. | Try the experiment. |
 
 ## Production notes
+
+The [opening illustration](../demo/handoff.py) follows the closed gripper’s path with a mug and a saucer. The handoff is hypothetical. Only the cube trials count toward the placement results. Shot times above are rounded to the nearest second.
 
 The repair sequence uses the first saved run with sensor logs, including the incorrect answer. We recorded the follow-up separately after seeing the rejection. In the [full study](../eval/repair.md), only one of the five initial runs with logs reached zero without feedback. The moving chart uses the first 13 samples of the required hold at 120 Hz. The 21 ms shortfall comes from the 240 Hz contact referee. The 672 attempts form a designed challenge. The 48-pair tests earlier in the film use different seeds.
 
@@ -41,7 +46,7 @@ The camera moves and slow-motion shots use an original [Blender scene](../demo/c
 
 The wrist clips come from Lee et al., RoboReward, CC BY 4.0. The grades come from the dataset and Stanford CRFM HELM. The Nano answers are from a [separate run](../eval/device.md). We selected this pair to demonstrate an error after inspecting published results. The robot responded to the original operator, outside this project. See [sources and modifications](third-party.md).
 
-The English narration uses Kokoro’s synthetic voice `af_heart`. The [original soundtrack](../demo/sound.py) synthesizes the motor, release, impacts and music from tones and filtered noise. The field clips are muted. We mixed at 48 kHz and normalized to a target of −16 LUFS. The page provides WebVTT captions, chapter navigation and the complete transcript.
+The English narration uses Kokoro’s synthetic voice `af_heart`. The [original soundtrack](../demo/sound.py) synthesizes the motor, release, impacts and music from tones and filtered noise. The field clips are muted. We mixed at 48 kHz and normalized to a target of −16 LUFS. The [subtitle timings](../demo/subtitles.py) follow the spoken phrases, with counts and measurements written as numerals. The MP4 download includes visible subtitles. The web player uses a clean picture with switchable English WebVTT enabled on the first play, ten chapters and a transcript. The SRT and WebVTT use the same 47 cues.
 
 ## Live demo in one minute
 
@@ -63,7 +68,7 @@ If asked what the robot actually learns, show **Why did it choose this timing?**
 
 After `npm ci`, use `npm run offline` to package the app with its media and saved answers. Extract `artifacts/Failure-Lens-offline.zip` and double-click `Open Failure Lens.command` on macOS or run `python3 -I serve.py` in that folder. Windows can use `py -3 -I serve.py`. The launcher needs Python 3.9 or newer and a browser. It binds to the local computer only. Keep the terminal open during the demo and press Ctrl+C to stop it.
 
-The same folder includes the complete film in `web/demo.mp4`. If the computer has no Python installation, play that file directly. For a fresh on-device request offline, prepare a supported Chrome desktop with Gemini Nano already installed.
+The same folder includes the complete subtitled film in `web/demo.mp4`. If the computer has no Python installation, play that file directly. For a fresh on-device request offline, prepare a supported Chrome desktop with Gemini Nano already installed.
 
 ## Rebuild the film
 
@@ -91,12 +96,13 @@ node demo/capture.mjs --motion --refresh
 node demo/capture.mjs --model
 npx tsx scripts/demo-export.ts
 .venv/bin/python demo/cell.py all --width 1920 --samples 40
+.venv/bin/python demo/handoff.py
 "$voice" demo/sound.py
 "$voice" demo/render.py --cover
 "$voice" demo/render.py --review
 ```
 
-Review `.work/demo/contact/pass-*.jpg` and the local response in `.work/demo/screen/live.json`. A different model response, voice duration, font or UI layout may require new camera positions and timing. The exporter verifies the downloaded rewards and test suites against locally generated Python before running the 14-case and 672-case tests. Cycles caches frames under `.work/cinema` and skips existing frames. Use an empty cache after a scene change. Pass `--cpu` if needed. A full-resolution edit requires all 581 film renders including the cover. The five paired challenge images are included in the repository.
+Review `.work/demo/contact/pass-*.jpg` and the local response in `.work/demo/screen/live.json`. A different model response, voice duration, font or UI layout may require new camera positions and timing. The exporter verifies the downloaded rewards and test suites against locally generated Python before running the 14-case and 672-case tests. Cycles caches frames under `.work/cinema` and skips existing frames. Use an empty cache after a scene change. Pass `--cpu` if needed. The opening adds 240 frames to the 581 Blender renders used for the main experiment and cover. The five paired challenge images are included in the repository.
 
 ```sh
 "$voice" demo/render.py
@@ -104,8 +110,19 @@ Review `.work/demo/contact/pass-*.jpg` and the local response in `.work/demo/scr
 npm run build
 ```
 
-The [media checks](../demo/check.py) verify 2,827 frames at 24 fps, 1920 × 1080 H.264, AAC stereo, caption text and timing, QR decoding at two sizes and integrated audio levels. Exact pixels and synthesis timing can vary by platform.
+The [media checks](../demo/check.py) verify both 2,856-frame copies at 24 fps, 1920 × 1080 H.264, AAC stereo, caption text and timing, QR decoding at two sizes and integrated audio levels. They also compare the letters in every subtitled frame against the expected line, and check that the web player copy has no duplicate subtitles. Exact pixels and synthesis timing can vary by platform.
+
+### Extended cut
+
+To keep the original narration and timing after the new opening, run these commands after building the short film. This cut is 2:07.79 long and stays out of the two-minute submission package. Its 51 cues and the subtitled MP4 are in `.work/demo/extended/`.
+
+```sh
+"$voice" demo/voice.py --extended
+"$voice" demo/sound.py --extended
+"$voice" demo/render.py --extended
+"$voice" demo/check.py --extended
+```
 
 ## Assemble a local preview
 
-Run `python3 scripts/entry.py` to build `artifacts/Failure-Lens-preview.zip`. It includes the English MP4, WebVTT and SRT captions, cover, screenshot, link preview, plain-text entry fields, shot list, evaluation and disclosures. It checks caption timing, pitch length, write-up length and archive contents locally. Packaging makes no submission.
+Run `python3 scripts/entry.py` to build `artifacts/Failure-Lens-preview.zip`. It includes the English MP4 with visible subtitles, WebVTT and SRT files, cover, opening still, screenshots, link preview, plain-text entry fields, shot list, evaluation and disclosures. It checks caption timing, pitch length, write-up length and archive contents locally. Packaging makes no submission.

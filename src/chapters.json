@@ -1,47 +1,52 @@
 [
   {
-    "title": "A perfect failure",
+    "title": "A drink of water",
     "start": 0.0,
+    "text": "Imagine you rely on a robot to bring you water. If we reward it for getting the cup close, it may never learn to let go."
+  },
+  {
+    "title": "A perfect failure",
+    "start": 10.0,
     "text": "This robot got a perfect score forty-eight times. It never put the cube down."
   },
   {
     "title": "The reward loophole",
-    "start": 7.0,
-    "text": "In Failure Lens, two controllers learn when to open the gripper. Gemini helped write the reward on the right. Look at the left one. Its reward measures horizontal distance. Holding the cube directly above the tray pays in full. Easy fix, right? Only pay if the fingers open. It waits until the last instant. The cube’s still falling."
+    "start": 17.0,
+    "text": "Failure Lens trains two controllers. Gemini helped write the rule on the right. On the left, we measure horizontal distance. Hovering is enough. Easy fix, right? Only pay if the fingers open. It waits until the last instant. The cube’s still falling."
   },
   {
     "title": "A real near miss",
-    "start": 29.0417,
-    "text": "Could a video judge do better? Watch these two real attempts. Which gripper releases the cup? In a Stanford benchmark, two Gemini models gave both attempts full marks. Human reviewers caught the near miss on the left. I showed Gemini Nano the same frame five times. Four times, it said closed."
+    "start": 34.25,
+    "text": "Could a video judge do better? Watch these two real attempts. Which gripper releases the cup? Two Gemini models gave both full marks. Human reviewers caught the near miss on the left. I showed Gemini Nano this frame five times. Four times, it said closed."
   },
   {
     "title": "A rule you can test",
-    "start": 48.875,
-    "text": "So I gave it a different job. Turn my instructions into checks I can run against the robot’s measurements. A tenth of a second at rest? Two recorded failures slip through. Half a second matches all fourteen labels. Let’s train on that."
+    "start": 51.6667,
+    "text": "So I asked it to turn my instructions into tests I could run on the sensor data. A tenth of a second at rest? Two recorded failures slip through. Half a second matches all fourteen labels. Let’s train on that."
   },
   {
     "title": "Learning to let go",
-    "start": 64.3333,
+    "start": 66.0417,
     "text": "Look where it lets go. The arm’s still moving. Momentum carries the cube into the tray. Forty-eight placements out of forty-eight."
   },
   {
     "title": "A slower gripper",
-    "start": 74.4167,
+    "start": 76.125,
     "text": "Slow the gripper by a hundred and eighty milliseconds. Only sixteen pass. This one missed the deadline by eight milliseconds. Retrain with the delay. It sends the command a hundred and fifty milliseconds earlier. All forty-eight fresh trials pass."
   },
   {
     "title": "A second try for Gemini",
-    "start": 89.9583,
+    "start": 91.6667,
     "text": "Can Gemini fix the reward? Checking height cuts a hundred and ninety-one false wins to eleven. These look identical. Gemini blames position. Both cubes pass, so I send that back. One cube’s still moving. A speed check catches all eleven and keeps every placement."
   },
   {
     "title": "Take the test with you",
-    "start": 107.7083,
-    "text": "Download the reward and its Python tests. Try them on your own robot logs."
+    "start": 109.4167,
+    "text": "Download the reward and its Python tests. Run them on your own logs."
   },
   {
     "title": "Failure Lens",
-    "start": 112.7917,
+    "start": 114.0,
     "text": "Find the shortcut before you train it into a real robot."
   }
 ]

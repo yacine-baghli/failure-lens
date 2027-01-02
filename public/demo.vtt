@@ -1,147 +1,142 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:03.958
-This robot got a perfect
-score forty-eight times.
+00:00:00.000 --> 00:00:04.250
+Imagine you rely on a robot to bring you water.
 
-00:00:03.958 --> 00:00:07.000
+00:00:04.250 --> 00:00:07.167
+If we reward it for getting the cup close,
+
+00:00:07.167 --> 00:00:10.000
+it may never learn to let go.
+
+00:00:10.250 --> 00:00:14.125
+This robot got a perfect score 48 times.
+
+00:00:14.125 --> 00:00:17.000
 It never put the cube down.
 
-00:00:07.000 --> 00:00:10.875
-In Failure Lens, two controllers
-learn when to open the gripper.
+00:00:17.000 --> 00:00:19.500
+Failure Lens trains two controllers.
 
-00:00:10.875 --> 00:00:13.667
-Gemini helped write the
-reward on the right.
+00:00:19.500 --> 00:00:22.000
+Gemini helped write the rule on the right.
 
-00:00:13.667 --> 00:00:15.000
-Look at the left one.
+00:00:22.000 --> 00:00:24.708
+On the left, we measure horizontal distance.
 
-00:00:15.000 --> 00:00:17.833
-Its reward measures horizontal distance.
+00:00:24.708 --> 00:00:26.417
+Hovering is enough.
 
-00:00:17.833 --> 00:00:21.208
-Holding the cube directly
-above the tray pays in full.
-
-00:00:21.208 --> 00:00:22.583
+00:00:26.417 --> 00:00:27.792
 Easy fix, right?
 
-00:00:22.583 --> 00:00:24.542
+00:00:27.792 --> 00:00:29.750
 Only pay if the fingers open.
 
-00:00:24.542 --> 00:00:26.625
+00:00:29.750 --> 00:00:31.833
 It waits until the last instant.
 
-00:00:26.625 --> 00:00:29.042
+00:00:31.833 --> 00:00:34.250
 The cube’s still falling.
 
-00:00:29.042 --> 00:00:30.792
+00:00:34.250 --> 00:00:36.000
 Could a video judge do better?
 
-00:00:30.792 --> 00:00:32.792
+00:00:36.000 --> 00:00:38.000
 Watch these two real attempts.
 
-00:00:32.792 --> 00:00:35.042
+00:00:38.000 --> 00:00:40.250
 Which gripper releases the cup?
 
-00:00:35.042 --> 00:00:39.958
-In a Stanford benchmark, two Gemini
-models gave both attempts full marks.
+00:00:40.250 --> 00:00:43.125
+Two Gemini models gave both full marks.
 
-00:00:39.958 --> 00:00:42.833
-Human reviewers caught
-the near miss on the left.
+00:00:43.125 --> 00:00:46.333
+Human reviewers caught the near miss on the left.
 
-00:00:42.833 --> 00:00:46.042
-I showed Gemini Nano the
-same frame five times.
+00:00:46.333 --> 00:00:49.292
+I showed Gemini Nano this frame five times.
 
-00:00:46.042 --> 00:00:48.875
+00:00:49.292 --> 00:00:51.667
 Four times, it said closed.
 
-00:00:48.875 --> 00:00:50.792
-So I gave it a different job.
+00:00:51.667 --> 00:00:54.750
+So I asked it to turn my instructions into tests
 
-00:00:50.792 --> 00:00:55.333
-Turn my instructions into checks I can
-run against the robot’s measurements.
+00:00:54.750 --> 00:00:57.042
+I could run on the sensor data.
 
-00:00:55.333 --> 00:00:57.167
+00:00:57.042 --> 00:00:58.875
 A tenth of a second at rest?
 
-00:00:57.167 --> 00:00:59.833
+00:00:58.875 --> 00:01:01.542
 Two recorded failures slip through.
 
-00:00:59.833 --> 00:01:02.500
-Half a second matches all fourteen labels.
+00:01:01.542 --> 00:01:04.208
+Half a second matches all 14 labels.
 
-00:01:02.500 --> 00:01:04.333
+00:01:04.208 --> 00:01:06.042
 Let’s train on that.
 
-00:01:04.333 --> 00:01:06.583
+00:01:06.917 --> 00:01:08.292
 Look where it lets go.
 
-00:01:06.583 --> 00:01:08.042
+00:01:08.292 --> 00:01:09.750
 The arm’s still moving.
 
-00:01:08.042 --> 00:01:12.000
+00:01:09.750 --> 00:01:12.583
 Momentum carries the cube into the tray.
 
-00:01:12.000 --> 00:01:14.417
-Forty-eight placements out of forty-eight.
+00:01:13.708 --> 00:01:16.125
+48 placements out of 48.
 
-00:01:14.417 --> 00:01:17.208
-Slow the gripper by a hundred
-and eighty milliseconds.
+00:01:16.125 --> 00:01:18.917
+Slow the gripper by 180 milliseconds.
 
-00:01:17.208 --> 00:01:19.292
-Only sixteen pass.
+00:01:18.917 --> 00:01:21.000
+Only 16 pass.
 
-00:01:19.292 --> 00:01:22.208
-This one missed the deadline
-by eight milliseconds.
+00:01:21.000 --> 00:01:23.917
+This one missed the deadline by 8 milliseconds.
 
-00:01:22.208 --> 00:01:24.042
+00:01:23.917 --> 00:01:25.750
 Retrain with the delay.
 
-00:01:24.042 --> 00:01:27.542
-It sends the command a hundred
-and fifty milliseconds earlier.
+00:01:25.750 --> 00:01:29.250
+It sends the command 150 milliseconds earlier.
 
-00:01:27.542 --> 00:01:29.958
-All forty-eight fresh trials pass.
+00:01:29.250 --> 00:01:31.667
+All 48 fresh trials pass.
 
-00:01:29.958 --> 00:01:31.958
+00:01:31.667 --> 00:01:33.667
 Can Gemini fix the reward?
 
-00:01:31.958 --> 00:01:36.125
-Checking height cuts a hundred and
-ninety-one false wins to eleven.
+00:01:33.667 --> 00:01:37.833
+Checking height cuts 191 false wins to 11.
 
-00:01:36.125 --> 00:01:37.542
+00:01:37.833 --> 00:01:39.250
 These look identical.
 
-00:01:37.542 --> 00:01:39.458
+00:01:39.250 --> 00:01:41.167
 Gemini blames position.
 
-00:01:39.458 --> 00:01:42.167
+00:01:41.167 --> 00:01:43.875
 Both cubes pass, so I send that back.
 
-00:01:42.167 --> 00:01:43.875
+00:01:43.875 --> 00:01:45.625
 One cube’s still moving.
 
-00:01:43.875 --> 00:01:47.708
-A speed check catches all eleven
+00:01:45.625 --> 00:01:47.542
+A speed check catches all 11
+
+00:01:47.542 --> 00:01:49.417
 and keeps every placement.
 
-00:01:47.708 --> 00:01:50.417
+00:01:49.417 --> 00:01:52.000
 Download the reward and its Python tests.
 
-00:01:50.417 --> 00:01:52.792
-Try them on your own robot logs.
+00:01:52.000 --> 00:01:54.000
+Run them on your own logs.
 
-00:01:52.792 --> 00:01:57.792
-Find the shortcut before you
-train it into a real robot.
+00:01:54.000 --> 00:01:59.000
+Find the shortcut before you train it into a real robot.

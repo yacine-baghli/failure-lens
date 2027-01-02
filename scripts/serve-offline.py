@@ -10,7 +10,8 @@ WEB = Path(__file__).resolve().parent / "web"
 TYPES = {
     ".css": "text/css", ".html": "text/html", ".js": "text/javascript",
     ".json": "application/json", ".wasm": "application/wasm",
-    ".mp4": "video/mp4", ".vtt": "text/vtt", ".glb": "model/gltf-binary",
+    ".mp4": "video/mp4", ".vtt": "text/vtt", ".srt": "application/x-subrip",
+    ".glb": "model/gltf-binary",
     ".svg": "image/svg+xml", ".webp": "image/webp", ".jpg": "image/jpeg",
     ".woff2": "font/woff2", ".txt": "text/plain",
 }

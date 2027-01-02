@@ -2,7 +2,7 @@
 
 **The robot scored 100% on 48 attempts. It never let go.**
 
-[Run the experiment](https://yacine-baghli.github.io/failure-lens/) · [Try the repair challenge](https://yacine-baghli.github.io/failure-lens/#repair) · [Break the fix](https://yacine-baghli.github.io/failure-lens/#repair/72/lower) · [Watch the 118-second film](https://yacine-baghli.github.io/failure-lens/#demo) · [Judge two real attempts](https://yacine-baghli.github.io/failure-lens/#field) · [Inspect the human-label study](https://yacine-baghli.github.io/failure-lens/#evaluation)
+[Run the experiment](https://yacine-baghli.github.io/failure-lens/) · [Try the repair challenge](https://yacine-baghli.github.io/failure-lens/#repair) · [Break the fix](https://yacine-baghli.github.io/failure-lens/#repair/72/lower) · [Watch the 119-second film](https://yacine-baghli.github.io/failure-lens/#demo) · [Judge two real attempts](https://yacine-baghli.github.io/failure-lens/#field) · [Inspect the human-label study](https://yacine-baghli.github.io/failure-lens/#evaluation)
 
 [![Two grippers over blue trays. Distance alone pays for a hover. The release and settle rule produces 48 successful placements.](docs/workspace.webp)](https://yacine-baghli.github.io/failure-lens/)
 

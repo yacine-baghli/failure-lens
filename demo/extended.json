@@ -1,0 +1,8 @@
+{
+  "lab": "In Failure Lens, two controllers learn when to open the gripper. Gemini helped write the reward on the right.",
+  "inspect": "Look at the left one. Its reward measures horizontal distance. Holding the cube directly above the tray pays in full.",
+  "grades": "In a Stanford benchmark, two Gemini models gave both attempts full marks. Human reviewers caught the near miss on the left.",
+  "uncertain": "I showed Gemini Nano the same frame five times. Four times, it said closed.",
+  "gemini": "So I gave it a different job. Turn my instructions into checks I can run against the robot’s measurements.",
+  "export": "Download the reward and its Python tests. Try them on your own robot logs."
+}

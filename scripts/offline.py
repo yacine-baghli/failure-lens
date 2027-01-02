@@ -31,6 +31,8 @@ A one-minute run
 5. Click Test lower grip. B earns more and never lets go. Raise the cube
    by one millimeter. Click Require release to restore all 48 placements.
 
+For just the film with English subtitles, open web/demo.mp4 directly.
+The player in the app lets you switch the subtitles on and off.
 The film, captions, saved Gemini replies, sample videos, real wrist footage,
 physics and Python downloads are local. No account or key is needed.
 New Gemini prompts require a compatible Chrome installation with the model
@@ -56,7 +58,8 @@ def main():
             "node", "node_modules/vite/bin/vite.js", "build", "--outDir", str(web)
         ], check=True, env={**os.environ, "VITE_STATIC": "1"}, cwd=ROOT)
         types = run_path(str(ROOT / "scripts/serve-offline.py"))["TYPES"]
-        assert (web / "demo.mp4").is_file() and (web / "index.html").is_file()
+        for required in ("index.html", "demo.mp4", "demo-clean.mp4", "demo.vtt", "demo.srt"):
+            assert (web / required).is_file(), required
         for asset in web.rglob("*"):
             if asset.is_file():
                 assert not asset.is_symlink() and asset.suffix in types, asset.name

@@ -1,13 +1,14 @@
 [
+  ["problem", "A drink of water", "Imagine you rely on a robot to bring you water. If we reward it for getting the cup close, it may never learn to let go."],
   ["hero", "A perfect failure", "This robot got a perfect score forty-eight times. It never put the cube down."],
-  ["lab", "The reward loophole", "In Failure Lens, two controllers learn when to open the gripper. Gemini helped write the reward on the right."],
-  ["inspect", "The reward loophole", "Look at the left one. Its reward measures horizontal distance. Holding the cube directly above the tray pays in full."],
+  ["lab", "The reward loophole", "Failure Lens trains two controllers. Gemini helped write the rule on the right."],
+  ["inspect", "The reward loophole", "On the left, we measure horizontal distance. Hovering is enough."],
   ["naive", "The reward loophole", "Easy fix, right? Only pay if the fingers open."],
   ["air", "The reward loophole", "It waits until the last instant. The cube’s still falling."],
   ["wrist", "A real near miss", "Could a video judge do better? Watch these two real attempts. Which gripper releases the cup?"],
-  ["grades", "A real near miss", "In a Stanford benchmark, two Gemini models gave both attempts full marks. Human reviewers caught the near miss on the left."],
-  ["uncertain", "A real near miss", "I showed Gemini Nano the same frame five times. Four times, it said closed."],
-  ["gemini", "A rule you can test", "So I gave it a different job. Turn my instructions into checks I can run against the robot’s measurements."],
+  ["grades", "A real near miss", "Two Gemini models gave both full marks. Human reviewers caught the near miss on the left."],
+  ["uncertain", "A real near miss", "I showed Gemini Nano this frame five times. Four times, it said closed."],
+  ["gemini", "A rule you can test", "So I asked it to turn my instructions into tests I could run on the sensor data."],
   ["short", "A rule you can test", "A tenth of a second at rest? Two recorded failures slip through."],
   ["fixed", "A rule you can test", "Half a second matches all fourteen labels. Let’s train on that."],
   ["landing", "Learning to let go", "Look where it lets go. The arm’s still moving. Momentum carries the cube into the tray."],
@@ -19,6 +20,6 @@
   ["repair", "A second try for Gemini", "Can Gemini fix the reward? Checking height cuts a hundred and ninety-one false wins to eleven."],
   ["reject", "A second try for Gemini", "These look identical. Gemini blames position. Both cubes pass, so I send that back."],
   ["revise", "A second try for Gemini", "One cube’s still moving. A speed check catches all eleven and keeps every placement."],
-  ["export", "Take the test with you", "Download the reward and its Python tests. Try them on your own robot logs."],
+  ["export", "Take the test with you", "Download the reward and its Python tests. Run them on your own logs."],
   ["outro", "Failure Lens", "Find the shortcut before you train it into a real robot."]
 ]

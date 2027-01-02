@@ -4,9 +4,33 @@ import { base, repository } from './data'
 import chapters from './chapters.json'
 import film from './film.json'
 const length = Math.round(film.frames / film.fps)
+// Keep cached movies and their cue sheets on the same edit.
+const filmFile = (name: string) => base(name) + '?cut=' + film.frames
 
 function clock(seconds: number) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
+}
+
+// On a phone the playback controls push the last subtitle over the QR.
+// Position it between the wordmark and code while the player is narrow.
+function positionLastLine(track: HTMLTrackElement | null) {
+  const player = track?.parentElement
+  if (!track || !player) return
+  const update = () => {
+    const cues = track.track.cues
+    if (!cues?.length) return
+    const last = cues[cues.length - 1] as VTTCue
+    const narrow = player.clientWidth < 600
+    last.snapToLines = !narrow
+    last.line = narrow ? 39 : 'auto'
+  }
+  const observer = new ResizeObserver(update)
+  observer.observe(player)
+  track.addEventListener('load', update)
+  return () => {
+    observer.disconnect()
+    track.removeEventListener('load', update)
+  }
 }
 
 export function Demo({ open }: { open: () => void }) {
@@ -49,17 +73,26 @@ export function Demo({ open }: { open: () => void }) {
               preload="metadata"
               playsInline
               poster={base('demo.webp')}
-              src={base('demo.mp4')}
+              src={filmFile('demo-clean.mp4')}
               controls={started}
               onTimeUpdate={(e) => setPosition(e.currentTarget.currentTime)}
-              onPlay={() => {
+              onPlay={(e) => {
+                const english = e.currentTarget.textTracks[0]
+                if (!started && english) english.mode = 'showing'
                 setStarted(true)
                 setPlaying(true)
               }}
               onPause={() => setPlaying(false)}
               onError={() => setFailed(true)}
             >
-              <track src={base('demo.vtt')} kind="captions" srcLang="en" label="English" />
+              <track
+                ref={positionLastLine}
+                src={filmFile('demo.vtt')}
+                kind="captions"
+                srcLang="en"
+                label="English"
+                default
+              />
             </video>
             {!started && !failed && (
               <button
@@ -87,13 +120,24 @@ export function Demo({ open }: { open: () => void }) {
               {Math.floor(length / 60)} min {length % 60} s · English · 1080p
             </span>
             <div className="text-links">
-              <a href={base('demo.mp4')} download="Failure-Lens.mp4">
+              <a href={filmFile('demo.mp4')} download="Failure-Lens.mp4">
                 <Download size={15} />
-                Video
+                Subtitled MP4
               </a>
-              <a href={base('demo.vtt')} download="Failure-Lens.vtt">
+              <a
+                href={filmFile('demo.srt')}
+                download="Failure-Lens.en.srt"
+                aria-label="English subtitles (SRT)"
+              >
                 <Captions size={17} />
-                Captions
+                SRT
+              </a>
+              <a
+                href={filmFile('demo.vtt')}
+                download="Failure-Lens.en.vtt"
+                aria-label="English subtitles (VTT)"
+              >
+                VTT
               </a>
             </div>
           </div>
@@ -137,9 +181,10 @@ export function Demo({ open }: { open: () => void }) {
           lag, then retrain. All 48 test pairs run in your browser.
         </p>
         <p>
-          The close-ups follow simulated trajectories. The <a href="#field">wrist footage</a> is real.
-          Stanford HELM supplied the two video grades. The on-device segment shows a Chrome Prompt API
-          run with the wait shortened. The selectable rules are saved Gemini Nano responses.
+          The opening cup handoff illustrates an assistive task. The cube close-ups follow simulated
+          trajectories. The <a href="#field">wrist footage</a> is real. Stanford HELM supplied the two
+          video grades. The on-device segment shows a Chrome Prompt API run with the wait shortened. The
+          selectable rules are saved Gemini Nano responses.
         </p>
         <details>
           <summary>Read the transcript</summary>

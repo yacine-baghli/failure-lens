@@ -43,7 +43,9 @@ def subtitles():
         previous_end = ms(b)
         output.append(f"{i}\n{interval.replace('.', ',')}\n{caption}")
     assert previous_end == duration
-    return "\n\n".join(output) + "\n"
+    srt = "\n\n".join(output) + "\n"
+    assert srt == read("public/demo.srt")
+    return srt
 
 
 def main():
@@ -62,7 +64,8 @@ def main():
             f"Check the release fix\n{APP}#repair/73/lower\n\n"
             f"Wrist cameras\n{APP}#field\n\nInspect six rollouts\n{APP}#place\n\n"
             f"Human-label evaluation\n{APP}#evaluation\n\nSource and setup\n{REPO}\n\n"
-            "This preview contains the English video, timed captions in two formats, "
+            "The MP4 has English subtitles built in. The separate SRT and VTT files "
+            "match the clean player video. This preview also includes "
             "cover art, entry text, disclosures and the evaluation. "
             "Packaging makes no submission.\n"
         ),
@@ -83,6 +86,7 @@ def main():
         "public/demo.mp4": "media/Failure-Lens.mp4",
         "public/demo.vtt": "media/Failure-Lens.en.vtt",
         "docs/cover.jpg": "media/cover.jpg",
+        "docs/opening.webp": "media/opening.webp",
         "docs/workspace.webp": "media/workspace.webp",
         "docs/repair.webp": "media/repair.webp",
         "docs/feedback.webp": "media/feedback.webp",

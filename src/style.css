@@ -3430,6 +3430,7 @@ pre,
 }
 .watch-screen {
   position: relative;
+  container-type: inline-size;
   overflow: hidden;
   border-radius: 8px;
   background: #1e2320;
@@ -3440,6 +3441,17 @@ pre,
   display: block;
   width: 100%;
   aspect-ratio: 16/9;
+}
+.watch-screen video::cue {
+  color: #fcfcf6;
+  background: rgb(11 15 14 / 90%);
+  font-family: Geist, Arial, sans-serif;
+  font-size: 3.125cqw;
+  font-weight: 545;
+  line-height: 1.22;
+}
+.watch-screen video:fullscreen::cue {
+  font-size: min(3.125vw, 5.556vh);
 }
 .start-film {
   position: absolute;
@@ -3510,6 +3522,10 @@ pre,
 }
 .watch-info a {
   color: var(--action);
+}
+.watch-info .text-links {
+  margin-top: 0;
+  gap: 16px;
 }
 .chapters {
   padding: 13px;

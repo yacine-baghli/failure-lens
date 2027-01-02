@@ -10,10 +10,9 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from imageio_ffmpeg import get_ffmpeg_exe
+from editions import RUN as ROOT, FPS, INSPECT_CLICK, GRADE_REVEAL
 
-ROOT=Path('.work/demo')
 RATE=48000
-FPS=24
 CUES=json.loads((ROOT/'timing.json').read_text())
 T={c['key']:c['start']/FPS for c in CUES}
 L=sum(c['frames'] for c in CUES)/FPS
@@ -123,9 +122,9 @@ def performance():
             if n is None:continue
             pitch(at+j*beat,notes[n],2.2 if n==0 else 1.04,amp*(1.32 if n==0 else .64),-.33 if j%3==0 else .28)
     # Motion direction and contacts are tied to the same data as the edit.
-    servo(.16,3.16,.044,-.32)
+    servo(T['hero']+.16,3.16,.044,-.32)
     for k in range(12):
-        resonance(3.51+k*.064,[1550-33*k,2220],.006,-.1,.012,.15)
+        resonance(T['hero']+3.51+k*.064,[1550-33*k,2220],.006,-.1,.012,.15)
     servo(T['lab']+.39,1.91)
     servo(T['air']+.77,1.41,.011,.38)
     servo(T['landing']+.08,4.79,.033,.2)
@@ -140,7 +139,7 @@ def performance():
         def at(value):return T[name]+start+(value-trialtime)*(frames-1)/span/FPS
         open_jaws(at(tr['openedAt']),.23,.66)
         impact(at(tr['touchedAt']),.26,.55)
-    for name,at in [('lab',6.58),('inspect',4.53),('naive',1.89),('gemini',1.58),('short',1.16),('fixed',.61),
+    for name,at in [('lab',T['inspect']-T['lab']-2/FPS),('inspect',INSPECT_CLICK),('naive',1.89),('gemini',1.58),('short',1.16),('fixed',.61),
                     ('fixed',4.395),('lag',1.94),('train',1.21),
                     ('repair',1.89),('repair',5.39),('reject',5.94),('revise',3.68),('export',1.39)]:
         pointer(name,at)
@@ -148,11 +147,19 @@ def performance():
     pitch(T['revise']+3.97,69,1.14,.014,.23)
     for j in range(5):
         resonance(T['uncertain']+.32+j*.72,[910,1830],.013,.43,.022,.4)
-    resonance(T['grades']+4.6,[145,368,942],.05,-.22,.18,.08)
+    resonance(T['grades']+GRADE_REVEAL,[145,368,942],.05,-.22,.18,.08)
     pitch(T['landing']+6.48,66,1.2,.023,-.43)
     pitch(T['landing']+6.68,69,1.49,.018,.24)
     for j,n in enumerate([62,66,69,74]):
         pitch(T['outro']+.26+j*.26,n,3.5-j*.28,.014,-.55+.3*j)
+    # The mug follows the closed grasp. There is no impact or release.
+    # Let the motor go quiet when the cup stops moving. Three sparse
+    # phrases leave a gap before we cut to the workcell.
+    servo(.02,5.37,.028,-.075)
+    for at,notes in [(.085,[50,57,64]),(3.78,[47,57,62]),(6.98,[45,52,59])]:
+        for k,note in enumerate(notes):
+            pitch(at+k*.23,note,3.44-k*.26,.017 if not k else .010,.19*k-.20)
+    pitch(8.98,64,1.42,.007,.21)
     track[-RATE:]*=np.linspace(1,0,RATE)[:,None]
     sf.write(ROOT/'machines.wav',track,RATE,subtype='PCM_24')
     print('Sync',[(k,round(t,3)) for k,t in sorted(events,key=lambda x:x[1])])

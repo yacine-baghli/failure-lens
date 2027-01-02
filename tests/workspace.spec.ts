@@ -293,23 +293,63 @@ for (const width of [320, 1440]) {
       .toBeCloseTo(film.frames / film.fps, 1)
     const meta = await video.evaluate((v) => {
       const clip = v as HTMLVideoElement
-      clip.textTracks[0].mode = 'hidden'
       return [clip.videoWidth, clip.videoHeight, clip.textTracks[0].language]
     })
     expect(meta).toEqual([1920, 1080, 'en'])
-    await expect
-      .poll(() => video.evaluate((v) => (v as HTMLVideoElement).textTracks[0].cues?.length))
-      .toBeGreaterThan(20)
+    const cut = '?cut=' + film.frames
+    expect((await video.getAttribute('src'))?.endsWith('demo-clean.mp4' + cut)).toBe(true)
+    const mp4 = page.getByRole('link', { name: 'Subtitled MP4' })
+    expect((await mp4.getAttribute('href'))?.endsWith('demo.mp4' + cut)).toBe(true)
+    await expect(mp4).toHaveAttribute('download', 'Failure-Lens.mp4')
+    for (const ext of ['srt', 'vtt']) {
+      const link = page.getByRole('link', { name: `English subtitles (${ext.toUpperCase()})` })
+      await expect(link).toHaveAttribute('download', `Failure-Lens.en.${ext}`)
+      expect((await link.getAttribute('href'))?.endsWith(`demo.${ext}` + cut)).toBe(true)
+    }
+    const current = page.locator('.chapters button[aria-current]')
+    await expect(current).toContainText('A drink of water')
     await button(page, 'Play the film').click()
     await expect(video).toHaveJSProperty('paused', false)
     await expect(video).toHaveJSProperty('controls', true)
+    const caption = () =>
+      video.evaluate((v) => {
+        const track = (v as HTMLVideoElement).textTracks[0]
+        const active = track.activeCues?.[0] as VTTCue | undefined
+        return [track.mode, track.cues?.length, active?.text]
+      })
+    await expect
+      .poll(caption)
+      .toEqual(['showing', 47, 'Imagine you rely on a robot to bring you water.'])
+    await expect
+      .poll(() =>
+        video.evaluate((v) => {
+          const cues = (v as HTMLVideoElement).textTracks[0].cues!
+          return (cues[cues.length - 1] as VTTCue).line
+        }),
+      )
+      .toBe(width === 320 ? 39 : 'auto')
+    await video.evaluate((v) => {
+      const clip = v as HTMLVideoElement
+      clip.currentTime = 7.5
+    })
+    await expect.poll(caption).toEqual(['showing', 47, 'it may never learn to let go.'])
+    await page.locator('.chapters button').filter({ hasText: 'A perfect failure' }).click()
+    await expect(current).toContainText('0:10')
+    await expect.poll(caption).toEqual(['showing', 47, 'This robot got a perfect score 48 times.'])
+    await video.evaluate((v) => {
+      const clip = v as HTMLVideoElement
+      clip.pause()
+      clip.textTracks[0].mode = 'disabled'
+    })
     await page.locator('.chapters button').filter({ hasText: 'A slower gripper' }).click()
     await expect
       .poll(() => video.evaluate((v) => (v as HTMLVideoElement).currentTime))
       .toBeGreaterThan(60)
     await expect(video).toHaveJSProperty('paused', false)
-    await expect(page.locator('.chapters button[aria-current]')).toContainText('A slower gripper')
+    await expect(current).toContainText('A slower gripper')
+    expect((await caption())[0]).toBe('disabled')
     await page.getByText('Read the transcript').click()
+    await expect(page.locator('.watch-note details')).toContainText('bring you water')
     await expect(page.locator('.watch-note details')).toContainText('real robot')
     await expect(page.locator('.film-challenge')).toHaveAttribute('href', '#repair')
     await expect(page.getByRole('link', { name: 'Let the gripper move down' })).toHaveAttribute(
@@ -318,7 +358,7 @@ for (const width of [320, 1440]) {
     )
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
     await button(page, 'Try the experiment').click()
-    await expect(page.locator('.win-count').last()).toContainText('48')
+    await expect(page.locator('.win-count').last()).toContainText('48', { timeout: 20_000 })
   })
 }
 

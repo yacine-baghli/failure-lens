@@ -8,28 +8,29 @@ import subprocess
 from functools import lru_cache
 from pathlib import Path
 
-from fontTools.ttLib import TTFont
-from fontTools.varLib.instancer import instantiateVariableFont
 from imageio_ffmpeg import get_ffmpeg_exe, read_frames
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw
 import qrcode
+from editions import (RUN, FPS, WORK, EXTENDED, OUTPUT, INSPECT_CLICK,
+                      GRADE_REVEAL, INTRO_FRAMES)
+from subtitles import cues
+from lettering import font, subtitle, WHITE, W
 
-ROOT=Path('.work/demo')
+ROOT=WORK
 SHOTS=ROOT/'screen'
 CINEMA=Path('.work/cinema')
 PUB=Path('public')
-FPS,W,H=24,1920,1080
+H=1080
 SIZE=(W,H)
 URL='yacine-baghli.github.io/failure-lens/'
 INK='#131714'
-WHITE='#fcfcf6'
 PAPER='#f6f6f2'
 DIM='#d0d5cd'
 ORANGE='#ff6436'
 MINT='#76e9be'
 LINE='#b7beb6'
-TIMING=json.loads((ROOT/'timing.json').read_text())
+TIMING=json.loads((RUN/'timing.json').read_text())
 TOTAL=sum(s['frames'] for s in TIMING)
 CUTS={q['key']:q for q in TIMING}
 RECTS=json.loads((SHOTS/'rects.json').read_text())
@@ -41,23 +42,6 @@ CHECKS=(ROOT/'repair.log').read_text().splitlines()
 assert CHECKS[-1]=='672/672 matched'
 LATE=json.loads(Path('.work/repair/board.json').read_text())['pairs']['0-2032-900']
 PREVIEW=False
-
-@lru_cache(maxsize=None)
-def typeface(mono,weight):
-    family='geist-mono' if mono else 'geist'
-    path=ROOT/f'{family}-{weight}.ttf'
-    if not path.exists():
-        t=TTFont(f'node_modules/@fontsource-variable/{family}/files/{family}-latin-wght-normal.woff2')
-        font=instantiateVariableFont(t,{'wght':weight})
-        font.flavor=None
-        font.save(path)
-    return str(path)
-
-
-@lru_cache(maxsize=150)
-def font(size,weight,mono):
-    return ImageFont.truetype(typeface(mono,weight),size)
-
 
 def label(im,x,y,msg,size=34,color=WHITE,weight=550,mono=False,align='l',maxw=None):
     pen=ImageDraw.Draw(im)
@@ -143,9 +127,11 @@ def projection(shot):
 
 
 def picture(shot,i):
-    fp=CINEMA/f'{shot}-1920-40'/f'{i:04}.png'
+    samples=48 if shot=='cup' else 40
+    proof='960-16' if shot=='cup' else '832-17'
+    fp=CINEMA/f'{shot}-1920-{samples}'/f'{i:04}.png'
     if not fp.exists() and PREVIEW:
-        fp=min((CINEMA/f'proof-{shot}-832-17').glob('*.png'),key=lambda f:abs(int(f.stem)-i))
+        fp=min((CINEMA/f'proof-{shot}-{proof}').glob('*.png'),key=lambda f:abs(int(f.stem)-i))
     with Image.open(fp) as source:
         im=source.convert('RGB')
     return im if im.size==SIZE else im.resize(SIZE,Image.Resampling.LANCZOS)
@@ -308,17 +294,17 @@ def titlebar(im,cx,y,letter):
 def wrist(i,grades=False):
     im=Image.new('RGB',SIZE,INK)
     sec=i/FPS
-    eyebrow(im,78,61,'ROBOARENA    /    WRIST CAMERAS')
-    label(im,78,123,'Which gripper lets go?',70,WHITE,565)
+    eyebrow(im,78,47,'ROBOARENA    /    WRIST CAMERAS')
+    label(im,78,98,'Which gripper lets go?',66,WHITE,565)
     idx=59 if grades else min(59,int(i*10/FPS))
     n=864
     for k,x in enumerate((78,978)):
-        y=248
+        y=199
         c=FIELD['clips'][k]
         snap=final_six(k)[idx].resize((n,486),Image.Resampling.LANCZOS)
         im.paste(snap,(x,y))
         titlebar(im,x+21,y+20,'AB'[k])
-        if grades and sec>4.6:
+        if grades and sec>GRADE_REVEAL:
             def highlight(layer):
                 pen=ImageDraw.Draw(layer)
                 accent=ORANGE if k==0 else MINT
@@ -327,53 +313,53 @@ def wrist(i,grades=False):
                     w,h=(r-l)*n/512,(b-t)*n/512
                     pen.rectangle((u-3,v-3,u+w+3,v+h+3),outline=INK,width=8)
                     pen.rectangle((u-3,v-3,u+w+3,v+h+3),outline=accent,width=4)
-            draw_over(im,fade((sec-4.6)/.26),highlight)
+            draw_over(im,fade((sec-GRADE_REVEAL)/.26),highlight)
         if not grades:
-            label(im,x,781,f"{c['seconds']-6+idx/10:04.1f} s",33,DIM,540,True)
-            ImageDraw.Draw(im).rectangle((x,856,x+n,860),fill='#555d57')
-            ImageDraw.Draw(im).rectangle((x,856,x+round(n*(i+1)/144),860),fill=ORANGE)
+            label(im,x,731,f"{c['seconds']-6+idx/10:04.1f} s",33,DIM,540,True)
+            ImageDraw.Draw(im).rectangle((x,806,x+n,810),fill='#555d57')
+            ImageDraw.Draw(im).rectangle((x,806,x+round(n*(i+1)/144),810),fill=ORANGE)
         else:
             def scores(layer):
                 title='Gemini 3 Pro + Flash'
-                label(layer,x,781,title,39,WHITE,510)
-                label(layer,x+n,776,f"{c['scores'][0]['grade']}/5     {c['scores'][1]['grade']}/5",42,WHITE,555,True,'r')
+                label(layer,x,726,title,39,WHITE,510)
+                label(layer,x+n,721,f"{c['scores'][0]['grade']}/5     {c['scores'][1]['grade']}/5",42,WHITE,555,True,'r')
             draw_over(im,fade((sec-.2)/.31),scores)
             def human(layer):
                 accent=ORANGE if k==0 else MINT
-                label(layer,x,869,'Human review',39,WHITE,510)
-                label(layer,x+n,862,'Near miss   4/5' if not k else 'Complete   5/5',45,accent,605,False,'r')
-            draw_over(im,fade((sec-4.6)/.30),human)
-    label(im,78,997,'Wrist footage    Lee et al.   /   RoboReward   /   CC BY 4.0',22,DIM,475)
+                label(layer,x,800,'Human review',39,WHITE,510)
+                label(layer,x+n,793,'Near miss   4/5' if not k else 'Complete   5/5',45,accent,605,False,'r')
+            draw_over(im,fade((sec-GRADE_REVEAL)/.30),human)
+    label(im,78,895,'Wrist footage    Lee et al.   /   RoboReward   /   CC BY 4.0',22,DIM,475)
     if grades:
-        label(im,W-78,997,'Gemini 3 Preview grades    Stanford HELM   /   RoboRewardBench v0.0.1',22,DIM,475,False,'r')
+        label(im,W-78,895,'Gemini 3 Preview grades    Stanford HELM   /   RoboRewardBench v0.0.1',22,DIM,475,False,'r')
     else:
-        label(im,W-78,997,'Last 6 seconds   /   Endings aligned',22,DIM,475,False,'r')
+        label(im,W-78,895,'Last 6 seconds   /   Endings aligned',22,DIM,475,False,'r')
     return im
 
 
 def uncertain(i):
     im=Image.new('RGB',SIZE,INK)
     sec=i/FPS
-    eyebrow(im,78,61,'FIELD TEST    /    B')
-    label(im,78,123,'Are the jaws open?',70,WHITE,565)
+    eyebrow(im,78,47,'FIELD TEST    /    B')
+    label(im,78,98,'Are the jaws open?',66,WHITE,565)
     photo=Image.open(PUB/'field'/'1998.webp').convert('RGB')
-    im.paste(photo.resize((1056,594),Image.Resampling.LANCZOS),(78,248))
-    titlebar(im,99,268,'B')
+    im.paste(photo.resize((1056,594),Image.Resampling.LANCZOS),(78,199))
+    titlebar(im,99,219,'B')
     x=1212
-    label(im,x,258,'Gemini Nano',51,WHITE,555)
-    label(im,x,346,'Same frame, five requests',34,DIM,475)
+    label(im,x,209,'Gemini Nano',51,WHITE,555)
+    label(im,x,297,'Same frame, five requests',34,DIM,475)
     for k,run in enumerate(REPEATS):
         observed=json.loads(run['receipts'][5]['raw'])
         verdict=observed['jaws'].capitalize()
-        y=442+k*84
+        y=393+k*84
         def request(layer):
             ImageDraw.Draw(layer).line((x,y-19,1841,y-19),fill='#58615a',width=2)
             label(layer,x,y+2,f'Run 0{k+1}',31,DIM,510,True)
             label(layer,1841,y,verdict,42,MINT if verdict=='Open' else ORANGE,590,False,'r')
         draw_over(im,fade((sec-.31-.72*k)/.16),request)
-    label(im,78,893,'Unmarked final frame',33,DIM,490)
-    label(im,78,997,'Lee et al.   /   RoboReward   /   CC BY 4.0',22,DIM,475)
-    label(im,W-78,997,'Recorded on device   /   Chrome Prompt API',22,DIM,475,False,'r')
+    label(im,78,825,'Unmarked final frame',33,DIM,490)
+    label(im,78,895,'Lee et al.   /   RoboReward   /   CC BY 4.0',22,DIM,475)
+    label(im,W-78,895,'Recorded on device   /   Chrome Prompt API',22,DIM,475,False,'r')
     return im
 
 # Film the app as a continuous surface. Coordinates are CSS pixels measured
@@ -489,21 +475,25 @@ def early_hold(t):
 def screen_story(key,i):
     t=i/FPS
     n=CUTS[key]['frames']
-    p=i/max(1,n-1)
     if key=='lab':
         # Establish the real, unzoomed view and run the actual playback.
         frame=movie('motion',i-4) if 4<=i<87 else movie('motion',0) if i<4 else 'lab'
-        cam=curve(t,[(0,640,339,1208),(3.16,640,339,1208),(5.40,837,407,867),(6.2,850,419,910)])
+        cam=curve(t,[(0,640,339,1208),(3.16,640,339,1208),
+                     (5.40 if EXTENDED else 4.18,837,407,867),(6.2 if EXTENDED else 4.67,850,419,910)])
         pt=move(t,'lab','next',(n-2)/FPS,(908,521),.76)
         return screen(frame,cam,pt)
     if key=='inspect':
         # The paired log uses the original distance reward on both physical traces.
-        cam=curve(t,[(0,640,377,1250),(1.05,640,377,1250),(2.5,818,437,866),(3.22,818,437,866),(5.03,849,305,830),(7.2,853,324,801)])
+        if EXTENDED:
+            cam=curve(t,[(0,640,377,1250),(1.05,640,377,1250),(2.5,818,437,866),(3.22,818,437,866),(5.03,849,305,830),(7.2,853,324,801)])
+        else:
+            cam=curve(t,[(0,640,377,1250),(.72,640,377,1250),(2.34,837,332,894),
+                         (2.83,837,332,894),(3.73,853,324,801)])
         point=None
-        if 3.6<t<4.56:
-            u=fade((t-3.6)/.84)
-            point=((mix(936,1148,u),mix(526,122,u)),t-4.53)
-        return screen('audit' if t>=4.53 else 'inspect',cam,point)
+        if INSPECT_CLICK-.93<t<INSPECT_CLICK+.03:
+            u=fade((t-INSPECT_CLICK+.93)/.84)
+            point=((mix(936,1148,u),mix(526,122,u)),t-INSPECT_CLICK)
+        return screen('audit' if t>=INSPECT_CLICK else 'inspect',cam,point)
     if key=='naive':
         cam=curve(t,[(0,860,274,833),(1.6,940,228,581),(2.5,940,228,581),(3.32,923,247,632)])
         return screen('lab' if t<1.89 else 'naive',cam,move(t,'lab','open',1.89,(851,309),.79))
@@ -591,7 +581,7 @@ def screen_story(key,i):
 
 def export_view(t):
     cam=curve(t,[(0,642,364,1241),(.29,642,364,1241),(1.19,1029,207,527)])
-    im=screen('cleared',cam,move(t,'cleared','suite',1.39,(773,291),.85))
+    im=matte(screen('cleared',cam,move(t,'cleared','suite',1.39,(773,291),.85)))
     if t<1.53:
         return im
     def output(canvas):
@@ -610,7 +600,37 @@ def export_view(t):
     return im
 
 
-def draw(key,i):
+# Leave a dedicated strip for captions on captured UI. Every control and
+# reward value stays visible, including the lower row of action buttons.
+@lru_cache(maxsize=1)
+def inset_mask():
+    mask=Image.new('L',(1664,936),0)
+    ImageDraw.Draw(mask).rounded_rectangle((0,0,1663,935),radius=10,fill=255)
+    return mask
+
+
+def matte(im):
+    out=Image.new('RGB',SIZE,INK)
+    out.paste(im.resize((1664,936),Image.Resampling.LANCZOS),(128,14),inset_mask())
+    return out
+
+
+@lru_cache(maxsize=None)
+def layout(key):
+    return tuple(cues(key,CUTS[key]['caption'],CUTS[key]['frames']))
+
+
+def burn(im,key,i):
+    words=next((s for a,b,s in layout(key) if a<=i<b),None)
+    if words:
+        cinema=key in ('problem','hero','air','landing','outro')
+        tag=subtitle(words,cinema)
+        im.paste(tag,((W-tag.width)//2,932 if cinema else 957),tag)
+    return im
+
+
+def clean(key,i):
+    if key=='problem':return picture('cup',i)
     if key=='hero':return intro(i)
     if key=='air':return airborne(i)
     if key=='wrist':return wrist(i)
@@ -618,7 +638,14 @@ def draw(key,i):
     if key=='uncertain':return uncertain(i)
     if key=='landing':return landing(i)
     if key=='outro':return finish(i)
-    return screen_story(key,i)
+    im=screen_story(key,i)
+    if key=='revise' and i/FPS<1.75:return im
+    if key=='export':return im
+    return matte(im)
+
+
+def draw(key,i):
+    return burn(clean(key,i),key,i)
 
 
 def thumbnails():
@@ -644,7 +671,7 @@ def artwork():
 
 
 def review():
-    into=ROOT/'contact'
+    into=RUN/'contact'
     into.mkdir(exist_ok=True)
     thumbs=[]
     for cue in TIMING:
@@ -662,46 +689,88 @@ def review():
         out.save(into/f'pass-{start//12}.jpg',quality=91)
 
 
-def render():
-    ff=get_ffmpeg_exe()
-    audio=ROOT/'mix.wav'
-    assert audio.exists()
-    assert LIVE and LIVE['elapsedMs']>0
-    for shot,n in [('hero',168),('air',108),('landing',184),('outro',120)]:
-        assert len(projection(shot))==CUTS[shot]['frames']==n
-    out=ROOT/'master.mp4'
-    args=[ff,'-y','-hide_banner','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r',str(FPS),'-i','pipe:0','-i',str(audio),
-        '-map','0:v','-map','1:a','-c:v','libx264','-threads','6','-preset','slow','-crf','16','-g','48','-bf','3',
+def video_pipe(output):
+    # Identical closed-GOP settings so the shared ten seconds can be joined
+    # to either edit without encoding a previously compressed image again.
+    args=[get_ffmpeg_exe(),'-y','-hide_banner','-loglevel','error',
+        '-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r',str(FPS),'-i','pipe:0',
+        '-an','-c:v','libx264','-threads','4','-preset','slow','-crf','16','-g','48','-bf','3',
         '-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=lanczos,format=yuv420p',
-        '-pix_fmt','yuv420p','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709',
-        '-c:a','aac','-ar','48000','-b:a','192k','-movflags','+faststart','-metadata','title=Failure Lens | A perfect failure',
-        '-metadata','comment=Real wrist clips from RoboReward by Tony Lee et al., CC BY 4.0. https://creativecommons.org/licenses/by/4.0/ Full credits in docs/third-party.md.',
-        '-metadata:s:a:0','language=eng',str(out)]
-    process=subprocess.Popen(args,stdin=subprocess.PIPE)
+        '-pix_fmt','yuv420p','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709',str(output)]
+    return subprocess.Popen(args,stdin=subprocess.PIPE)
+
+
+def encode(section):
+    is_opening=section=='opening'
+    assert CUTS['problem']['start']==0 and CUTS['problem']['frames']==INTRO_FRAMES
+    if not is_opening:
+        assert LIVE and LIVE['elapsedMs']>0
+        for shot,n in [('hero',168),('air',108),('landing',184),('outro',120)]:
+            assert len(projection(shot))==CUTS[shot]['frames']==n
+    else:
+        for i in range(INTRO_FRAMES):
+            assert (CINEMA/'cup-1920-48'/f'{i:04}.png').is_file(),i
+    # Both cuts have an open-caption master. The shorter cut has a clean
+    # browser copy for the default, user-toggleable WebVTT track as well.
+    folder=ROOT if is_opening else RUN
+    variants=['','-clean'] if is_opening or not EXTENDED else ['']
+    temp={v:folder/(section+v+'.pending.mp4') for v in variants}
+    pipes={v:video_pipe(path) for v,path in temp.items()}
     try:
-        for q in TIMING:
+        for q in TIMING[:1] if is_opening else TIMING[1:]:
             print(q['start'],q['key'],q['frames'],flush=True)
             for i in range(q['frames']):
-                im=draw(q['key'],i)
-                process.stdin.write(im.tobytes())
+                frame=clean(q['key'],i)
+                if '-clean' in pipes:
+                    pipes['-clean'].stdin.write(frame.tobytes())
+                pipes[''].stdin.write(burn(frame,q['key'],i).tobytes())
     finally:
-        process.stdin.close()
-        exit_status=process.wait()
-    if exit_status:
-        raise RuntimeError(exit_status)
-    out.replace(PUB/'demo.mp4')
+        for p in pipes.values():
+            p.stdin.close()
+        results=[p.wait() for p in pipes.values()]
+    if any(results):raise RuntimeError(results)
+    for v,path in temp.items():
+        path.replace(folder/(section+v+'.mp4'))
+
+
+def assemble():
+    for v in ([''] if EXTENDED else ['','-clean']):
+        sequence=RUN/('join'+v+'.txt')
+        # Relative names avoid escaping user paths in the concat manifest.
+        rel='../' if EXTENDED else ''
+        sequence.write_text(f"file '{rel}opening{v}.mp4'\nfile 'body{v}.mp4'\n")
+        out=RUN/('master'+v+'.mp4')
+        args=[get_ffmpeg_exe(),'-y','-hide_banner','-v','error',
+              '-f','concat','-safe','0','-i',str(sequence),'-i',str(RUN/'mix.wav'),
+              '-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-ar','48000','-b:a','192k',
+              '-movflags','+faststart','-metadata','title=Failure Lens | A perfect failure',
+              '-metadata','comment=Real wrist clips from RoboReward by Tony Lee et al., CC BY 4.0. https://creativecommons.org/licenses/by/4.0/ Full credits in docs/third-party.md.',
+              '-metadata:s:a:0','language=eng',str(out)]
+        subprocess.run(args,check=True)
+        out.replace(OUTPUT/('demo'+v+'.mp4'))
     print(TOTAL,'frames',TOTAL/FPS,'seconds')
+
+
+def render(part):
+    if part in ('opening','all') and not (EXTENDED and part=='all'):
+        encode('opening')
+    if part in ('body','all'):
+        encode('body')
+    if part in ('assemble','all'):
+        assemble()
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--review',action='store_true')
+    parser.add_argument('--extended',action='store_true')
     parser.add_argument('--cover',action='store_true')
     parser.add_argument('--shot')
+    parser.add_argument('--part',choices=['opening','body','assemble','all'],default='all')
     parser.add_argument('--index',type=int,default=0)
     opts=parser.parse_args()
     PREVIEW=opts.review or bool(opts.shot)
     if opts.cover:artwork()
     elif opts.review:review()
-    elif opts.shot:draw(opts.shot,opts.index).save(ROOT/f'{opts.shot}-{opts.index}.png')
-    else:render()
+    elif opts.shot:draw(opts.shot,opts.index).save(RUN/f'{opts.shot}-{opts.index}.png')
+    else:render(opts.part)

@@ -1,6 +1,6 @@
 # Failure Lens
 
-[Run the experiment](https://yacine-baghli.github.io/failure-lens/) · [Try the repair challenge](https://yacine-baghli.github.io/failure-lens/#repair) · [Give the robot another move](https://yacine-baghli.github.io/failure-lens/#repair/72/lower) · [Watch the 118-second film](https://yacine-baghli.github.io/failure-lens/#demo) · [Download MP4](https://yacine-baghli.github.io/failure-lens/demo.mp4) · [Shot list](demo.md) · [Cover](cover.jpg) · [Source](https://github.com/yacine-baghli/failure-lens) · [Human-label study](https://yacine-baghli.github.io/failure-lens/#evaluation)
+[Run the experiment](https://yacine-baghli.github.io/failure-lens/) · [Try the repair challenge](https://yacine-baghli.github.io/failure-lens/#repair) · [Give the robot another move](https://yacine-baghli.github.io/failure-lens/#repair/72/lower) · [Watch the 119-second film](https://yacine-baghli.github.io/failure-lens/#demo) · [Download subtitled MP4](https://yacine-baghli.github.io/failure-lens/demo.mp4) · [Shot list](demo.md) · [Cover](cover.jpg) · [Source](https://github.com/yacine-baghli/failure-lens) · [Human-label study](https://yacine-baghli.github.io/failure-lens/#evaluation)
 
 ## Pitch
 
@@ -46,4 +46,4 @@ Separately, on 2,807 other benchmark items, Gemini 3 Pro Preview and Flash Previ
 
 ## Disclosures
 
-Built for this hackathon starting 31 December 2026 UTC with OpenAI Codex assistance. The public app requires no account. Fresh on-device inference needs compatible Chrome hardware and may require a model download. The public site has no paid Gemini Developer API endpoint. The lab fits one release time along a fixed path in simulation. The follow-up adds 102 closed-grip depths. The film uses original Blender renders, real RoboReward excerpts, captured app interactions and a synthetic Kokoro voice. [All software, services and data credits](third-party.md)
+Built for this hackathon starting 31 December 2026 UTC with OpenAI Codex assistance. The public app requires no account. Fresh on-device inference needs compatible Chrome hardware and may require a model download. The public site has no paid Gemini Developer API endpoint. The lab fits one release time along a fixed path in simulation. The follow-up adds 102 closed-grip depths. The opening handoff is an original Blender illustration. The film also uses renders of our simulation, real RoboReward excerpts, captured app interactions and a synthetic Kokoro voice. [All software, services and data credits](third-party.md)
