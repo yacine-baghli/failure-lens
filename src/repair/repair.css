@@ -1001,3 +1001,257 @@
     font-size: 9px;
   }
 }
+
+.lower .to-checks,
+.lower-tools a,
+.lower-tools,
+.lower-checks,
+.probe-adjust > div,
+.lower-probe dl,
+.probe-adjust label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lower .to-checks,
+.lower-tools a {
+  font-size: 13.5px;
+  font-weight: 570;
+}
+.lower .intervention {
+  justify-content: space-between;
+}
+.lower .intervention > .secondary,
+.lower-actions {
+  flex: none;
+}
+.lower-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.lower .challenge-advice.repair {
+  padding: 0;
+  max-width: none;
+}
+.lower-input {
+  width: min(100%, 288px);
+  margin: 12px 0 0;
+}
+.lower-input img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.lower-input figcaption {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  color: var(--sub);
+  font: 500 11px var(--mono);
+  margin-top: 4px;
+}
+.lower-checks {
+  padding: 14px 0 18px;
+  font-size: 13px;
+  gap: 0;
+  flex-wrap: wrap;
+  row-gap: 7px;
+}
+.lower-checks span {
+  color: var(--sub);
+  padding-inline: 17px;
+  border-right: 1px solid var(--rule);
+}
+.lower-checks span:last-child {
+  border: 0;
+}
+.lower-probe,
+.lower-explain {
+  display: grid;
+  gap: 30px;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  padding: 24px 0;
+}
+.lower-probe {
+  grid-template-columns: 1.35fr 0.83fr 1fr;
+}
+.probe-intro {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.probe-section {
+  flex: none;
+  width: 112px;
+}
+.lower-probe h2,
+.lower-explain h2 {
+  font-size: 20px;
+  font-weight: 610;
+  letter-spacing: -0.034em;
+}
+.lower-probe p,
+.lower-explain p {
+  font-size: 13.5px;
+  color: var(--sub);
+  line-height: 1.52;
+  margin: 6px 0 0;
+}
+.lower-probe dl {
+  margin: 0;
+  justify-content: space-between;
+  gap: 17px;
+}
+.lower-probe dt {
+  color: var(--sub);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.lower-probe dd {
+  margin: 5px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.probe-adjust label {
+  font-size: 13px;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.probe-adjust label b {
+  font: 550 13px var(--mono);
+}
+.probe-adjust input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--graphite);
+}
+.probe-adjust button {
+  height: 31px;
+  min-width: 31px;
+  padding: 0;
+  line-height: 1;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: white;
+  font-size: 19px;
+}
+.probe-adjust button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.lower-explain {
+  grid-template-columns: 1fr auto;
+}
+.lower-explain p {
+  max-width: 90ch;
+}
+.lower-tools {
+  align-items: start;
+  gap: 14px;
+  flex-direction: column;
+}
+.lower-tools .text-link {
+  font-size: 13.5px;
+}
+@media (max-width: 970px) {
+  .lower-probe {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 37px;
+  }
+  .lower-probe > div:first-child {
+    grid-column: 1/-1;
+  }
+  .probe-section {
+    width: 96px;
+  }
+}
+@media (max-width: 765px) {
+  .lower .lab-heading {
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 14px;
+  }
+  .lower .lab-heading p {
+    max-width: unset;
+  }
+  .lower .intervention {
+    align-items: start;
+  }
+  .lower-actions {
+    flex-wrap: wrap;
+  }
+  .probe-intro {
+    gap: 14px;
+  }
+  .probe-section {
+    width: 83px;
+  }
+  .lower .to-checks {
+    font-size: 12.5px;
+  }
+  .lower-checks {
+    padding-top: 0;
+    row-gap: 9px;
+  }
+  .lower-checks span {
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  .lower-checks b {
+    flex-basis: 100%;
+  }
+  .lower-checks span:nth-of-type(1) {
+    padding-left: 0;
+  }
+  .lower-probe,
+  .lower-explain {
+    gap: 17px;
+    grid-template-columns: 1fr;
+    padding: 19px 0;
+  }
+  .lower-probe dl {
+    justify-content: start;
+    gap: 32px;
+  }
+  .lower-tools {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 399px) {
+  .lower-actions {
+    gap: 6px;
+    width: 100%;
+  }
+  .lower-actions :is(.primary, .secondary) {
+    font-size: 12px;
+    padding-inline: 9px;
+    gap: 5px;
+    flex: 1 0 auto;
+  }
+  .probe-intro h2 {
+    font-size: 17px;
+  }
+  .probe-intro p {
+    font-size: 12.5px;
+  }
+  .lower-probe dl {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lower-probe dd {
+    font-size: 18px;
+  }
+  .lower-probe dt {
+    font-size: 11px;
+  }
+  .lower-checks span {
+    font-size: 11.5px;
+  }
+}

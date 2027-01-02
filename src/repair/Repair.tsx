@@ -34,6 +34,8 @@ import {
 import { Matrix, Detail } from './Matrix'
 import { Advice } from './Advice'
 import type { RepairMessage } from './respond'
+import { LowerGrip } from './LowerGrip'
+import type { LowerRun } from './lower'
 import './repair.css'
 
 type Props = { train: (reward: Reward) => void; inspect: (pair: Pair) => void }
@@ -88,6 +90,8 @@ export default function Repair({ train, inspect }: Props) {
   const [exporting, exportState] = useState<'idle' | 'making' | 'failed'>('idle')
   const [path, history] = useState<number[]>(() => [openPlan()])
   const [advice, show] = useState(false)
+  const [extended, extend] = useState(() => window.location.hash.endsWith('/lower'))
+  const [run, compare] = useState<LowerRun>()
   const [detail, showTrial] = useState<{ row: number; trial: Trial }>()
   const worker = useRef<Worker | null>(null)
   const giving = useRef<HTMLDivElement>(null)
@@ -100,6 +104,7 @@ export default function Repair({ train, inspect }: Props) {
       if (data.kind === 'progress') report(data.done)
       if (data.kind === 'error') fail(data.message)
       if (data.kind === 'ready') set(data.board)
+      if (data.kind === 'lowered') compare(data.run)
       if (data.kind === 'detail') showTrial(data)
       if (data.kind === 'suite') {
         download('check_trials.py', data.source, 'text/x-python')
@@ -116,12 +121,14 @@ export default function Repair({ train, inspect }: Props) {
   useEffect(() => {
     const restore = () => {
       const code = openPlan()
+      extend(window.location.hash.endsWith('/lower'))
       history((old) => (old.at(-1) === code ? old : [code]))
     }
     window.addEventListener('hashchange', restore)
     return () => window.removeEventListener('hashchange', restore)
   }, [])
   function change(next: number[]) {
+    extend(false)
     history(next)
     const code = next.at(-1)
     window.history.replaceState(null, '', code ? '#repair/' + code : '#repair')
@@ -144,6 +151,9 @@ export default function Repair({ train, inspect }: Props) {
   const state = board?.states[code]
   const paid = state ? state.paid + state.edge : 0
   const solved = !!state && !state.witness && state.kept === board?.placements
+  useEffect(() => {
+    if (solved && extended && run?.code !== code) worker.current?.postMessage({ lower: code })
+  }, [extended, solved, code, run?.code, generation])
   const tag =
     state?.witness ??
     path
@@ -164,6 +174,17 @@ export default function Repair({ train, inspect }: Props) {
   const [heading, observation] = pair ? situation(pair[0]) : ['', '']
   const finalReward = (t: Trial) => (pick ? payout(t, activeReward) : payout(t))
   const onTrain = () => train(activeReward)
+  if (extended && solved && board && !error) {
+    if (run?.code === code)
+      return <LowerGrip key={code} run={run} solutions={board.solutions} inspect={inspect} />
+    return (
+      <main className="shell repair">
+        <div className="repair-loading" role="status">
+          <div>Testing lower grips…</div>
+        </div>
+      </main>
+    )
+  }
   return (
     <main className="shell repair">
       <header className="lab-heading">
@@ -316,7 +337,11 @@ export default function Repair({ train, inspect }: Props) {
                 >
                   <RotateCcw size={16} />
                 </button>
-                {!solved && (
+                {solved ? (
+                  <a className="secondary" href={'#repair/' + code + '/lower'}>
+                    Test lower grip <ArrowRight size={15} />
+                  </a>
+                ) : (
                   <button
                     className="secondary"
                     onClick={reveal}

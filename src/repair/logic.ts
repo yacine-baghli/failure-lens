@@ -76,7 +76,7 @@ export type Board = {
 export function matches(plan: Plan, mask: number) {
   return plan.every((v, i) => !v || mask & (1 << (i + 4 * (v - 1))))
 }
-function summarizeTrial(t: Trial, shortfall: number): RecordRow {
+export function summarizeTrial(t: Trial, shortfall: number): RecordRow {
   let passed = 0
   for (let i = 0; i < 4; i++) {
     if (replay(t.samples, test(i, 1)).success) passed |= 1 << i

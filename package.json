@@ -16,6 +16,7 @@
     "eval": "tsx eval/run.ts",
     "cache": "tsx scripts/cache.ts",
     "pages": "bash scripts/pages.sh",
+    "offline": "python3 scripts/offline.py",
     "score": "tsx eval/score.ts",
     "experiment": "tsx scripts/lab.ts",
     "repair": "tsx scripts/repair.ts",

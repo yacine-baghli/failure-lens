@@ -70,7 +70,7 @@ const nav = [
 function readRoute() {
   const key = window.location.hash.slice(1)
   return {
-    page: (/^repair(\/\d{1,2})?$/.test(key)
+    page: (/^repair(\/\d{1,2}(\/lower)?)?$/.test(key)
       ? 'repair'
       : key === 'evaluation' || key === 'method' || key === 'demo' || key === 'field'
         ? key

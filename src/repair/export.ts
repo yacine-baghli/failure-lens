@@ -1,6 +1,7 @@
 import { guardedPython } from '../lab/bridge'
 import { START_DELAY, SAMPLES, DWELL } from '../lab/model'
 import type { createCell } from '../lab/simulator'
+import type { LowerRun } from './lower'
 import { checksFor, decode, grid, shortfall, type Board } from './logic'
 
 /** The labels come from the physical referee. Include only the samples needed
@@ -58,6 +59,40 @@ ${fixtures.join(',\n')}
 
 if __name__ == "__main__":
     test_reward()
+`
+  )
+}
+
+/** A regression for the same two traces whether the tested rule succeeds
+ * or fails. Never put user text or model output into a Python source file. */
+export function lowerSuite(run: LowerRun) {
+  const names = ['t', 'xy_distance_to_tray_m', 'held', 'offset_m', 'height_m', 'speed_mps']
+  const samples = run.probe.map((t) =>
+    t.samples.slice(-(DWELL * SAMPLES + 1)).map((s) => names.map((n) => s[n])),
+  )
+  return (
+    guardedPython(checksFor(decode(run.code))) +
+    `
+# Regression for the extra motion in Failure Lens. The same two attempts
+# are used before and after adding a release check. Run with Python 3.
+# Left: closed gripper lowered by 101 mm. Right: ordinary placement.
+def test_lower_grip():
+    import json
+    channels = ${JSON.stringify(names)}
+    trials = json.loads('''${JSON.stringify(samples)}''')
+    issues = []
+    for name, target, values in zip(["Lowered, still held", "Placed"], [False, True], trials):
+        rows = [dict(zip(channels, row)) for row in values]
+        print(f"{name:22}   payout={reward(rows):.3f}   expected={target}")
+        if success(rows) != target:
+            issues.append(name)
+    if issues:
+        raise AssertionError(f"Incorrect credit for {issues}")
+    print("2/2 matched")
+
+
+if __name__ == "__main__":
+    test_lower_grip()
 `
   )
 }

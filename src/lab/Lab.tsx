@@ -37,13 +37,13 @@ import {
 type Snapshot = { e: Experiment; index: number }
 export type LabState = { last?: Snapshot; intent?: Reward }
 
-function TrialBars({
+export function TrialBars({
   e,
   arm,
   index,
   jump,
 }: {
-  e: Experiment
+  e: Pick<Experiment, 'tests'>
   arm: 0 | 1
   index: number
   jump: (index: number) => void

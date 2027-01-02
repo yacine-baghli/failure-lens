@@ -156,7 +156,7 @@ export function Stage({ trials, time, view = wide, change, click, annotate = fal
           const row = t.samples[Math.min(t.samples.length - 1, Math.round(time * SAMPLES))]
           const mm = Math.max(0, Math.round((row.height_m! - FLOOR) * 1000))
           const stable = Math.max(0, Math.round((time - (DURATION - t.restedFor)) * 1000))
-          const above = mm >= 3
+          const above = mm >= 3 || (mm > 0 && row.held === 1)
           const show = time >= 0.7 && mode !== 'loading'
           return (
             <div className="stage-side" aria-hidden key={i}>

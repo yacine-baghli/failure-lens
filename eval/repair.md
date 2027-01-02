@@ -76,3 +76,33 @@ Across **all** initially rejected answers, the exploratory second request fixed 
 ### Verify from the browser
 
 Open [plan 55](https://yacine-baghli.github.io/failure-lens/#repair/55). Download **Python tests** and run `python3 check_trials.py`. The six rim landings yield 666/672 matches and a failing exit status. Open plan 72 and repeat. Its suite should report 672/672 matches. Each download includes ordinary Python, numeric sample arrays and reference results, with no external packages. It includes only the channels and final samples needed by the chosen rule. The file tests a reward against the recorded labels. Running the live simulation again requires MuJoCo.
+
+## One more motion
+
+[Try the new motion](https://yacine-baghli.github.io/failure-lens/#repair/72/lower) · [See the input](../public/repair/lower-101.webp) · [Ten first answers](../public/repair/lower.json) · [Seven responses to feedback](../public/repair/lower-revisions.json) · [Geometry and training](../docs/experiment.md#one-more-motion)
+
+After the five-pair study, we looked for a counterexample to plan 72. Lowering a closed grip by 101 mm leaves the cube 2 mm above the floor. Its bottom stays exactly at the 11 mm upper limit for the last half second. The position, height and speed tests all pass. Of the eight single tests, only the two release tests separate the new failure from a clean placement.
+
+The model sees the first trial of this new comparison, seed 302027. The left image shows the lowered grip (B) and the right shows the 700 ms release (A). We reused the two prompt variants, schema, rendering setup, model and five repetitions. The simulator independently scores each proposed addition on the two selected actions across 48 shared seeds. The button to apply a change appears only if it rejects the example, reduces paid failures and preserves the placed cubes. Applying a change repeats the full action search.
+
+| Prompt | First answer separated the pair | Fixed on one retry | Still wrong |
+| --- | ---: | ---: | ---: |
+| Images only | 3 / 5 | 2 / 2 | 0 |
+| Images and readings | 0 / 5 | 4 / 5 | 1 |
+
+All five first answers with readings chose height. The first says the cube was above 11 mm. The log says 11 mm, which the test allows. After we told it both cubes passed, it suggested release over the last 500 ms. The model’s explanation still gets the sequence wrong. We can verify the proposed condition directly. In run five, the revision recommends a 62 mm position test that both attempts also pass. We leave that answer visible and disable application.
+
+These are repeated requests on **one additional pair** chosen after inspecting results. They stay outside the five-pair comparison. They cannot tell us whether including sensor readings helps or hurts in general.
+
+To reproduce the captures, run the following in a working copy. The first step also works without Chrome or Blender. The publish steps write the new two collections under `public/repair`. Choose an empty `REPAIR_DIR` for fresh model outputs.
+
+```sh
+npx tsx eval/lower.ts
+# Optional, render the extra image from the saved poses
+.venv/bin/python demo/pairs.py --lower
+npm run eval:repair -- --lower
+npx tsx eval/lower.ts --publish
+npx tsx eval/revise.ts --lower
+npm run eval:repair -- --lower --feedback
+npx tsx eval/revise.ts --lower --publish
+```

@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { makeBoard } from '../src/repair/logic'
+import { lowerTag, motionExamples } from '../src/repair/lower'
 import {
   parsePick,
   proposalJob,
@@ -17,11 +18,14 @@ import { createCell } from '../src/lab/simulator'
 import load from '@mujoco/mujoco'
 
 const root = process.env.REPAIR_DIR || '.work/repair/session'
+const lower = process.argv.includes('--lower')
+const file = lower ? 'lower-revisions.json' : 'revisions.json'
 const cell = createCell(await load())
-const { pairs } = makeBoard(cell)
+const board = makeBoard(cell)
+const pairs = lower ? { [lowerTag]: motionExamples(cell, board.states[72].command) } : board.pairs
 cell.dispose()
 const initial: Collection & { clientHash: string } = JSON.parse(
-  readFileSync('public/repair/answers.json', 'utf8'),
+  readFileSync('public/repair/' + (lower ? 'lower' : 'answers') + '.json', 'utf8'),
 )
 const jobs = initial.runs.flatMap((r) => {
   const { tag, version, repetition, receipt } = r
@@ -32,7 +36,7 @@ const jobs = initial.runs.flatMap((r) => {
   return [{ tag, version, repetition, job: correctionJob(tag, pair, version, receipt) }]
 })
 console.log('Rejections to revisit:', jobs.length)
-writeFileSync('.work/repair/revisions.json', JSON.stringify(jobs))
+writeFileSync('.work/repair/' + file, JSON.stringify(jobs))
 if (process.argv.includes('--publish')) {
   const revised: Run[] = []
   for (const { tag, version, repetition, job } of jobs) {
@@ -63,8 +67,5 @@ if (process.argv.includes('--publish')) {
       group.length,
     )
   }
-  writeFileSync(
-    'public/repair/revisions.json',
-    JSON.stringify({ ...initial, runs: revised }, null, 2) + '\n',
-  )
+  writeFileSync('public/repair/' + file, JSON.stringify({ ...initial, runs: revised }, null, 2) + '\n')
 }

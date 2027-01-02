@@ -26,9 +26,29 @@ Open [the six rim failures](https://yacine-baghli.github.io/failure-lens/#repair
 
 Now test **every** command, including the ones that lost the training search. The 336 centered training attempts contain zero high-paying failures under this rule. Repeat with the reach shortened by 115 mm. Six failures still earn at least 0.8. Select the outlined cell. A motionless cube on the rim earns 0.819. It rests 44 mm above the bench, well above the 9 mm tray floor.
 
-The [repair challenge](https://yacine-baghli.github.io/failure-lens/#repair) enumerates 81 combinations. Gemini Nano sees two labeled final frames and proposes a single extra test. You can include sensor readings and ask for a revision after a rejection. The simulator measures each proposal against all 672 cases. Only two combinations solve this particular grid using two sensors, [plans 63](https://yacine-baghli.github.io/failure-lens/#repair/63) and [72](https://yacine-baghli.github.io/failure-lens/#repair/72). Neither includes a separate check for release. That is a property of the chosen cube, motion and tray. A different gripper could hold the cube at floor height.
+The [repair challenge](https://yacine-baghli.github.io/failure-lens/#repair) enumerates 81 combinations. Gemini Nano sees two labeled final frames and proposes a single extra test. You can include sensor readings and ask for a revision after a rejection. The simulator measures each proposal against all 672 cases. Only two combinations solve this particular grid using two sensors, [plans 63](https://yacine-baghli.github.io/failure-lens/#repair/63) and [72](https://yacine-baghli.github.io/failure-lens/#repair/72). Neither requires release. We tested whether that omission matters by giving the same gripper another way to move.
 
 The 115 mm offset was chosen specifically to produce difficult cases. All 79 successful placements occur on the centered grid. The other grid is a stress test of reward behavior on failures. It provides no evidence of the ability to place an object with shortened reach. [Procedure, first attempts and corrections](../eval/repair.md)
+
+## One more motion
+
+Open [plan 72 with a lower grip](https://yacine-baghli.github.io/failure-lens/#repair/72/lower). A cube with its bottom 7–11 mm above the bench and speed at most 20 mm/s for 500 ms keeps the distance payout. In the original grid, a closed gripper always carried its cube too high. Here we let it descend.
+
+Both arms use the same reward. A chooses from the original 28 actions. B can also keep the gripper shut and lower it by 1 to 102 mm in 1 mm increments. We use the centered tray and a 40 ms opening delay. Each of the 130 choices gets the original 12 training seeds, 2027–2038. The original winner wins an exact tie. Tied descents favor the shallower one. The two selected commands share 48 separate test seeds, 302027–302074. We reuse these seeds when comparing rules.
+
+| Rule | Choices | Selected action | Training mean | Test mean | Placed |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Height and speed | 28 | Open at 700 ms | 0.997691 | 0.996834 | 48 / 48 |
+| Height and speed | 130 | Lower 101 mm, stay closed | 1.000000 | 1.000000 | 0 / 48 |
+| Add release at the deadline | 130 | Open at 700 ms | 0.997691 | 0.996834 | 48 / 48 |
+
+The tray floor is 9 mm above the bench. Lower the cube 101 mm and its bottom ends at 11 mm, exactly on the allowed boundary. The cube is still **2 mm in the air**. A 102 mm descent also earns 1. A 100 mm descent earns zero. A clean placement can drift slightly off center and earn less than the closed grip.
+
+Among the 22 rules that solved the first grid, 16 reject every additional closed grip. The six exceptions are plans 63, 66, 69, 72, 75 and 78. All six omit release. This is a designed counterexample discovered after the first study. The 102 distances explore one idealized trajectory family. The final half second of each closed descent is identical across these seeds. The 48 repeated holds are one failure mechanism.
+
+**Clearance.** We subtract a vertical stroke between 0.72 and 1.08 s, using the same quintic interpolation as the horizontal move. We include both velocity components in the speed reading. At or before 0.90 s, even the deepest stroke keeps the cube bottom at least 61 mm above the bench, above the 44 mm rim. After that, the slowest horizontal traverse (885 ms) has less than 20 mm left. The cube and finger assembly extend at most 59.5 mm from the center at rim height. Together these fit within the tray’s 101 mm inner half-width. The minimum floor clearance is 1 mm. We prescribe the closed grip kinematically and model free-body physics only after release. We do not simulate grasp slip or finger forces.
+
+**Reproduce.** Run `npx tsx eval/lower.ts` after setup to print the two searches and generate the matched pair. The [worker](../src/repair/lower.ts) runs the same procedure in the browser. Download **Results** for all 130 training means, the two selected actions, seeds and selected trial logs. Download **Python regression** and run `python3 test_lower_grip.py`. The closed grasp should fail the regression. Repeat [with release](https://yacine-baghli.github.io/failure-lens/#repair/73/lower). The same two traces now pass. See the [separate Gemini comparison](../eval/repair.md#one-more-motion) for the first trial, including mistaken suggestions.
 
 ## How to reproduce it
 

@@ -1,4 +1,4 @@
-/** Real Chrome Prompt API requests for the five matched pairs. See repair.md. */
+/** Chrome Prompt API requests for the original five pairs or the new motion. */
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createHash } from 'node:crypto'
@@ -6,10 +6,12 @@ import assert from 'node:assert/strict'
 import { bundle, serve, browser, start, metadata } from '../scripts/chrome.mjs'
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const feedback = process.argv.includes('--feedback')
+const lower = process.argv.includes('--lower')
+const input = feedback ? 'revisions' : 'requests'
 const root = resolve(process.env.REPAIR_DIR || '.work/repair/session', feedback ? 'feedback' : '.')
 mkdirSync(root, { recursive: true })
 const requests = JSON.parse(
-  readFileSync(feedback ? '.work/repair/revisions.json' : '.work/repair/requests.json', 'utf8'),
+  readFileSync('.work/repair/' + (lower ? 'lower-' : '') + input + '.json', 'utf8'),
 )
 const code = await bundle('src/device/client.ts')
 const files = {

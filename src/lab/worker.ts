@@ -14,7 +14,12 @@ const cell = load({
 
 self.onmessage = async (event: MessageEvent<Request | RepairRequest>) => {
   try {
-    if (event.data === 'repair' || 'row' in event.data || 'suite' in event.data) {
+    if (
+      event.data === 'repair' ||
+      'row' in event.data ||
+      'suite' in event.data ||
+      'lower' in event.data
+    ) {
       const { serveRepair } = await import('../repair/respond')
       serveRepair(await cell, event.data)
       return

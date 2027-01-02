@@ -1,5 +1,6 @@
 """Unmarked final frame pairs for the reward repair experiment."""
 import json
+import sys
 from pathlib import Path
 from math import cos, sin
 from PIL import Image
@@ -8,7 +9,8 @@ from cell import bpy, setup, sample, light, settings, render, Vector, X, Y
 base=Path('.work/repair')
 directory=Path('public/repair')
 directory.mkdir(exist_ok=True)
-pairs=json.loads((base/'board.json').read_text())['pairs']
+lower='--lower' in sys.argv
+pairs=json.loads((base/('lower.json' if lower else 'board.json')).read_text())['pairs']
 sc,update=setup('place',lab=True)
 light(sc)
 settings(sc,1024,40,False)
@@ -38,4 +40,4 @@ for j,(tag,pair) in enumerate(pairs.items()):
     plate.save(directory/(tag+'.webp'),quality=94,method=6)
     sheet.paste(plate,(0,j*384))
     print(tag,flush=True)
-sheet.save(base/'pairs.jpg',quality=92)
+sheet.save(base/('lower.jpg' if lower else 'pairs.jpg'),quality=92)

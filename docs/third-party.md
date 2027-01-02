@@ -19,7 +19,7 @@ The [full npm inventory](npm.md) includes transitive and optional packages, exac
 
 ## APIs and data
 
-- The five [repair images](../public/repair) are Blender renders of our MuJoCo trajectories. The measurements and labels come from that workcell. The accompanying JSON files preserve local Chrome Prompt API responses, including rejected answers. The screenshots, speed chart and exported Python results in the last part of the film use these same trials.
+- The [repair images](../public/repair) are Blender renders of our simulated trajectories. Five pairs come from the original comparison. A sixth pair shows an exploratory lower grip. The measurements and labels come from that workcell. The accompanying JSON files preserve local Chrome Prompt API responses, including rejected answers. The screenshots, speed chart and exported Python results in the last part of the film use these same trials.
 
 - On-device requests use the [Chrome Prompt API](https://developer.chrome.com/docs/ai/prompt-api). Chrome manages the model and any download. The recorded runs used Google Chrome 159.0.8154.113 and its installed Gemini Nano model, manifest `v3Nano` 2025.08.14.1358. The repository includes the prompts, schema, selected input frames, timings and raw replies. No model weights or browser binaries are redistributed. Fresh runs in another Chrome installation may use another model or yield different results.
 - The optional server makes structured inference requests to the [Google Gemini Developer API](https://aistudio.google.com/docs/) through the official JavaScript SDK. This path requires separate access. Its outputs are distinct from the recorded Chrome responses.

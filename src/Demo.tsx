@@ -128,6 +128,10 @@ export function Demo({ open }: { open: () => void }) {
           your own solution against all 672 simulated attempts.
         </p>
         <p>
+          Want to break the fix from the film? <a href="#repair/72/lower">Let the gripper move down</a>.
+          Compare the scores, then raise the cube by one millimeter.
+        </p>
+        <p>
           Open the <a href="#lab">reward lab</a> and choose <b>Open over tray</b>. Pause at the end of
           trial 01 and check the gap below the cube. Switch to <b>Settle for 500 ms</b>, add 180 ms of
           lag, then retrain. All 48 test pairs run in your browser.

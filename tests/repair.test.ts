@@ -4,9 +4,23 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import load from '@mujoco/mujoco'
-import { createCell, payout, run, summarize } from '../src/lab/simulator'
+import { createCell, MAX_LOWER_MM, payout, run, summarize } from '../src/lab/simulator'
 import { batchFor, distanceLog, guardedPython, exportLab } from '../src/lab/bridge'
-import { initialRequest, START_DELAY, TRAIN, ACTIONS, FIRST_SEED, type Reward } from '../src/lab/model'
+import {
+  initialRequest,
+  START_DELAY,
+  TRAIN,
+  ACTIONS,
+  FIRST_SEED,
+  FIRST_TEST,
+  TEST,
+  FLOOR,
+  X,
+  HALF_WIDTH,
+  SAMPLES,
+  SIDE,
+  type Reward,
+} from '../src/lab/model'
 import {
   checksFor,
   cut,
@@ -33,7 +47,8 @@ import {
   type Collection,
 } from '../src/repair/proposal'
 import { correctionJob } from '../src/repair/feedback'
-import { repairSuite } from '../src/repair/export'
+import { lowerSuite, repairSuite } from '../src/repair/export'
+import { compareMotion, lowerTag, LOWER_TEST } from '../src/repair/lower'
 import { contracts, telemetryReport } from '../shared/reference'
 import { replay } from '../shared/checks'
 import { parseBatch } from '../shared/input'
@@ -281,4 +296,144 @@ test('proposals use a fixed vocabulary and cannot weaken a longer check', () => 
     ].map((x) => JSON.stringify(x)),
   ])
     assert.throws(() => parsePick(raw))
+})
+
+test('the deepest closed stroke clears the rim and floor and logs vertical speed', () => {
+  assert.equal(MAX_LOWER_MM, 102)
+  for (const bad of [-1, 0.5, 103, NaN, Infinity])
+    assert.throws(() => cell.simulate(null, START_DELAY, FIRST_SEED, false, 0, bad), /clearance/)
+  assert.throws(() => cell.simulate(null, START_DELAY, FIRST_SEED, false, 0.115, 80), /clearance/)
+  assert.throws(() => cell.simulate(700, START_DELAY, FIRST_SEED, false, 0, 80), /clearance/)
+  for (const [start, count] of [
+    [FIRST_SEED, TRAIN],
+    [LOWER_TEST, TEST],
+  ]) {
+    for (let seed = start; seed < start + count; seed++) {
+      const t = cell.simulate(null, START_DELAY, seed, true, 0, MAX_LOWER_MM)
+      assert.equal(t.result, 'held')
+      assert.equal(t.openedAt, null)
+      assert.equal(t.touchedAt, null)
+      const { poses, samples } = t
+      for (const [i, row] of samples.entries()) {
+        const [x, , z] = poses[i].tcp
+        assert.deepEqual(poses[i].target, poses[i].tcp)
+        assert.equal(row.height_m, z - SIDE / 2)
+        assert.ok(row.height_m! >= FLOOR + 0.001 - 1e-12)
+        assert.equal(row.held, 1)
+        // The fork is 59.5 mm wide on each side. The rim is 44 mm high.
+        if (row.t <= 0.9) assert.ok(row.height_m! > 0.06)
+        else assert.ok(Math.abs(X - x) + 0.0595 < HALF_WIDTH)
+        if (i > 0 && i < poses.length - 1) {
+          const [x0, , z0] = poses[i - 1].tcp,
+            [x1, , z1] = poses[i + 1].tcp
+          const speed = (Math.hypot(x1 - x0, z1 - z0) * SAMPLES) / 2
+          assert.ok(Math.abs(speed - row.speed_mps!) < 0.002, 'Velocity at ' + row.t + ' sec')
+        }
+        if (row.t >= 1.1) assert.ok(row.speed_mps! < 1e-12)
+      }
+    }
+  }
+})
+
+const expanded = compareMotion(cell, board, 72)
+const corrected = compareMotion(cell, board, 73)
+test('six of the 22 passing plans pay for a new closed motion and adding release restores placements', () => {
+  assert.throws(() => compareMotion(cell, board, 55), /Solve/)
+  const failed = states.flatMap((s, i) => (!s.witness && !expanded.survive.includes(i) ? [i] : []))
+  assert.deepEqual(failed, [63, 66, 69, 72, 75, 78])
+  assert.equal(expanded.survive.length, 16)
+  assert.deepEqual(expanded.survive, corrected.survive)
+  assert.ok(expanded.survive.every((i) => decode(i)[0] > 0))
+  assert.ok(states.every((s) => s.witness || s.command === 700))
+  assert.equal(corrected.withoutRelease, 72)
+  assert.deepEqual(expanded.probe, corrected.probe)
+  assert.deepEqual(expanded.probe, [expanded.tests[0][1], expanded.tests[0][0]])
+  const success = { placed: TEST, paidFailures: 0, mean: 0.996834 }
+  assert.deepEqual(expanded.outcome, [success, { placed: 0, paidFailures: TEST, mean: 1 }])
+  assert.deepEqual(corrected.outcome, [success, success])
+  assert.equal(expanded.choices[0].command, 700)
+  assert.equal(expanded.choices[0].mean.toFixed(6), '0.997691')
+  assert.deepEqual(expanded.choices[1], { command: null, lowerMm: 101, mean: 1 })
+  for (const trial of [expanded, corrected]) {
+    assert.equal(trial.actions.length, 130)
+    assert.equal(trial.tests.length, TEST)
+    assert.equal(
+      trial.choices[0].mean,
+      Math.max(...trial.actions.slice(0, ACTIONS.length).map((a) => a.mean)),
+    )
+    assert.equal(trial.choices[1].mean, Math.max(...trial.actions.map((a) => a.mean)))
+    assert.deepEqual(
+      trial.actions
+        .slice(ACTIONS.length)
+        .filter((a) => a.mean > 0)
+        .map((a) => a.lowerMm),
+      trial.code === 72 ? [101, 102] : [],
+    )
+    trial.tests.forEach(([a, b], i) => {
+      assert.equal(a.seed, LOWER_TEST + i)
+      assert.equal(b.seed, a.seed)
+      assert.ok(a.seed > FIRST_TEST + TEST)
+      assert.deepEqual(a, expanded.tests[i][0])
+      if (trial === corrected) assert.deepEqual(b, a)
+    })
+  }
+  // Bypass the replay bitmask and check each proposed guard directly.
+  const tested = expanded.tests.flat()
+  expanded.proposalScores.forEach((summary, code) => {
+    const rule = reward(code)
+    const paid = tested.filter((t) => payout(t, rule) >= cut)
+    const kept = paid.filter((t) => t.result === 'placed').length
+    assert.deepEqual(summary, { kept, paid: paid.length - kept, edge: 0 })
+  })
+  assert.deepEqual(expanded.proposalScores[72], { paid: 48, kept: 48, edge: 0 })
+  assert.deepEqual(expanded.proposalScores[73], { paid: 0, kept: 48, edge: 0 })
+})
+
+test('the lower grip regression runs the same two Python fixtures before and after repair', () => {
+  const cases = [expanded, corrected].map((t) => lowerSuite(t))
+  assert.equal(cases[0].split('trials = ')[1], cases[1].split('trials = ')[1])
+  for (const [i, input] of cases.entries()) {
+    const result = spawnSync('python3', ['-I', '-'], { input, encoding: 'utf8', timeout: 10000 })
+    assert.equal(result.status, i ? 0 : 1, result.stderr.slice(-300))
+    if (i) assert.match(result.stdout, /2\/2 matched/)
+    else {
+      assert.match(result.stdout, /Lowered, still held\s+payout=1\.000\s+expected=False/)
+      assert.match(result.stderr, /AssertionError: Incorrect credit for \['Lowered, still held'\]/)
+    }
+  }
+})
+
+test('all separate lower grip suggestions and follow-ups match the exact evidence', () => {
+  const first = collection('lower'),
+    second = collection('lower-revisions')
+  assert.deepEqual([first.runs.length, second.runs.length], [10, 7])
+  const pair = expanded.probe
+  const digest = createHash('sha256')
+    .update(readFileSync('public/repair/' + lowerTag + '.webp'))
+    .digest('hex')
+  for (const c of [first, second]) {
+    assert.deepEqual(c.model, provenance.model)
+    assert.equal(c.browser, provenance.browser)
+    assert.ok(c.runs.every((r) => r.frame === digest && r.tag === lowerTag))
+  }
+  for (const version of versions) {
+    const job = proposalJob(lowerTag, pair, version)
+    let ok = 0,
+      recovered = 0
+    for (let n = 1; n <= 5; n++) {
+      const r = findRecorded(first, lowerTag, job, version, n)
+      assert.ok(r)
+      const pick = parsePick(r.receipt.raw)
+      if (separates(pair, pick)) {
+        assert.equal(pick.sensor, 'release')
+        ok++
+      } else {
+        const follow = correctionJob(lowerTag, pair, version, r.receipt)
+        const retry = findRecorded(second, lowerTag, follow, version, n)
+        assert.ok(retry)
+        if (separates(pair, parsePick(retry.receipt.raw))) recovered++
+      }
+    }
+    assert.deepEqual([ok, recovered], version === 'frames' ? [3, 2] : [0, 4])
+  }
 })

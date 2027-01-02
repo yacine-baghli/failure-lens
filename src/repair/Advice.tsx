@@ -15,6 +15,7 @@ import {
   type PickTest,
 } from './proposal'
 import { correctionJob } from './feedback'
+import { lowerTag } from './lower'
 import { Evidence } from './Evidence'
 import type { Trial } from '../lab/model'
 
@@ -77,7 +78,11 @@ export function explain(trial: Trial, pick: PickTest) {
 }
 
 type Sources = { first: Collection; second?: Collection }
-function useRecords() {
+type Comparison = {
+  pairs: Board['pairs']
+  states: Pick<Board['states'][number], 'paid' | 'edge' | 'kept'>[]
+}
+function useRecords(lower: boolean) {
   const [source, set] = useState<Sources>()
   const [failed, unavailable] = useState(false)
   useEffect(() => {
@@ -90,16 +95,16 @@ function useRecords() {
       return data
     }
     async function read() {
-      const first = await load('answers')
+      const first = await load(lower ? 'lower' : 'answers')
       if (!c.signal.aborted) set({ first })
-      const second = await load('revisions')
+      const second = await load(lower ? 'lower-revisions' : 'revisions')
       if (!c.signal.aborted) set({ first, second })
     }
     read().catch(() => {
       if (!c.signal.aborted) unavailable(true)
     })
     return () => c.abort()
-  }, [])
+  }, [lower])
   return { source, failed }
 }
 
@@ -114,7 +119,7 @@ function TestResult({
   attempt: Attempt
   plan: Plan
   tag: string
-  board: Board
+  board: Comparison
   apply: (p: Plan) => void
   second?: boolean
 }) {
@@ -144,6 +149,20 @@ function TestResult({
           {names[sensors.indexOf(pick.sensor)]} · {pick.window === 'end' ? 'at the end' : 'last 500 ms'}
         </h3>
         <blockquote>“{pick.reason}”</blockquote>
+        {tag === lowerTag && !second && (
+          <figure className="lower-input">
+            <img
+              src={base('repair/' + lowerTag + '.webp')}
+              width={320}
+              height={120}
+              alt="The closed gripper around the cube, then a released cube on the floor of the tray."
+            />
+            <figcaption>
+              <span>B · held</span>
+              <span>A · placed</span>
+            </figcaption>
+          </figure>
+        )}
         <ReceiptView attempt={attempt} title="Prompt and response" />
       </div>
       <div className="proposal-test">
@@ -166,11 +185,11 @@ function TestResult({
   )
 }
 
-type Input = { plan: Plan; tag: string; board: Board; apply: (p: Plan) => void }
+type Input = { plan: Plan; tag: string; board: Comparison; apply: (p: Plan) => void }
 export function Advice(props: Input) {
   const [variant, set] = useState<Version>('measured')
   const [rep, choose] = useState(1)
-  const { source, failed } = useRecords()
+  const { source, failed } = useRecords(props.tag === lowerTag)
   // Follow the chosen run through the repair. Only the evidence for the
   // current pair is reset when a different failure comes into view.
   return <Suggestion key={props.tag} {...props} {...{ variant, set, rep, choose, source, failed }} />
@@ -248,8 +267,9 @@ function Suggestion({
         </div>
       </div>
       <p>
-        Gemini sees two labeled images and eight possible tests. The logs add each sensor’s range and
-        final value. A suggestion has to catch the failure and keep every placement.
+        {tag === lowerTag
+          ? 'Gemini sees trial 1 with the failure on the left. We test its suggestion on all 96 attempts. It has to catch the failure and keep every placement.'
+          : 'Gemini sees two labeled images and eight possible tests. The logs add each sensor’s range and final value. A suggestion has to catch the failure and keep every placement.'}
       </p>
       {attempt ? (
         <TestResult {...{ attempt, plan, tag, board, apply }} />
@@ -309,7 +329,11 @@ function Suggestion({
       </div>
       <div className="explain-pick">
         <span>We check the rule mechanically. Its explanation may still be wrong.</span>
-        <a target="_blank" rel="noreferrer" href={repository + '/blob/main/eval/repair.md'}>
+        <a
+          target="_blank"
+          rel="noreferrer"
+          href={repository + '/blob/main/eval/repair.md' + (tag === lowerTag ? '#one-more-motion' : '')}
+        >
           All requests and results <ArrowUpRight size={14} />
         </a>
       </div>

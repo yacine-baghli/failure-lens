@@ -58,6 +58,8 @@ def main():
             f"Run the robot experiment\n{APP}\n\nWalkthrough\n{APP}#demo\n\n"
             f"Try to stop all 191 paid failures\n{APP}#repair\n\n"
             f"Replay a cube balancing on the tray rim\n{APP}#repair/55\n\n"
+            f"Give the gripper another move\n{APP}#repair/72/lower\n\n"
+            f"Check the release fix\n{APP}#repair/73/lower\n\n"
             f"Wrist cameras\n{APP}#field\n\nInspect six rollouts\n{APP}#place\n\n"
             f"Human-label evaluation\n{APP}#evaluation\n\nSource and setup\n{REPO}\n\n"
             "This preview contains the English video, timed captions in two formats, "
@@ -84,6 +86,7 @@ def main():
         "docs/workspace.webp": "media/workspace.webp",
         "docs/repair.webp": "media/repair.webp",
         "docs/feedback.webp": "media/feedback.webp",
+        "docs/lower.webp": "media/lower.webp",
         "public/preview.jpg": "media/link-preview.jpg",
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

@@ -19,3 +19,6 @@ test-results/
 
 /artifacts/Failure-Lens-preview.zip
 /artifacts/Failure-Lens-preview.tmp
+/artifacts/Failure-Lens-offline/
+/artifacts/Failure-Lens-offline.zip
+/artifacts/Failure-Lens-offline.tmp

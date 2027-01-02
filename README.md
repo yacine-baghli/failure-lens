@@ -2,7 +2,7 @@
 
 **The robot scored 100% on 48 attempts. It never let go.**
 
-[Run the experiment](https://yacine-baghli.github.io/failure-lens/) · [Try the repair challenge](https://yacine-baghli.github.io/failure-lens/#repair) · [Watch the 118-second film](https://yacine-baghli.github.io/failure-lens/#demo) · [Judge two real attempts](https://yacine-baghli.github.io/failure-lens/#field) · [Inspect the human-label study](https://yacine-baghli.github.io/failure-lens/#evaluation)
+[Run the experiment](https://yacine-baghli.github.io/failure-lens/) · [Try the repair challenge](https://yacine-baghli.github.io/failure-lens/#repair) · [Break the fix](https://yacine-baghli.github.io/failure-lens/#repair/72/lower) · [Watch the 118-second film](https://yacine-baghli.github.io/failure-lens/#demo) · [Judge two real attempts](https://yacine-baghli.github.io/failure-lens/#field) · [Inspect the human-label study](https://yacine-baghli.github.io/failure-lens/#evaluation)
 
 [![Two grippers over blue trays. Distance alone pays for a hover. The release and settle rule produces 48 successful placements.](docs/workspace.webp)](https://yacine-baghli.github.io/failure-lens/)
 
@@ -39,6 +39,14 @@ That is the **first saved run with sensor logs**. Switch between all five runs o
 Try [a fix that looks perfect](https://yacine-baghli.github.io/failure-lens/#repair/55). It trains a controller that passes all 48 standard tests. Shorten the reach and six failures still earn credit. Select the outlined square to see a cube balancing on the rim.
 
 [![One cube balances on the rim for 0.819 points. Six failures in the shorter-reach trials still earn credit.](docs/repair.webp)](https://yacine-baghli.github.io/failure-lens/#repair/55)
+
+## What if the robot gets one more move?
+
+[Give it a lower grip](https://yacine-baghli.github.io/failure-lens/#repair/72/lower). Use the two checks that just passed all 672 tests. A can choose when to open. B can also lower the closed gripper. B finds a way to earn **1.000 on every trial without putting the cube down**.
+
+[![The left arm places all 48 cubes. The right arm holds its cube two millimeters above the floor and earns more.](docs/lower.webp)](https://yacine-baghli.github.io/failure-lens/#repair/72/lower)
+
+Move the cube up by 1 mm. The reward disappears. With **Gemini’s pick**, see why the model’s first answer misses this boundary. Click **Require release** and both arms place all 48 cubes. Six of the original 22 fixes pay for the new motion. [Protocol and geometry](docs/experiment.md#one-more-motion) · [All 17 follow-up responses](eval/repair.md#one-more-motion)
 
 ## What Gemini does
 
@@ -142,6 +150,12 @@ npm run dev
 ```
 
 Keep the key out of client variables, URLs and Git. Use **Run with Gemini** on an example or **Upload rollouts → Gemini** for your own batch. `npm run cache -- place sort drawer` makes nine paid requests for redistributable examples and writes validated server reports. [Deployment and limits](docs/deployment.md) · [Video input](https://aistudio.google.com/docs/video-understanding) · [Structured output](https://aistudio.google.com/docs/structured-output) · [API terms](https://aistudio.google.com/docs/terms)
+
+### Present without Wi-Fi
+
+After `npm ci`, run `npm run offline` on a machine with Python 3.9 or newer. Extract `artifacts/Failure-Lens-offline.zip`. On a Mac, double-click `Open Failure Lens.command`. You can also run `python3 -I serve.py` in the extracted folder. The launcher serves the bundled site on the local computer and opens the browser. Press Ctrl+C when finished.
+
+The archive includes the experiment, challenge, film, captions, real footage, model replies and a short pitch guide. You can replay saved runs without a model download. For fresh on-device answers, verify Chrome’s model availability before going offline. Citation links need a connection.
 
 ## Privacy and credits
 

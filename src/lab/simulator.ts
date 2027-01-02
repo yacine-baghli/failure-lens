@@ -77,6 +77,11 @@ export function perturbations(seed: number) {
 const sat = (v: number) => Math.max(0, Math.min(1, v))
 const ease = (u: number) => u ** 3 * (10 - 15 * u + 6 * u * u)
 const smooth = (u: number) => ease(sat(u))
+// Optional closed-grip actions in the follow-up. The downward stroke begins
+// late in the approach and ends before the required half-second hold.
+export const MAX_LOWER_MM = 102
+const DESCENT_START = 0.72
+const DESCENT_TIME = 0.36
 
 // Projection of a rotated cube on the world axes using the absolute rotation matrix.
 function extents(w: number, x: number, y: number, z: number) {
@@ -91,7 +96,25 @@ function extents(w: number, x: number, y: number, z: number) {
 export function createCell(mj: MainModule) {
   const model = mj.MjModel.from_xml_string(mjcf)
   const data = new mj.MjData(model)
-  function simulate(command: Action, delay: number, seed: number, record = true, shortfall = 0): Trial {
+  function simulate(
+    command: Action,
+    delay: number,
+    seed: number,
+    record = true,
+    shortfall = 0,
+    lowerMm = 0,
+  ): Trial {
+    if (
+      lowerMm !== 0 &&
+      (command !== null ||
+        shortfall !== 0 ||
+        !Number.isInteger(lowerMm) ||
+        lowerMm < 0 ||
+        lowerMm > MAX_LOWER_MM)
+    )
+      throw Error(
+        'Lowering is only supported for a centered, closed grasp with clearance above the tray.',
+      )
     const env = perturbations(seed)
     // A calibration error can stop the arm short of the tray in the repair exercise.
     // The tray itself, the objective and the physical referee stay in world coordinates.
@@ -118,7 +141,12 @@ export function createCell(mj: MainModule) {
       const vx = (reach * 30 * u * u * (1 - u) * (1 - u)) / env.travel
       const elapsed = (tick - release) / HZ
       const opening = SIDE + 0.058 * smooth(elapsed / 0.083)
-      const tz = CARRY_Z + 0.078 * smooth((elapsed - 0.05) / 0.36)
+      const down = lowerMm ? sat((t - DESCENT_START) / DESCENT_TIME) : 0
+      const drop = (lowerMm / 1000) * ease(down)
+      const vz = lowerMm
+        ? ((lowerMm / 1000) * 30 * down * down * (1 - down) * (1 - down)) / DESCENT_TIME
+        : 0
+      const tz = CARRY_Z + 0.078 * smooth((elapsed - 0.05) / 0.36) - drop
       const held = tick < release
       if (tick === release) {
         pos[0] = tx
@@ -127,10 +155,10 @@ export function createCell(mj: MainModule) {
       if (!held) mj.mj_step1(model, data)
       const x = held ? tx : pos[0],
         y = held ? Y : pos[1],
-        z = held ? CARRY_Z : pos[2]
+        z = held ? tz : pos[2]
       const ex = Math.abs(x - X),
         ey = Math.abs(y - Y)
-      const speed = held ? vx : Math.hypot(vel[0], vel[1], vel[2])
+      const speed = held ? (lowerMm ? Math.hypot(vx, vz) : vx) : Math.hypot(vel[0], vel[1], vel[2])
       const [rx, ry, rz] = extents(pos[3], pos[4], pos[5], pos[6])
       inside = ex + rx <= HALF_WIDTH && ey + ry <= HALF_WIDTH
       supported = !held && sensor[0] > 0

@@ -312,6 +312,10 @@ for (const width of [320, 1440]) {
     await page.getByText('Read the transcript').click()
     await expect(page.locator('.watch-note details')).toContainText('real robot')
     await expect(page.locator('.film-challenge')).toHaveAttribute('href', '#repair')
+    await expect(page.getByRole('link', { name: 'Let the gripper move down' })).toHaveAttribute(
+      'href',
+      '#repair/72/lower',
+    )
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
     await button(page, 'Try the experiment').click()
     await expect(page.locator('.win-count').last()).toContainText('48')

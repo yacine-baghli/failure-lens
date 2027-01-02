@@ -55,7 +55,15 @@ Open the [lab](https://yacine-baghli.github.io/failure-lens/), the [rim landing]
 | 32–48 s | Switch to the late pair. Click **Gemini’s pick**, then **See Gemini’s reply to the rejection**. | “These two look identical. Gemini picked position. Both pass. We gave it that result. Its second answer catches the movement you can’t see in a still.” |
 | 48–60 s | Apply the revision. Click **Python tests**, then **Train B** after the file downloads. | “All 79 placements keep their credit. No paid failures in the grid. Take the tests with you, or train a controller and check it on new trials.” |
 
+**Optional 20-second follow-up.** When the score reaches zero, click **Test lower grip** or [open the extended test](https://yacine-baghli.github.io/failure-lens/#repair/72/lower). “We just passed 672 tests. Let the gripper move down, and it finds a better-paying failure. Two millimeters above the tray. Still holding the cube.” Raise it one millimeter, then click **Require release**. “The score drops a fraction. All 48 placements come back.” This extension is separate from the film.
+
 If asked what the robot actually learns, show **Why did it choose this timing?** The arm follows a fixed path, and the search chooses an opening time from 28 actions. If asked whether cameras can replace telemetry, show the [real wrist clips](https://yacine-baghli.github.io/failure-lens/#field) and the [24-case evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation).
+
+## Present offline
+
+After `npm ci`, use `npm run offline` to package the app with its media and saved answers. Extract `artifacts/Failure-Lens-offline.zip` and double-click `Open Failure Lens.command` on macOS or run `python3 -I serve.py` in that folder. Windows can use `py -3 -I serve.py`. The launcher needs Python 3.9 or newer and a browser. It binds to the local computer only. Keep the terminal open during the demo and press Ctrl+C to stop it.
+
+The same folder includes the complete film in `web/demo.mp4`. If the computer has no Python installation, play that file directly. For a fresh on-device request offline, prepare a supported Chrome desktop with Gemini Nano already installed.
 
 ## Rebuild the film
 
