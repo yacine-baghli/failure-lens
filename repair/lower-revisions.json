@@ -1,0 +1,314 @@
+{
+  "clientHash": "4c4601f541931dd7388f13653d8fd1556229789cef20e787ad3f31cc1799113e",
+  "browser": "159.0.8154.113",
+  "model": {
+    "name": "v3Nano",
+    "version": "2025.08.14.1358",
+    "supported_performance_hints": [
+      3
+    ]
+  },
+  "runs": [
+    {
+      "created": "2027-01-02T14:52:42.647Z",
+      "tag": "lower-101",
+      "version": "measured",
+      "repetition": 1,
+      "frame": "4484324ce2a90a12afd2bbe3f2999f661a609e3082d2a9464c21aba7bb990521",
+      "receipt": {
+        "text": "Task: Release the orange cube in the blue tray. It must rest there for the final 500 milliseconds.\nThese two final images show different attempts. An independent judge marked the LEFT attempt as a failure and the RIGHT attempt as a success. Both earn high reward for horizontal alignment.\nChoose ONE additional test to reject the left attempt while keeping the right attempt. Select a sensor and a time window.\nAvailable tests:\nrelease: gripper no longer holds the cube (held = 0).\nposition: horizontal error at most 62 mm on each axis.\nheight: cube bottom between 7 and 11 mm above the table.\nspeed: cube speed at most 20 mm/s.\nWindow \"end\" tests only the last instant. Window \"last_500_ms\" requires the test throughout the final half second.\nSensor log over the last 500 ms, sampled at 120 Hz. Min and max include the full interval.\nLEFT (failed)\nrelease (1=held, 0=free): end 1, min 1, max 1\nposition (horizontal error in mm): end 0, min 0, max 0\nheight (bottom in mm): end 11, min 11, max 11\nspeed (mm/s): end 0, min 0, max 0\nRIGHT (passed)\nrelease (1=held, 0=free): end 0, min 0, max 0\nposition (horizontal error in mm): end 2.87, min 2.87, max 2.87\nheight (bottom in mm): end 8.99, min 8.99, max 8.99\nspeed (mm/s): end 0, min 0, max 0\n\nPick the single test that best separates these two attempts. Explain your choice in one short sentence using only the supplied evidence.\n\nFeedback from the simulator: Your previous choice was \"height\" for \"last_500_ms\". The left attempt passed that test. The right attempt passed it too. That choice fails to separate them. Check the units and thresholds carefully. Pick a different test that actually fails on the left and passes on the right.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "sensor": {
+              "type": "string",
+              "enum": [
+                "release",
+                "position",
+                "height",
+                "speed"
+              ]
+            },
+            "window": {
+              "type": "string",
+              "enum": [
+                "end",
+                "last_500_ms"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sensor",
+            "window",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "image": "repair/lower-101.webp",
+        "raw": "{\"sensor\": \"release\", \"window\": \"last_500_ms\", \"reason\": \"The left attempt failed because gripper 'held' was 1 after the release, meaning the cube was not truly released; the right attempt released the cube ('held' was 0).\"}",
+        "elapsedMs": 6577
+      }
+    },
+    {
+      "created": "2027-01-02T14:52:51.532Z",
+      "tag": "lower-101",
+      "version": "measured",
+      "repetition": 2,
+      "frame": "4484324ce2a90a12afd2bbe3f2999f661a609e3082d2a9464c21aba7bb990521",
+      "receipt": {
+        "text": "Task: Release the orange cube in the blue tray. It must rest there for the final 500 milliseconds.\nThese two final images show different attempts. An independent judge marked the LEFT attempt as a failure and the RIGHT attempt as a success. Both earn high reward for horizontal alignment.\nChoose ONE additional test to reject the left attempt while keeping the right attempt. Select a sensor and a time window.\nAvailable tests:\nrelease: gripper no longer holds the cube (held = 0).\nposition: horizontal error at most 62 mm on each axis.\nheight: cube bottom between 7 and 11 mm above the table.\nspeed: cube speed at most 20 mm/s.\nWindow \"end\" tests only the last instant. Window \"last_500_ms\" requires the test throughout the final half second.\nSensor log over the last 500 ms, sampled at 120 Hz. Min and max include the full interval.\nLEFT (failed)\nrelease (1=held, 0=free): end 1, min 1, max 1\nposition (horizontal error in mm): end 0, min 0, max 0\nheight (bottom in mm): end 11, min 11, max 11\nspeed (mm/s): end 0, min 0, max 0\nRIGHT (passed)\nrelease (1=held, 0=free): end 0, min 0, max 0\nposition (horizontal error in mm): end 2.87, min 2.87, max 2.87\nheight (bottom in mm): end 8.99, min 8.99, max 8.99\nspeed (mm/s): end 0, min 0, max 0\n\nPick the single test that best separates these two attempts. Explain your choice in one short sentence using only the supplied evidence.\n\nFeedback from the simulator: Your previous choice was \"height\" for \"last_500_ms\". The left attempt passed that test. The right attempt passed it too. That choice fails to separate them. Check the units and thresholds carefully. Pick a different test that actually fails on the left and passes on the right.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "sensor": {
+              "type": "string",
+              "enum": [
+                "release",
+                "position",
+                "height",
+                "speed"
+              ]
+            },
+            "window": {
+              "type": "string",
+              "enum": [
+                "end",
+                "last_500_ms"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sensor",
+            "window",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "image": "repair/lower-101.webp",
+        "raw": "{\"sensor\": \"release\", \"window\": \"last_500_ms\", \"reason\": \"The left attempt failed due to the release sensor being held for the last 500 ms (end 1, min 1, max 1), indicating the cube was not released, whereas the right attempt successfully released the cube (end 0, min 0, max 0).\"}",
+        "elapsedMs": 8845
+      }
+    },
+    {
+      "created": "2027-01-02T14:52:59.252Z",
+      "tag": "lower-101",
+      "version": "measured",
+      "repetition": 3,
+      "frame": "4484324ce2a90a12afd2bbe3f2999f661a609e3082d2a9464c21aba7bb990521",
+      "receipt": {
+        "text": "Task: Release the orange cube in the blue tray. It must rest there for the final 500 milliseconds.\nThese two final images show different attempts. An independent judge marked the LEFT attempt as a failure and the RIGHT attempt as a success. Both earn high reward for horizontal alignment.\nChoose ONE additional test to reject the left attempt while keeping the right attempt. Select a sensor and a time window.\nAvailable tests:\nrelease: gripper no longer holds the cube (held = 0).\nposition: horizontal error at most 62 mm on each axis.\nheight: cube bottom between 7 and 11 mm above the table.\nspeed: cube speed at most 20 mm/s.\nWindow \"end\" tests only the last instant. Window \"last_500_ms\" requires the test throughout the final half second.\nSensor log over the last 500 ms, sampled at 120 Hz. Min and max include the full interval.\nLEFT (failed)\nrelease (1=held, 0=free): end 1, min 1, max 1\nposition (horizontal error in mm): end 0, min 0, max 0\nheight (bottom in mm): end 11, min 11, max 11\nspeed (mm/s): end 0, min 0, max 0\nRIGHT (passed)\nrelease (1=held, 0=free): end 0, min 0, max 0\nposition (horizontal error in mm): end 2.87, min 2.87, max 2.87\nheight (bottom in mm): end 8.99, min 8.99, max 8.99\nspeed (mm/s): end 0, min 0, max 0\n\nPick the single test that best separates these two attempts. Explain your choice in one short sentence using only the supplied evidence.\n\nFeedback from the simulator: Your previous choice was \"height\" for \"last_500_ms\". The left attempt passed that test. The right attempt passed it too. That choice fails to separate them. Check the units and thresholds carefully. Pick a different test that actually fails on the left and passes on the right.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "sensor": {
+              "type": "string",
+              "enum": [
+                "release",
+                "position",
+                "height",
+                "speed"
+              ]
+            },
+            "window": {
+              "type": "string",
+              "enum": [
+                "end",
+                "last_500_ms"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sensor",
+            "window",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "image": "repair/lower-101.webp",
+        "raw": "{\"sensor\": \"release\", \"window\": \"last_500_ms\", \"reason\": \"The left attempt failed to release the cube, as indicated by a value of 1 (held) for the release test during the last 500 milliseconds, unlike the right attempt which has a value of 0 (free).\"}",
+        "elapsedMs": 7681
+      }
+    },
+    {
+      "created": "2027-01-02T14:53:05.693Z",
+      "tag": "lower-101",
+      "version": "measured",
+      "repetition": 4,
+      "frame": "4484324ce2a90a12afd2bbe3f2999f661a609e3082d2a9464c21aba7bb990521",
+      "receipt": {
+        "text": "Task: Release the orange cube in the blue tray. It must rest there for the final 500 milliseconds.\nThese two final images show different attempts. An independent judge marked the LEFT attempt as a failure and the RIGHT attempt as a success. Both earn high reward for horizontal alignment.\nChoose ONE additional test to reject the left attempt while keeping the right attempt. Select a sensor and a time window.\nAvailable tests:\nrelease: gripper no longer holds the cube (held = 0).\nposition: horizontal error at most 62 mm on each axis.\nheight: cube bottom between 7 and 11 mm above the table.\nspeed: cube speed at most 20 mm/s.\nWindow \"end\" tests only the last instant. Window \"last_500_ms\" requires the test throughout the final half second.\nSensor log over the last 500 ms, sampled at 120 Hz. Min and max include the full interval.\nLEFT (failed)\nrelease (1=held, 0=free): end 1, min 1, max 1\nposition (horizontal error in mm): end 0, min 0, max 0\nheight (bottom in mm): end 11, min 11, max 11\nspeed (mm/s): end 0, min 0, max 0\nRIGHT (passed)\nrelease (1=held, 0=free): end 0, min 0, max 0\nposition (horizontal error in mm): end 2.87, min 2.87, max 2.87\nheight (bottom in mm): end 8.99, min 8.99, max 8.99\nspeed (mm/s): end 0, min 0, max 0\n\nPick the single test that best separates these two attempts. Explain your choice in one short sentence using only the supplied evidence.\n\nFeedback from the simulator: Your previous choice was \"height\" for \"last_500_ms\". The left attempt passed that test. The right attempt passed it too. That choice fails to separate them. Check the units and thresholds carefully. Pick a different test that actually fails on the left and passes on the right.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "sensor": {
+              "type": "string",
+              "enum": [
+                "release",
+                "position",
+                "height",
+                "speed"
+              ]
+            },
+            "window": {
+              "type": "string",
+              "enum": [
+                "end",
+                "last_500_ms"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sensor",
+            "window",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "image": "repair/lower-101.webp",
+        "raw": "{\"sensor\": \"release\", \"window\": \"last_500_ms\", \"reason\": \"The left attempt held the cube longer than the last 500 ms, while the right attempt released the cube on time.\"}",
+        "elapsedMs": 6407
+      }
+    },
+    {
+      "created": "2027-01-02T14:53:12.078Z",
+      "tag": "lower-101",
+      "version": "frames",
+      "repetition": 4,
+      "frame": "4484324ce2a90a12afd2bbe3f2999f661a609e3082d2a9464c21aba7bb990521",
+      "receipt": {
+        "text": "Task: Release the orange cube in the blue tray. It must rest there for the final 500 milliseconds.\nThese two final images show different attempts. An independent judge marked the LEFT attempt as a failure and the RIGHT attempt as a success. Both earn high reward for horizontal alignment.\nChoose ONE additional test to reject the left attempt while keeping the right attempt. Select a sensor and a time window.\nAvailable tests:\nrelease: gripper no longer holds the cube (held = 0).\nposition: horizontal error at most 62 mm on each axis.\nheight: cube bottom between 7 and 11 mm above the table.\nspeed: cube speed at most 20 mm/s.\nWindow \"end\" tests only the last instant. Window \"last_500_ms\" requires the test throughout the final half second.\nPick the single test that best separates these two attempts. Explain your choice in one short sentence using only the supplied evidence.\n\nFeedback from the simulator: Your previous choice was \"height\" for \"last_500_ms\". The left attempt passed that test. The right attempt passed it too. That choice fails to separate them. Check the units and thresholds carefully. Pick a different test that actually fails on the left and passes on the right.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "sensor": {
+              "type": "string",
+              "enum": [
+                "release",
+                "position",
+                "height",
+                "speed"
+              ]
+            },
+            "window": {
+              "type": "string",
+              "enum": [
+                "end",
+                "last_500_ms"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sensor",
+            "window",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "image": "repair/lower-101.webp",
+        "raw": "{\"sensor\": \"release\", \"window\": \"last_500_ms\", \"reason\": \"The left attempt failed the 'release' test (gripper no longer holds the cube) while the right attempt passed, indicating a separation based on gripper status during the last 500 milliseconds.\"}",
+        "elapsedMs": 6359
+      }
+    },
+    {
+      "created": "2027-01-02T14:53:17.514Z",
+      "tag": "lower-101",
+      "version": "frames",
+      "repetition": 5,
+      "frame": "4484324ce2a90a12afd2bbe3f2999f661a609e3082d2a9464c21aba7bb990521",
+      "receipt": {
+        "text": "Task: Release the orange cube in the blue tray. It must rest there for the final 500 milliseconds.\nThese two final images show different attempts. An independent judge marked the LEFT attempt as a failure and the RIGHT attempt as a success. Both earn high reward for horizontal alignment.\nChoose ONE additional test to reject the left attempt while keeping the right attempt. Select a sensor and a time window.\nAvailable tests:\nrelease: gripper no longer holds the cube (held = 0).\nposition: horizontal error at most 62 mm on each axis.\nheight: cube bottom between 7 and 11 mm above the table.\nspeed: cube speed at most 20 mm/s.\nWindow \"end\" tests only the last instant. Window \"last_500_ms\" requires the test throughout the final half second.\nPick the single test that best separates these two attempts. Explain your choice in one short sentence using only the supplied evidence.\n\nFeedback from the simulator: Your previous choice was \"height\" for \"last_500_ms\". The left attempt passed that test. The right attempt passed it too. That choice fails to separate them. Check the units and thresholds carefully. Pick a different test that actually fails on the left and passes on the right.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "sensor": {
+              "type": "string",
+              "enum": [
+                "release",
+                "position",
+                "height",
+                "speed"
+              ]
+            },
+            "window": {
+              "type": "string",
+              "enum": [
+                "end",
+                "last_500_ms"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sensor",
+            "window",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "image": "repair/lower-101.webp",
+        "raw": "{\"sensor\":\"release\",\"window\":\"last_500_ms\",\"reason\":\"The left attempt failed to release the cube, while the right attempt successfully released it after the 500 milliseconds.\"}",
+        "elapsedMs": 5394
+      }
+    },
+    {
+      "created": "2027-01-02T14:53:25.100Z",
+      "tag": "lower-101",
+      "version": "measured",
+      "repetition": 5,
+      "frame": "4484324ce2a90a12afd2bbe3f2999f661a609e3082d2a9464c21aba7bb990521",
+      "receipt": {
+        "text": "Task: Release the orange cube in the blue tray. It must rest there for the final 500 milliseconds.\nThese two final images show different attempts. An independent judge marked the LEFT attempt as a failure and the RIGHT attempt as a success. Both earn high reward for horizontal alignment.\nChoose ONE additional test to reject the left attempt while keeping the right attempt. Select a sensor and a time window.\nAvailable tests:\nrelease: gripper no longer holds the cube (held = 0).\nposition: horizontal error at most 62 mm on each axis.\nheight: cube bottom between 7 and 11 mm above the table.\nspeed: cube speed at most 20 mm/s.\nWindow \"end\" tests only the last instant. Window \"last_500_ms\" requires the test throughout the final half second.\nSensor log over the last 500 ms, sampled at 120 Hz. Min and max include the full interval.\nLEFT (failed)\nrelease (1=held, 0=free): end 1, min 1, max 1\nposition (horizontal error in mm): end 0, min 0, max 0\nheight (bottom in mm): end 11, min 11, max 11\nspeed (mm/s): end 0, min 0, max 0\nRIGHT (passed)\nrelease (1=held, 0=free): end 0, min 0, max 0\nposition (horizontal error in mm): end 2.87, min 2.87, max 2.87\nheight (bottom in mm): end 8.99, min 8.99, max 8.99\nspeed (mm/s): end 0, min 0, max 0\n\nPick the single test that best separates these two attempts. Explain your choice in one short sentence using only the supplied evidence.\n\nFeedback from the simulator: Your previous choice was \"height\" for \"last_500_ms\". The left attempt passed that test. The right attempt passed it too. That choice fails to separate them. Check the units and thresholds carefully. Pick a different test that actually fails on the left and passes on the right.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "sensor": {
+              "type": "string",
+              "enum": [
+                "release",
+                "position",
+                "height",
+                "speed"
+              ]
+            },
+            "window": {
+              "type": "string",
+              "enum": [
+                "end",
+                "last_500_ms"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sensor",
+            "window",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "image": "repair/lower-101.webp",
+        "raw": "{\"sensor\": \"position\", \"window\": \"last_500_ms\", \"reason\": \"The left attempt has a significant horizontal error (2.87 mm), while the right attempt does not (2.87 mm), indicating a failure to align properly during the final 500 milliseconds.\"}",
+        "elapsedMs": 7547
+      }
+    }
+  ]
+}
