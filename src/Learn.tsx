@@ -309,6 +309,36 @@ export function Method({ live, choose }: LearnProps & { live: boolean }) {
           </div>
         </section>
         <section>
+          <h2>When a fix fails</h2>
+          <div>
+            <p>
+              We asked Gemini Nano to pick one of eight checks after seeing a labeled miss and a
+              successful placement. We ran five pairs five times each. With final images alone, its
+              check separated the pair in 17 of 25 requests. With sensor logs, it worked in 20 of 25.
+            </p>
+            <p>
+              In the first run with logs, Gemini tried to reject a cube for being 12 mm off center. The
+              limit was 62 mm. When we reported that both trials passed, it switched to speed. The cube
+              had stopped 21 ms too late.
+            </p>
+            <p>
+              Only one of the five runs with logs solved the whole challenge without feedback. These are
+              repeated requests on five designed simulator cases.
+            </p>
+            <div className="text-links">
+              <a href="#repair">
+                Try the repair <ArrowRight size={15} />
+              </a>
+              <a href="#repair/55">
+                See a rim landing <ArrowRight size={15} />
+              </a>
+              <a href={repository + '/blob/main/eval/repair.md'}>
+                Study and answers <ArrowUpRight size={15} />
+              </a>
+            </div>
+          </div>
+        </section>
+        <section>
           <h2>From failure to practice</h2>
           <div>
             <p>

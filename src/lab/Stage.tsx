@@ -8,6 +8,27 @@ export const wide: View = { detail: false, azimuth: 0.32, elevation: 0.32 }
 export const detail: View = { detail: true, azimuth: 0.24, elevation: 0.226 }
 type Mode = 'loading' | '3d' | 'side'
 
+// The first replay needs the renderer and the arm model. Start both downloads
+// alongside the simulation and keep one immutable GLB for later replays.
+let geometry: Promise<ArrayBuffer> | undefined
+function loadGeometry() {
+  return (geometry ??= fetch(base('cell.glb'))
+    .then((r) => {
+      if (!r.ok) throw Error('The arm geometry is unavailable.')
+      return r.arrayBuffer()
+    })
+    .catch((error) => {
+      geometry = undefined
+      throw error
+    }))
+}
+function stageResources() {
+  return Promise.all([import('./rig'), loadGeometry()])
+}
+export function warmStage() {
+  void stageResources().catch(() => {})
+}
+
 type Props = {
   trials: Trial[]
   time: number
@@ -68,8 +89,8 @@ export function Stage({ trials, time, view = wide, change, click, annotate = fal
       setMode('side')
     }
     canvas.addEventListener('webglcontextlost', fallback, { once: true })
-    import('./rig')
-      .then(({ createStage }) => createStage(canvas, base('cell.glb')))
+    stageResources()
+      .then(([{ createStage }, buffer]) => createStage(canvas, buffer))
       .then((scene) => {
         if (stopped || !canvas.isConnected) {
           scene.dispose()

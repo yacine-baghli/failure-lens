@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+const film = JSON.parse(readFileSync('src/film.json', 'utf8'))
 
 const simulator = async (page: Page) => {
   const button = page.locator('.evidence-bar button')
@@ -289,7 +290,7 @@ for (const width of [320, 1440]) {
     const video = page.locator('.watch-screen video')
     await expect
       .poll(() => video.evaluate((v) => (v as HTMLVideoElement).duration), { timeout: 15000 })
-      .toBeCloseTo(2401 / 24, 1)
+      .toBeCloseTo(film.frames / film.fps, 1)
     const meta = await video.evaluate((v) => {
       const clip = v as HTMLVideoElement
       clip.textTracks[0].mode = 'hidden'
@@ -299,6 +300,9 @@ for (const width of [320, 1440]) {
     await expect
       .poll(() => video.evaluate((v) => (v as HTMLVideoElement).textTracks[0].cues?.length))
       .toBeGreaterThan(20)
+    await button(page, 'Play the film').click()
+    await expect(video).toHaveJSProperty('paused', false)
+    await expect(video).toHaveJSProperty('controls', true)
     await page.locator('.chapters button').filter({ hasText: 'A slower gripper' }).click()
     await expect
       .poll(() => video.evaluate((v) => (v as HTMLVideoElement).currentTime))
@@ -307,6 +311,7 @@ for (const width of [320, 1440]) {
     await expect(page.locator('.chapters button[aria-current]')).toContainText('A slower gripper')
     await page.getByText('Read the transcript').click()
     await expect(page.locator('.watch-note details')).toContainText('real robot')
+    await expect(page.locator('.film-challenge')).toHaveAttribute('href', '#repair')
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
     await button(page, 'Try the experiment').click()
     await expect(page.locator('.win-count').last()).toContainText('48')

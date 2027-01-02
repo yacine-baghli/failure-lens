@@ -73,6 +73,15 @@ const selectors = {
   run1: '.repeat-runs button:nth-of-type(1)',
   run2: '.repeat-runs button:nth-of-type(2)',
   run5: '.repeat-runs button:nth-of-type(5)',
+  reveal: '.challenge-actions .secondary',
+  board: '.repair-desk',
+  choice: '.proposal-test .primary',
+  back: '.try-feedback',
+  reply: '.pick-result:last-of-type .primary',
+  suite: '.repair-downloads button:last-child',
+  totals: '.score-readout',
+  checker: '.witness-explain',
+  map: '.maps',
 }
 async function snap(name, wait = 120) {
   await page.mouse.move(2, 6)
@@ -125,6 +134,42 @@ async function saveDownload(file, locator) {
   await locator.click()
   await (await got).saveAs(dir + '/' + file)
 }
+async function repairSession() {
+  await page.goto(url + '#repair')
+  const score = async (n) => {
+    await $('.score-readout strong').waitFor()
+    assert.equal(await $('.score-readout strong').textContent(), String(n))
+    await page.locator('.witness img').evaluate((im) => im.decode())
+  }
+  const center = async (q) => $(q).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await score(191)
+  await snap('puzzle')
+  await button('Gemini’s pick').click()
+  await button('Apply suggestion').waitFor()
+  await center('.pick-result')
+  await snap('height')
+  await button('Apply suggestion').click()
+  await score(11)
+  await snap('almost')
+  await button('Gemini’s pick').click()
+  await $('.try-feedback').waitFor()
+  await center('.pick-result')
+  await snap('refused')
+  await $('.try-feedback').click()
+  await button('Apply revision').waitFor()
+  await button('Apply revision').evaluate((el) =>
+    el.closest('.pick-result').scrollIntoView({ block: 'center' }),
+  )
+  await snap('spike')
+  await button('Apply revision').click()
+  await score(0)
+  assert.equal(new URL(page.url()).hash, '#repair/72')
+  await snap('perfect')
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight }))
+  await snap('cleared')
+  await saveDownload('check_trials.py', button('Python tests'))
+  await saveDownload('distance_reward.py', button('Reward.py'))
+}
 async function reward() {
   await $('.model-link').click()
   await $('.check-replay summary').waitFor()
@@ -167,41 +212,44 @@ async function reward() {
   await clickAndFit('Train B')
 }
 try {
-  await page.goto(url)
-  await state()
-  if (!withModel) {
-    await snap('lab')
-    if (motion) await movie('motion', 83)
-    await button('Inspect this pair').click()
-    await $('.viewer .stage.mode-3d').waitFor()
-    await snap('inspect')
-    await button('Test reward fix').click()
-    await $('.audit-view').waitFor()
-    await snap('audit')
-    await button('Reward lab').click()
+  if (!withModel) await repairSession()
+  if (!process.argv.includes('--repair')) {
+    await page.goto(url)
     await state()
-  }
-  await clickAndFit('Open over tray')
-  assert.match(await $('.trial-state:nth-child(2)').innerText(), /in flight/i)
-  await snap('naive')
-  await reward()
-  await state()
-  await snap('wins')
-  await clickAndFit('Add 180 ms of lag')
-  assert.match(await $('.test-pass:nth-child(2)').innerText(), /16/)
-  await snap('lag')
-  if (motion) await movie('delay', 53, 0.686, 1.6)
-  await clickAndFit('Retrain at 220 ms')
-  assert.match(await $('.run-telemetry').innerText(), /550/)
-  await snap('trained')
-  if (motion) await movie('retrained', 71, 0.215, 1.6)
-  await button('Field test').click()
-  await button('B only').click()
-  await $('.repeat-runs').waitFor()
-  await $('.frame-observation').evaluate((el) => el.scrollIntoView({ block: 'center' }))
-  for (const n of [1, 2, 3, 4, 5]) {
-    await button('View run ' + n).click()
-    await snap('vote' + n)
+    if (!withModel) {
+      await snap('lab')
+      if (motion) await movie('motion', 83)
+      await button('Inspect this pair').click()
+      await $('.viewer .stage.mode-3d').waitFor()
+      await snap('inspect')
+      await button('Test reward fix').click()
+      await $('.audit-view').waitFor()
+      await snap('audit')
+      await button('Reward lab').click()
+      await state()
+    }
+    await clickAndFit('Open over tray')
+    assert.match(await $('.trial-state:nth-child(2)').innerText(), /in flight/i)
+    await snap('naive')
+    await reward()
+    await state()
+    await snap('wins')
+    await clickAndFit('Add 180 ms of lag')
+    assert.match(await $('.test-pass:nth-child(2)').innerText(), /16/)
+    await snap('lag')
+    if (motion) await movie('delay', 53, 0.686, 1.6)
+    await clickAndFit('Retrain at 220 ms')
+    assert.match(await $('.run-telemetry').innerText(), /550/)
+    await snap('trained')
+    if (motion) await movie('retrained', 71, 0.215, 1.6)
+    await button('Field test').click()
+    await button('B only').click()
+    await $('.repeat-runs').waitFor()
+    await $('.frame-observation').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    for (const n of [1, 2, 3, 4, 5]) {
+      await button('View run ' + n).click()
+      await snap('vote' + n)
+    }
   }
   assert.deepEqual(errors, [])
   const file = dir + '/rects.json'

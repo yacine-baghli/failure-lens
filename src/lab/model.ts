@@ -26,6 +26,7 @@ export const ACTIONS: Action[] = [...Array.from({ length: 27 }, (_, i) => 150 + 
 export type Reward =
   | { kind: 'placement' }
   | { kind: 'release' }
+  | { kind: 'guard'; check: Check; source: string; plan?: number }
   | {
       kind: 'program'
       check: Check

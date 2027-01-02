@@ -8,6 +8,7 @@ import { program, limits, vision, describeSpec, suggestion } from '../src/device
 import record from '../src/device/receipts.json'
 import { programs, captured, validateCapture, inCapture, frames, practice } from '../src/device/saved'
 import { asVote, decision, viewJob, readView } from '../src/device/observe'
+import { omissions } from '../src/device/omissions'
 
 test('real model capture matches source bytes, prompts, and the independent placement contract', () => {
   for (const [path, hash] of Object.entries(record.frames)) {
@@ -68,6 +69,18 @@ test('reject malformed suggestions, inconsistent physical bounds and unsupported
   assert.throws(() => describeSpec('a'.repeat(901)))
   assert.equal(run({ must_release: false, min_bottom_mm: -1, final_hold_ms: -1 }).length, 3)
   assert.equal(run({ final_hold_ms: -1 })[0].scope, 'last')
+})
+
+test('a valid response can leave out task limits even when the controller happens to pass', () => {
+  const standard = limits(captured[0].raw)
+  assert.deepEqual(omissions(standard), [])
+  assert.deepEqual(omissions({ ...standard, min_bottom_mm: -1, final_hold_ms: 600 }), [
+    'minimum bottom height (7 mm)',
+  ])
+  assert.deepEqual(omissions({ ...standard, must_release: false, final_hold_ms: 0 }), [
+    'release',
+    'hold duration (500 ms)',
+  ])
 })
 
 test('mixed or ambiguous votes stay undecided and no outcome metadata enters either prompt', () => {

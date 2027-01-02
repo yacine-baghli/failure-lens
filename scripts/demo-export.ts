@@ -7,6 +7,11 @@ import { python } from '../shared/checks'
 import type { Batch } from '../shared/types'
 import { savedChecks } from '../src/device/saved'
 import { program } from '../src/device/tasks'
+import load from '@mujoco/mujoco'
+import { createCell } from '../src/lab/simulator'
+import { guardedPython } from '../src/lab/bridge'
+import { makeBoard, decode, checksFor } from '../src/repair/logic'
+import { repairSuite } from '../src/repair/export'
 
 const output = '.work/demo'
 const read = (name: string) => readFileSync(name, 'utf8')
@@ -26,3 +31,26 @@ const result = execFileSync('python3', ['-I', '-'], { input: test, encoding: 'ut
 assert.equal(result.trimEnd().split('\n').at(-1), '14/14 matched')
 writeFileSync(output + '/regression.log', result)
 console.log(result.trimEnd())
+
+const cell = createCell(await load())
+try {
+  const suite = repairSuite(cell, makeBoard(cell), 72)
+  assert.ok(
+    read(shots + 'distance_reward.py') === guardedPython(checksFor(decode(72))),
+    'Unexpected distance reward',
+  )
+  assert.ok(
+    read(shots + 'check_trials.py') === suite,
+    'The captured trial data and local simulation differ.',
+  )
+  const report = execFileSync('python3', ['-I', '-'], {
+    input: suite,
+    encoding: 'utf8',
+    timeout: 10000,
+  })
+  assert.equal(report.trimEnd().split('\n').at(-1), '672/672 matched')
+  writeFileSync(output + '/repair.log', report)
+  console.log(report.trimEnd())
+} finally {
+  cell.dispose()
+}

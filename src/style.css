@@ -3437,8 +3437,62 @@ pre,
   color: #fff;
 }
 .watch-screen video {
+  display: block;
   width: 100%;
   aspect-ratio: 16/9;
+}
+.start-film {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  color: white;
+}
+.start-film span {
+  width: clamp(48px, 7vw, 78px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #141714cf;
+  border: 2px solid #fffffff0;
+  transition: background-color 0.13s;
+}
+.start-film svg {
+  width: 38%;
+  height: auto;
+  transform: translateX(4%);
+}
+.start-film:is(:hover, :focus-visible) span {
+  background: var(--action);
+}
+.film-challenge {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 0;
+  border-block: 1px solid var(--border);
+  margin-top: 27px;
+  flex-wrap: wrap;
+}
+.film-challenge span {
+  font-size: clamp(18px, 1.5vw, 24px);
+  font-weight: 605;
+  letter-spacing: -0.04em;
+}
+.film-challenge b {
+  font-size: 14px;
+  font-weight: 580;
+  color: var(--action);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.film-challenge:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .watch-screen [role='alert'] {
   position: absolute;
@@ -3569,6 +3623,52 @@ pre,
   }
   .header nav button {
     font-size: 12.5px;
+  }
+}
+
+.header nav button {
+  white-space: nowrap;
+}
+.short-tab {
+  display: none;
+}
+@media (min-width: 901px) and (max-width: 1010px) {
+  .head-actions {
+    gap: 12px;
+  }
+  .header nav {
+    gap: 11px;
+  }
+}
+@media (min-width: 681px) and (max-width: 789px) {
+  .head-actions {
+    gap: 10px;
+  }
+  .header nav {
+    gap: 7px;
+  }
+  .header nav button {
+    font-size: 12px;
+  }
+  .head-inner {
+    gap: 10px;
+  }
+}
+@media (max-width: 400px), (min-width: 681px) and (max-width: 749px) {
+  .short-tab {
+    display: inline;
+  }
+  .wide-tab {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .header nav {
+    gap: 2px;
+  }
+  .header nav button {
+    font-size: 11px;
+    padding-inline: 1px;
   }
 }
 

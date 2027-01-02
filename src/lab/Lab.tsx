@@ -12,6 +12,7 @@ import { base, pad, repository } from '../data'
 import { RewardDialog } from '../device/RewardDialog'
 import type { Check } from '../../shared/types'
 import { Playback } from './Playback'
+import { warmStage } from './Stage'
 import { Search, Custom } from './Search'
 import { commandTime, reason, rewardName } from './bridge'
 import { summarize } from './simulator'
@@ -148,6 +149,7 @@ export function Lab({ state, save, inspect }: Props) {
     w.postMessage(r)
   }
   useEffect(() => {
+    warmStage()
     if (!current || state.intent)
       request(state.intent ? { ...initialRequest, reward: state.intent } : initialRequest)
     else setRestart(false)
@@ -195,9 +197,11 @@ export function Lab({ state, save, inspect }: Props) {
               reward.check[0].seconds < 0.5 &&
               summaryB.failures > 0
             ? `The reward asks for ${Math.round(1000 * reward.check[0].seconds)} ms at rest. The task needs 500 ms. B earns credit for ${summaryB.failures} failed ${summaryB.failures === 1 ? 'placement' : 'placements'}.`
-            : reward.kind === 'placement'
-              ? 'A keeps the cube exactly over the target. B has to let go early enough for it to settle.'
-              : `B earned at least 0.8 points on ${summaryB.failures} failed ${summaryB.failures === 1 ? 'trial' : 'trials'}. The physical test stays the same.`)
+            : reward.kind === 'guard'
+              ? `B keeps its distance reward only when your checks pass. On ${TEST} test trials, ${summaryB.failures} failed ${summaryB.failures === 1 ? 'attempt earned' : 'attempts earned'} at least 0.8 points.`
+              : reward.kind === 'placement'
+                ? 'A keeps the cube exactly over the target. B has to let go early enough for it to settle.'
+                : `B earned at least 0.8 points on ${summaryB.failures} failed ${summaryB.failures === 1 ? 'trial' : 'trials'}. The physical test stays the same.`)
   return (
     <main className="shell lab">
       <div className="lab-heading">
@@ -208,13 +212,19 @@ export function Lab({ state, save, inspect }: Props) {
           <h1>Put the cube in the tray.</h1>
           <p>
             Two controllers learn when to let go.{' '}
-            <button className="model-link" disabled={busy || !e} onClick={() => view(true)}>
-              Explore{' '}
-              {reward.kind === 'program' && reward.inference?.origin === 'live'
-                ? 'your on-device rule'
-                : 'Gemini Nano’s rule'}{' '}
-              <ArrowUpRight size={14} />
-            </button>
+            {reward.kind === 'guard' && reward.plan !== undefined ? (
+              <a className="model-link" href={'#repair/' + reward.plan}>
+                Return to your checks <ArrowUpRight size={14} />
+              </a>
+            ) : (
+              <button className="model-link" disabled={busy || !e} onClick={() => view(true)}>
+                Explore{' '}
+                {reward.kind === 'program' && reward.inference?.origin === 'live'
+                  ? 'your on-device rule'
+                  : 'Gemini Nano’s rule'}{' '}
+                <ArrowUpRight size={14} />
+              </button>
+            )}
           </p>
         </div>
         <div className="lab-reward">
@@ -236,7 +246,7 @@ export function Lab({ state, save, inspect }: Props) {
             </button>
             <button
               disabled={busy || !e}
-              aria-pressed={reward.kind === 'program'}
+              aria-pressed={reward.kind === 'program' || reward.kind === 'guard'}
               aria-label="Edit reward rules"
               title="Edit reward rules"
               onClick={() => edit(reward)}
@@ -341,7 +351,7 @@ export function Lab({ state, save, inspect }: Props) {
                   ? 'Retest complete'
                   : reward.kind === 'release'
                     ? 'Opening alone leaves a loophole'
-                    : reward.kind === 'program'
+                    : reward.kind === 'program' || reward.kind === 'guard'
                       ? summaryB.failures > 0
                         ? 'The reward still pays for failures'
                         : 'Testing your rules'
@@ -423,6 +433,24 @@ export function Lab({ state, save, inspect }: Props) {
         </section>
       )}
       {e && <Search key={e.training.seed + '-' + e.training.selected[1]} e={e} index={index} />}
+      <a
+        className="repair-invite"
+        href={reward.kind === 'guard' && reward.plan ? '#repair/' + reward.plan : '#repair'}
+      >
+        <img src={base('repair/115-2034-850.webp')} alt="" width="90" height="66" />
+        <div>
+          <div className="lab-kicker">Repair challenge</div>
+          <h2>
+            {reward.kind === 'guard' && reward.plan
+              ? 'Test your checks on shorter reaches'
+              : 'What if the cube lands on the rim?'}
+          </h2>
+          <p>Try to catch every paid failure in 672 trials. Compare your fix with Gemini Nano’s.</p>
+        </div>
+        <span>
+          Try the challenge <ArrowRight size={16} />
+        </span>
+      </a>
       <section className="lab-further">
         <a href="#field">
           <img src={base('field/pair.webp')} loading="lazy" alt="" />

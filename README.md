@@ -2,7 +2,7 @@
 
 **The robot scored 100% on 48 attempts. It never let go.**
 
-[Run the experiment](https://yacine-baghli.github.io/failure-lens/) · [Watch the 100-second film](https://yacine-baghli.github.io/failure-lens/#demo) · [Judge two real attempts](https://yacine-baghli.github.io/failure-lens/#field) · [Inspect the human-label study](https://yacine-baghli.github.io/failure-lens/#evaluation)
+[Run the experiment](https://yacine-baghli.github.io/failure-lens/) · [Try the repair challenge](https://yacine-baghli.github.io/failure-lens/#repair) · [Watch the 118-second film](https://yacine-baghli.github.io/failure-lens/#demo) · [Judge two real attempts](https://yacine-baghli.github.io/failure-lens/#field) · [Inspect the human-label study](https://yacine-baghli.github.io/failure-lens/#evaluation)
 
 [![Two grippers over blue trays. Distance alone pays for a hover. The release and settle rule produces 48 successful placements.](docs/workspace.webp)](https://yacine-baghli.github.io/failure-lens/)
 
@@ -25,6 +25,20 @@ Built from scratch for [Google DeepMind × Cerebral Valley’s New Year hackatho
 | Refit with the delay | 550 ms | 1.000 | 48 / 48 |
 
 This is a **one-parameter policy search in simulation**. The arm follows a fixed path. Each of 28 commands gets 12 training attempts. Both objectives see the same trajectories. MuJoCo handles the free cube after release. A separate 240 Hz referee checks contact with the tray floor, the rotated footprint and the speed for the last half second. The reward has only 120 Hz logs. [Protocol, seeds and limits](docs/experiment.md) · [Simulation code](src/lab/simulator.ts)
+
+## Can you fix the reward in two checks?
+
+In the [repair challenge](https://yacine-baghli.github.io/failure-lens/#repair), the distance reward pays for 191 failures. Every square in the two maps is a replayable MuJoCo trial. There are 672 of them. Get to zero without taking credit away from any of the 79 placements.
+
+1. Choose **Gemini’s pick** and apply its height check. Eleven failures remain.
+2. Look at the two cubes. Both appear settled. Gemini suggests testing position. The simulator rejects it because both trials pass.
+3. Choose **See Gemini’s reply to the rejection**. Compare the speeds at 1.100 s. Apply the revision. Download **Python tests** and run `python3 check_trials.py` to reproduce all 672 verdicts.
+
+That is the **first saved run with sensor logs**. Switch between all five runs or ask Chrome for a fresh suggestion. Only one of the five solved the challenge without feedback. Across five pairs repeated five times, the first response separated the pair 17 times with images alone and 20 times with logs. [How the cases were chosen and all 63 replies](eval/repair.md)
+
+Try [a fix that looks perfect](https://yacine-baghli.github.io/failure-lens/#repair/55). It trains a controller that passes all 48 standard tests. Shorten the reach and six failures still earn credit. Select the outlined square to see a cube balancing on the rim.
+
+[![One cube balances on the rim for 0.819 points. Six failures in the shorter-reach trials still earn credit.](docs/repair.webp)](https://yacine-baghli.github.io/failure-lens/#repair/55)
 
 ## What Gemini does
 
@@ -73,6 +87,11 @@ flowchart LR
   D --> E[Paired telemetry and poses]
   E --> F[Three.js replay]
   E --> G[240 Hz contact referee]
+  G --> Q[Pair a paid miss with a success]
+  Q --> B
+  C --> R[Test all 672 attempts]
+  R -->|Rejected proposal| B
+  R -->|Verified test| J
   E --> H[Inspector]
   I[User logs or recorded examples] --> H
   H --> C

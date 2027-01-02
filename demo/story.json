@@ -16,6 +16,9 @@
   ["late", "A slower gripper", "This one missed the deadline by eight milliseconds."],
   ["train", "A slower gripper", "Retrain with the delay. It sends the command a hundred and fifty milliseconds earlier."],
   ["fresh", "A slower gripper", "All forty-eight fresh trials pass."],
+  ["repair", "A second try for Gemini", "Can Gemini fix the reward? Checking height cuts a hundred and ninety-one false wins to eleven."],
+  ["reject", "A second try for Gemini", "These look identical. Gemini blames position. Both cubes pass, so I send that back."],
+  ["revise", "A second try for Gemini", "One cube’s still moving. A speed check catches all eleven and keeps every placement."],
   ["export", "Take the test with you", "Download the reward and its Python tests. Try them on your own robot logs."],
   ["outro", "Failure Lens", "Find the shortcut before you train it into a real robot."]
 ]

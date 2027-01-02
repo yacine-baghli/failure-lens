@@ -39,6 +39,14 @@ export const contracts: Record<string, Check> = {
 }
 
 const drills: Record<string, Omit<Lesson, 'check'>> = {
+  'Rim landing': {
+    title: 'Clear the rim',
+    variation:
+      'Shorten the reach in steps. Recover by moving the cube over the tray before opening. Verify floor height and center position after release.',
+    parameter: 'reach_shortfall_mm',
+    levels: ['30 mm', '70 mm', '115 mm'],
+    rationale: 'A motionless cube can rest on the edge. The full footprint must clear the rim.',
+  },
   'Late release': {
     title: 'Allow time to settle',
     variation:
@@ -152,6 +160,18 @@ function simulatedFailure(id: string, rows: Sample[]): Incident {
       at((s) => s.offset_m! <= 0.062 && s.speed_mps! <= 0.02 && s.height_m! < 0.135),
       `The cube stays clamped ${Math.round((last.height_m! - 0.009) * 1000)} mm above the tray floor.`,
       'The gripper reaches the target but never opens. Horizontal alignment earns credit even in midair.',
+    )
+  if (
+    id === 'cell' &&
+    last.offset_m! > 0.062 &&
+    Math.abs(last.height_m! - 0.044) < 0.002 &&
+    last.speed_mps! <= 0.02
+  )
+    return failure(
+      'Rim landing',
+      at((s) => s.held === 0 && Math.abs(s.height_m! - 0.044) < 0.002),
+      `The bottom rests ${Math.round(last.height_m! * 1000)} mm above the bench. The center misses by ${Math.round(last.offset_m! * 1000)} mm on one axis.`,
+      'The cube came to rest on the rim. Horizontal distance still pays for a placement above the tray floor.',
     )
   if (id === 'cell' && last.offset_m! <= 0.062)
     return failure(

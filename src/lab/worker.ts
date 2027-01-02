@@ -2,6 +2,7 @@ import load from '@mujoco/mujoco'
 import wasm from '@mujoco/mujoco/mujoco.wasm?url'
 import { createCell, run } from './simulator'
 import type { Request, Update } from './model'
+import type { RepairRequest } from '../repair/respond'
 
 function send(update: Update) {
   self.postMessage(update)
@@ -11,8 +12,13 @@ const cell = load({
     file.endsWith('.wasm') ? new URL(wasm, self.location.href).href : file,
 }).then(createCell)
 
-self.onmessage = async (event: MessageEvent<Request>) => {
+self.onmessage = async (event: MessageEvent<Request | RepairRequest>) => {
   try {
+    if (event.data === 'repair' || 'row' in event.data || 'suite' in event.data) {
+      const { serveRepair } = await import('../repair/respond')
+      serveRepair(await cell, event.data)
+      return
+    }
     const experiment = run(await cell, event.data, (done, total) =>
       send({ kind: 'progress', done, total }),
     )

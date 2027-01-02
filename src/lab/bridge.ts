@@ -1,6 +1,6 @@
-import type { Batch } from '../../shared/types'
+import type { Batch, Check } from '../../shared/types'
 import { captured, provenance, savedChecks } from '../device/saved'
-import { python } from '../../shared/checks'
+import { python, pythonPredicates } from '../../shared/checks'
 import {
   DURATION,
   DWELL,
@@ -59,6 +59,42 @@ export function batchFor(trials: Trial[]): Batch {
   }
 }
 
+/** Apply the gate first, then pay the original horizontal distance reward.
+ * Define success in this module as a payout of at least 0.8. */
+export function guardedPython(check: Check) {
+  const predicates = pythonPredicates([
+    ...check,
+    { signal: 'xy_distance_to_tray_m', op: '>=', value: 0, scope: 'last', seconds: 0 },
+  ])
+  return (
+    predicates +
+    `
+# The robot keeps its distance reward only if every selected condition passes.
+def reward(rows):
+    from math import exp
+    if not all(_checks(rows)):
+        return 0.0
+    d = rows[-1]["xy_distance_to_tray_m"]
+    return exp(-((d / 0.24) ** 2)) if d < 10 else 0.0
+
+def success(rows):
+    # Payout threshold only. The independent physical referee uses contact data.
+    return reward(rows) >= 0.8
+`
+  )
+}
+
+/** Uploadable distance traces use the task completion criteria as the check.
+ * Keep the optimized objective separate so a weak guard never relabels a failure. */
+export function distanceLog(e: Experiment, index: number) {
+  const pair = e.tests[index]
+  return {
+    ...batchFor(pair),
+    check: savedChecks,
+    controllerB: { objective: e.training.reward, payout: payout(pair[1], e.training.reward) },
+  }
+}
+
 export function exportLab(e: Experiment, index: number) {
   const { training, delay, testSeed, tests } = e
   return {
@@ -81,13 +117,17 @@ export function exportLab(e: Experiment, index: number) {
         ? { ...provenance, receipt: captured[0] }
         : training.reward.kind === 'program' && training.reward.inference
           ? training.reward.inference
-          : 'Manual',
+          : training.reward.kind === 'guard'
+            ? 'Distance subject to checked conditions'
+            : 'Manual',
     rewards: {
       A: 'exp(-((xy_distance_to_tray_m/0.24)**2))',
       B:
         training.reward.kind === 'release'
           ? '(1-held)*exp(-((xy_distance_to_tray_m/0.24)**2))'
-          : python(training.reward.kind === 'program' ? training.reward.check : savedChecks),
+          : training.reward.kind === 'guard'
+            ? guardedPython(training.reward.check)
+            : python(training.reward.kind === 'program' ? training.reward.check : savedChecks),
     },
     scoreboard: [summarize(e, 0), summarize(e, 1)],
     heldOut: tests.map((pair) =>

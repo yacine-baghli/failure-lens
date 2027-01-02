@@ -37,8 +37,9 @@ LIVE=json.loads((SHOTS/'live.json').read_text()) if (SHOTS/'live.json').exists()
 FIELD=json.loads(Path('src/field.json').read_text())
 REPEATS=json.loads((PUB/'study/repetitions.json').read_text())
 LAB={k:json.loads(Path(f'.work/lab/{k}.json').read_text()) for k in ('baseline','open','lag','retrain')}
-CHECKS=(ROOT/'regression.log').read_text().splitlines()
-assert CHECKS[-1]=='14/14 matched'
+CHECKS=(ROOT/'repair.log').read_text().splitlines()
+assert CHECKS[-1]=='672/672 matched'
+LATE=json.loads(Path('.work/repair/board.json').read_text())['pairs']['0-2032-900']
 PREVIEW=False
 
 @lru_cache(maxsize=None)
@@ -442,6 +443,48 @@ def ribbon(im,text,at=(68,62),color=WHITE):
     ImageDraw.Draw(im).rounded_rectangle((x,y,x+w+48,y+63),radius=5,fill=INK)
     label(im,x+24,y+20,text,n,color,540,True)
 
+def early_hold(t):
+    """First 100 ms of the required hold from 120 Hz telemetry. The separate
+    240 Hz contact and speed referee supplies the 21 ms shortfall."""
+    im=Image.new('RGB',SIZE,INK)
+    pen=ImageDraw.Draw(im)
+    left,right=LATE
+    series=[[s for s in q['samples'] if 1.1<=s['t']<=1.2] for q in LATE]
+    assert all(len(a)==13 for a in series)
+    miss=round(1000*(.5-left['restedFor']))
+    assert miss==21 and right['restedFor']>=.5
+    eyebrow(im,107,82,'CUBE SPEED     /     START OF THE HOLD',DIM)
+    label(im,101,157,f'{miss} ms too late',104,WHITE,590)
+    left_x,right_x=133,1787
+    bottom=821
+    limit=bottom-20*8
+    def project(sample):
+        return (round(mix(left_x,right_x,(sample['t']-1.1)*10)),round(bottom-sample['speed_mps']*8000))
+    for i in range(0,13,3):
+        x=project(series[0][i])[0]
+        pen.line((x,330,x,bottom),fill='#353b37',width=2)
+        label(im,x,864,f"{series[0][i]['t']:.3f} s",31,DIM,495,True,'m')
+    for x in range(left_x,right_x,28):
+        pen.line((x,limit,x+15,limit),fill='#a2aba3',width=3)
+    label(im,right_x-12,588,'Limit   20 mm/s',42,DIM,540,False,'r')
+    # Draw the actual sampled segments, retaining the crossing between samples.
+    for n,a in enumerate(series):
+        points=[project(s) for s in a]
+        color=MINT if n else ORANGE
+        for k,(x,y) in enumerate(points):
+            if k:
+                u=clamp((t*15+1.6)-(k-1))
+                px,py=points[k-1]
+                if u>0:
+                    pen.line((px,py,round(mix(px,x,u)),round(mix(py,y,u))),fill=color,width=5 if n else 8)
+                if u<1:break
+            d=12 if k==0 else 6 if n else 9
+            pen.ellipse((x-d,y-d,x+d,y+d),fill=color)
+    first=series[0][0]['speed_mps']*1000
+    label(im,186,319,f'Left   {first:.1f} mm/s',57,ORANGE,580)
+    label(im,right_x-12,746,'Right   0 mm/s',42,MINT,540,False,'r')
+    return im
+
 
 def screen_story(key,i):
     t=i/FPS
@@ -519,25 +562,48 @@ def screen_story(key,i):
         frame=screen('trained',cam)
         if t<.38:draw_over(frame,fade((.38-t)/.31),ribbon,'OPEN COMMAND    700 ms to 550 ms',(69,62),MINT)
         return frame
+    if key=='repair':
+        # The first captured run, with sensor logs, including its wrong turn.
+        if t<1.89:
+            cam=curve(t,[(0,640,379,1279),(.85,640,413,1204),(1.8,906,568,674)])
+            return screen('puzzle',cam,move(t,'puzzle','reveal',1.89,(657,394),.86))
+        if t<5.39:
+            cam=curve(t,[(1.89,350,378,580),(2.94,350,378,580),(3.78,930,378,580),(5.39,930,378,580)])
+            return screen('height',cam,move(t,'height','choice',5.39,(910,324),.72))
+        return screen('almost',curve(t,[(5.39,988,136,461),(6.16,988,136,461)]))
+    if key=='reject':
+        if t<1.72:
+            cam=curve(t,[(0,408,207,694),(1.72,408,207,694)])
+            return screen('almost',cam)
+        cam=curve(t,[(1.72,333,283,612),(2.68,333,283,612),(3.45,930,296,580),
+                     (4.47,930,296,580),(5.40,333,283,612)])
+        return screen('refused',cam,move(t,'refused','back',5.94,(718,328),1.1))
+    if key=='revise':
+        if t<1.75:
+            return early_hold(t)
+        if t<3.68:
+            return screen('spike',(930,378,580),move(t,'spike','choice',3.68,(781,398),.8))
+        return screen('perfect',(987,140,462))
     if key=='export':
         return export_view(t)
     raise ValueError(key)
 
 
 def export_view(t):
-    im=screen('tests',(779,402,611),move(t,'tests','data',1.39,(871,363),.78))
+    cam=curve(t,[(0,642,364,1241),(.29,642,364,1241),(1.19,1029,207,527)])
+    im=screen('cleared',cam,move(t,'cleared','suite',1.39,(773,291),.85))
     if t<1.53:
         return im
     def output(canvas):
         ImageDraw.Draw(canvas).rectangle((0,0,W,H),fill=INK)
         eyebrow(canvas,104,108,'EXPORTED PYTHON     /     LOCAL RUN',DIM)
-        label(canvas,104,229,'$ python3 test_reward.py',54,WHITE,540,True)
+        label(canvas,104,229,'$ python3 check_trials.py',54,WHITE,540,True)
         pen=ImageDraw.Draw(canvas)
         pen.line((104,358,W-108,358),fill='#525a54',width=2)
         elapsed=t-1.53
         for k,row in enumerate(CHECKS[-6:-1]):
             if elapsed>.05+k*.14:
-                label(canvas,104,417+68*k,row,41,DIM,495,True,maxw=1690)
+                label(canvas,104,411+80*k,row,50,DIM,495,True,maxw=1690)
         if elapsed>.88:
             label(canvas,104,816,CHECKS[-1],78,MINT,575)
     draw_over(im,fade((t-1.53)/.21),output)

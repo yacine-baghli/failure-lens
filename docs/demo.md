@@ -2,7 +2,7 @@
 
 [Watch with chapters](https://yacine-baghli.github.io/failure-lens/#demo) · [1080p MP4](https://yacine-baghli.github.io/failure-lens/demo.mp4) · [English captions](https://yacine-baghli.github.io/failure-lens/demo.vtt) · [Script](../demo/story.json) · [16:9 cover](cover.jpg) · [Link preview](../public/preview.jpg)
 
-The **100-second film** follows a single task. A robot has to put a cube in a tray. Its first reward lets it win without opening its hand. Change the reward and the timing changes. Then a slower gripper breaks it again.
+The **118-second film** follows a single task. A robot has to put a cube in a tray. Its first reward lets it win without opening its hand. Change the reward and the timing changes. Then a slower gripper breaks it again.
 
 [![Failure Lens, a reward of 1.000 with a cube still 103 mm in the air](cover.jpg)](https://yacine-baghli.github.io/failure-lens/#demo)
 
@@ -27,16 +27,35 @@ The **100-second film** follows a single task. A robot has to put a cube in a tr
 | 01:19–01:22 | Zoom into the rest measurement. | Trial 01 gets 492 ms at rest. It needed 500. |
 | 01:22–01:28 | Click **Retrain at 220 ms**. | The controller shifts its command from 700 to 550 ms. |
 | 01:28–01:30 | Show the new pair and the results strip. | All 48 new tests pass. |
-| 01:30–01:35 | Download the Python tests. Show their local output. | The reward and the checks can leave the browser. |
-| 01:35–01:40 | Pull back from the released cube. Hold the URL and QR code. | Try the experiment. |
+| 01:30–01:36 | Open the repair challenge. Apply Gemini’s height check. | Paid failures fall from 191 to 11. |
+| 01:36–01:42 | Compare two nearly identical final images. Send the failed position check back. | A difference of 12 mm is well inside the 62 mm limit. |
+| 01:42–01:48 | Plot the first 100 ms of the required hold. Apply the speed revision. | The cube is still moving. All 11 remaining misses lose credit, and 79 placements keep it. |
+| 01:48–01:53 | Download the Python tests. Show the actual local output. | All 672 simulated cases match the independent referee. |
+| 01:53–01:58 | Pull back from the released cube. Hold the URL and QR code. | Try the experiment. |
 
 ## Production notes
+
+The repair sequence uses the first saved run with sensor logs, including the incorrect answer. We recorded the follow-up separately after seeing the rejection. In the [full study](../eval/repair.md), only one of the five initial runs with logs reached zero without feedback. The moving chart uses the first 13 samples of the required hold at 120 Hz. The 21 ms shortfall comes from the 240 Hz contact referee. The 672 attempts form a designed challenge. The 48-pair tests earlier in the film use different seeds.
 
 The camera moves and slow-motion shots use an original [Blender scene](../demo/cell.py) driven by the same [MuJoCo trials](experiment.md) as the browser. The contact overlays read the simulation logs. These close-ups are renders. The side-by-side controls, inspector, model output and downloads come from the [running web app](../demo/capture.mjs). The edit crops and pans the screen captures, adds a pointer and click marks and shortens waits. The Chrome inference shown took 9.8 s. The 100 and 500 ms tabs switch to previously recorded real answers. The Python shot typesets the final lines from a [verified export](../scripts/demo-export.ts).
 
 The wrist clips come from Lee et al., RoboReward, CC BY 4.0. The grades come from the dataset and Stanford CRFM HELM. The Nano answers are from a [separate run](../eval/device.md). We selected this pair to demonstrate an error after inspecting published results. The robot responded to the original operator, outside this project. See [sources and modifications](third-party.md).
 
 The English narration uses Kokoro’s synthetic voice `af_heart`. The [original soundtrack](../demo/sound.py) synthesizes the motor, release, impacts and music from tones and filtered noise. The field clips are muted. We mixed at 48 kHz and normalized to a target of −16 LUFS. The page provides WebVTT captions, chapter navigation and the complete transcript.
+
+## Live demo in one minute
+
+Open the [lab](https://yacine-baghli.github.io/failure-lens/), the [rim landing](https://yacine-baghli.github.io/failure-lens/#repair/55) and the [late pair](https://yacine-baghli.github.io/failure-lens/#repair/18) in separate tabs. The local model needs no setup for the recorded run. On supported Chrome desktops, **Try on this device** runs a new request. A fresh answer can differ.
+
+| Time | Do | Say |
+| --- | --- | --- |
+| 0–10 s | Point to the two scores, then the two placement counts. | “One of these robots never lets go. They get the same score. Which would you trust to deliver a cup?” |
+| 10–20 s | Select **Open over tray** and click **Close-up**. | “I added a rule. Now it opens at the last possible moment. Look at the gap under the cube.” |
+| 20–32 s | Switch to the rim tab. Point out the outlined trial and the two maps. | “A better rule passes every standard training case. Shorten the reach, and it pays for six cubes sitting on the rim.” |
+| 32–48 s | Switch to the late pair. Click **Gemini’s pick**, then **See Gemini’s reply to the rejection**. | “These two look identical. Gemini picked position. Both pass. We gave it that result. Its second answer catches the movement you can’t see in a still.” |
+| 48–60 s | Apply the revision. Click **Python tests**, then **Train B** after the file downloads. | “All 79 placements keep their credit. No paid failures in the grid. Take the tests with you, or train a controller and check it on new trials.” |
+
+If asked what the robot actually learns, show **Why did it choose this timing?** The arm follows a fixed path, and the search chooses an opening time from 28 actions. If asked whether cameras can replace telemetry, show the [real wrist clips](https://yacine-baghli.github.io/failure-lens/#field) and the [24-case evaluation](https://yacine-baghli.github.io/failure-lens/#evaluation).
 
 ## Rebuild the film
 
@@ -57,6 +76,7 @@ do
   curl -fL "$release/$file" -o ".work/narrator/$file"
 done
 npm run experiment
+npm run repair
 "$voice" demo/voice.py
 npm run build
 node demo/capture.mjs --motion --refresh
@@ -68,7 +88,7 @@ npx tsx scripts/demo-export.ts
 "$voice" demo/render.py --review
 ```
 
-Review `.work/demo/contact/pass-*.jpg` and the local response in `.work/demo/screen/live.json`. A different model response, voice duration, font or UI layout may require new camera positions and timing. The exporter compares the two downloads with the locally generated Python before running the test. Cycles caches frames under `.work/cinema` and skips existing frames. Use an empty cache after a scene change. Pass `--cpu` if needed. A full-resolution edit requires all 581 renders including the cover.
+Review `.work/demo/contact/pass-*.jpg` and the local response in `.work/demo/screen/live.json`. A different model response, voice duration, font or UI layout may require new camera positions and timing. The exporter verifies the downloaded rewards and test suites against locally generated Python before running the 14-case and 672-case tests. Cycles caches frames under `.work/cinema` and skips existing frames. Use an empty cache after a scene change. Pass `--cpu` if needed. A full-resolution edit requires all 581 film renders including the cover. The five paired challenge images are included in the repository.
 
 ```sh
 "$voice" demo/render.py
@@ -76,7 +96,7 @@ Review `.work/demo/contact/pass-*.jpg` and the local response in `.work/demo/scr
 npm run build
 ```
 
-The [media checks](../demo/check.py) verify 2,401 frames at 24 fps, 1920 × 1080 H.264, AAC stereo, caption text and timing, QR decoding at two sizes and integrated audio levels. Exact pixels and synthesis timing can vary by platform.
+The [media checks](../demo/check.py) verify 2,827 frames at 24 fps, 1920 × 1080 H.264, AAC stereo, caption text and timing, QR decoding at two sizes and integrated audio levels. Exact pixels and synthesis timing can vary by platform.
 
 ## Assemble a local preview
 

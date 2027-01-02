@@ -108,7 +108,9 @@ def performance():
         ('short',[36,43,50,54,55],.012),('fixed',[35,42,50,52,57],.016),
         ('wins',[38,45,50,52,57],.014),('lag',[36,43,50,55,59],.015),
         ('late',[35,42,47,52,54],.010),('train',[33,40,47,52,55],.015),
-        ('fresh',[38,45,50,52,57],.015),('export',[36,43,50,55,59],.011),
+        ('fresh',[38,45,50,52,57],.015),('repair',[35,42,47,52,54],.014),
+        ('reject',[33,40,45,48,52],.010),('revise',[38,45,50,52,57],.019),
+        ('export',[36,43,50,55,59],.011),
         ('outro',[38,45,50,54,57],.018)]
     timeline=[('hero',[38,45,50,52,57],.009),*sections]
     ends={'hero':'lab','naive':'air','fixed':'landing'}
@@ -139,8 +141,11 @@ def performance():
         open_jaws(at(tr['openedAt']),.23,.66)
         impact(at(tr['touchedAt']),.26,.55)
     for name,at in [('lab',6.58),('inspect',4.53),('naive',1.89),('gemini',1.58),('short',1.16),('fixed',.61),
-                    ('fixed',4.395),('lag',1.94),('train',1.21),('export',1.39)]:
+                    ('fixed',4.395),('lag',1.94),('train',1.21),
+                    ('repair',1.89),('repair',5.39),('reject',5.94),('revise',3.68),('export',1.39)]:
         pointer(name,at)
+    pitch(T['revise']+3.82,62,.82,.016,-.22)
+    pitch(T['revise']+3.97,69,1.14,.014,.23)
     for j in range(5):
         resonance(T['uncertain']+.32+j*.72,[910,1830],.013,.43,.022,.4)
     resonance(T['grades']+4.6,[145,368,942],.05,-.22,.18,.08)

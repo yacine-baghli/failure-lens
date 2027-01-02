@@ -5,7 +5,7 @@ import { RuleEditor, fromRules, compileCheck } from '../RuleEditor'
 import { download, repository } from '../data'
 import { savedChecks } from '../device/saved'
 import { ACTIONS, HZ, SAMPLES, TEST, TRAIN, type Experiment, type Reward } from './model'
-import { batchFor, commandTime, exportLab, rewardName, signals } from './bridge'
+import { distanceLog, commandTime, exportLab, rewardName, signals } from './bridge'
 import { summarize } from './simulator'
 
 export function Custom({
@@ -17,12 +17,19 @@ export function Custom({
   close: () => void
   apply: (r: Reward) => void
 }) {
-  const [rules, set] = useState(() => fromRules(reward.kind === 'program' ? reward.check : savedChecks))
+  const guarded = reward.kind === 'guard'
+  const [rules, set] = useState(() =>
+    fromRules(reward.kind === 'program' || guarded ? reward.check : savedChecks),
+  )
   const [error, report] = useState('')
   return (
     <Modal
       title="Train with your own reward"
-      subtitle="Full credit requires every condition. Each partial match earns a share of 0.15 points."
+      subtitle={
+        guarded
+          ? 'The original distance reward is paid only when all selected conditions hold.'
+          : 'Full credit requires every condition. Each partial match earns a share of 0.15 points.'
+      }
       onClose={close}
     >
       <RuleEditor channels={Object.keys(signals)} rules={rules} update={set} />
@@ -39,7 +46,11 @@ export function Custom({
           className="primary"
           onClick={() => {
             try {
-              apply({ kind: 'program', check: compileCheck(rules), source: 'Custom rules' })
+              apply(
+                guarded
+                  ? { kind: 'guard', check: compileCheck(rules), source: 'Distance + rules' }
+                  : { kind: 'program', check: compileCheck(rules), source: 'Custom rules' },
+              )
             } catch (e) {
               report((e as Error).message)
             }
@@ -148,14 +159,10 @@ export function Search({ e, index }: { e: Experiment; index: number }) {
             </button>
             <button
               onClick={() =>
-                download(
-                  'paired-log.json',
-                  JSON.stringify({ ...batchFor(e.tests[index]), check: savedChecks }),
-                  'application/json',
-                )
+                download('paired-log.json', JSON.stringify(distanceLog(e, index)), 'application/json')
               }
             >
-              <Download size={14} /> Trial log
+              <Download size={14} /> Distance log
             </button>
             <a target="_blank" rel="noreferrer" href={repository + '/blob/main/docs/experiment.md'}>
               Protocol <ArrowUpRight size={14} />

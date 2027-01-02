@@ -37,3 +37,42 @@ Use `CHROME_PATH` to select the executable. The preparation step writes `.work/r
 After seeing the first errors, we added a separate follow-up. For every rejected suggestion we repeat that question with the sensor and time window of the initial choice, reporting that both traces passed that condition. The model sees no proposed alternative. Keep the original results unchanged. Score the first follow-up, whether it works or fails. The public UI can request the same kind of correction for a fresh answer.
 
 Run `npm run score:repair -- --publish`, `npx tsx eval/revise.ts`, `npm run eval:repair -- --feedback` and `npx tsx eval/revise.ts --publish` in order after collecting the original study. Follow-ups have their own output file. This is an exploratory analysis planned after the initial requests began.
+
+## Recorded results
+
+[Try this experiment](https://yacine-baghli.github.io/failure-lens/#repair) · [All 50 first responses](../public/repair/answers.json) · [All 13 replies to feedback](../public/repair/revisions.json) · [First protocol commit](https://github.com/yacine-baghli/failure-lens/commit/70111b0) · [Feedback protocol](https://github.com/yacine-baghli/failure-lens/commit/54fa6cc)
+
+Chrome 159.0.8154.113 used Gemini Nano v3Nano 2025.08.14.1358 on 2 January 2027. Each cell in the two right columns counts how often the suggested check separated the two trials out of five requests. The third column counts workable choices among the eight tests. Selecting uniformly at random would average 10 successes in 25 requests for either input.
+
+| Failed attempt and image | Measured outcome | Workable tests | Images | Images and logs |
+| --- | --- | ---: | ---: | ---: |
+| [Still held](../public/repair/0-2027-shut.webp) | 103 mm above floor | 4 / 8 | 4 / 5 | 5 / 5 |
+| [In flight](../public/repair/0-2034-1450.webp) | Moving at 999 mm/s at the end | 5 / 8 | 5 / 5 | 5 / 5 |
+| [Late](../public/repair/0-2034-1000.webp) | 371 ms at rest | 2 / 8 | 3 / 5 | 3 / 5 |
+| [Almost settled](../public/repair/0-2032-900.webp) | 479 ms at rest | 1 / 8 | 1 / 5 | 2 / 5 |
+| [On the rim](../public/repair/115-2034-850.webp) | 107 mm off center | 4 / 8 | 4 / 5 | 5 / 5 |
+| **Total** | | **16 / 40** | **17 / 25** | **20 / 25** |
+
+A good first suggestion can still leave many paid failures. Each sequence below is the number left after applying only verified first suggestions. Every step kept the 79 placements. Each path ends when the next proposed test fails or no paid failures remain.
+
+| Saved run | Images | Images and logs |
+| --- | --- | --- |
+| 1 | 191 → 11 | 191 → 11 |
+| 2 | 191 → 11 | 191 → 11 → 0 |
+| 3 | 191 → 11 | 191 → 11 |
+| 4 | 191 → 76 | 191 → 76 |
+| 5 | 191 | 191 → 11 |
+
+### The mistake in the film
+
+[![The position check is rejected. After feedback Gemini chooses speed and the simulator accepts the test.](../docs/feedback.webp)](https://yacine-baghli.github.io/failure-lens/#repair/18)
+
+The film follows **run 1 with logs**, the default in the app. The first test requires the cube bottom to stay between 7 and 11 mm above the bench. That blocks the hover. Eleven paid failures remain. The [next pair](https://yacine-baghli.github.io/failure-lens/#repair/18) looks settled. Gemini calls the 11.67 mm final offset significant and proposes the 62 mm position limit. Both cubes pass, even at the largest recorded error of 11.68 mm. We refuse to apply it.
+
+When told that both trials passed, Gemini changes its answer to speed over the final 500 ms. At 1.100 s, the failed cube is moving at 56.5 mm/s. The limit is 20 mm/s. The independent referee measures 479.17 ms at rest. This check rejects the miss and takes the count to zero. The result is [plan 72](https://yacine-baghli.github.io/failure-lens/#repair/72). Its fitted command earns a mean 0.99760 and places 48 of 48 on separate centered seeds.
+
+Across **all** initially rejected answers, the exploratory second request fixed 2 of 8 image cases and 3 of 5 with logs. All three successful corrections with logs came from repetitions of the same almost-settled pair. A new request can differ. The same rule can fail under other disturbances. The study describes this finite exercise and does not measure generalization to other tasks.
+
+### Verify from the browser
+
+Open [plan 55](https://yacine-baghli.github.io/failure-lens/#repair/55). Download **Python tests** and run `python3 check_trials.py`. The six rim landings yield 666/672 matches and a failing exit status. Open plan 72 and repeat. Its suite should report 672/672 matches. Each download includes ordinary Python, numeric sample arrays and reference results, with no external packages. It includes only the channels and final samples needed by the chosen rule. The file tests a reward against the recorded labels. Running the live simulation again requires MuJoCo.

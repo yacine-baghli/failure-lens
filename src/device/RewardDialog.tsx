@@ -5,6 +5,7 @@ import { base, download } from '../data'
 import { DeviceControl, ReceiptView, saved, useDevice, type Attempt } from './Device'
 import { captured, practice, provenance } from './saved'
 import { describeSpec, limits, program, templates } from './tasks'
+import { omissions } from './omissions'
 import { regression, runChallenge, type StressSet } from '../../shared/challenge'
 import { python, replay } from '../../shared/checks'
 import type { Batch, Check as Rules } from '../../shared/types'
@@ -146,6 +147,7 @@ export function RewardDialog({
   const receipt = attempt.receipts[0]
   const matches = !!prompt.trim() && receipt.text === describeSpec(prompt).text
   const check = program(receipt.raw)
+  const skipped = omissions(limits(receipt.raw))
   const fromFile = attempt.origin === 'saved'
   const trainingReward = (): Reward =>
     fromFile && receipt.text === captured[0].text
@@ -223,6 +225,15 @@ export function RewardDialog({
               : 'Last result · input changed'}
           </h3>
           <Readout raw={receipt.raw} />
+          {skipped.length > 0 && (
+            <div role="status" className="omitted-conditions">
+              <TriangleAlert size={15} />
+              <p>
+                This rule skips {new Intl.ListFormat('en').format(skipped)} from the lab task. Check
+                your instructions or edit the conditions before training.
+              </p>
+            </div>
+          )}
           <Regressions check={check} />
           <p className="reward-formula">
             All conditions earn 1 point. A partial match earns 0.15 × the fraction met.

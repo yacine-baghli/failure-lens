@@ -131,6 +131,24 @@
   font-size: 13.5px;
   line-height: 1.4;
 }
+.omitted-conditions {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--action);
+}
+.omitted-conditions p {
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+.omitted-conditions svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
 .reward-values > div,
 .replay-row {
   display: flex;

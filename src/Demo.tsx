@@ -14,6 +14,7 @@ export function Demo({ open }: { open: () => void }) {
   const [position, setPosition] = useState(0)
   const [failed, setFailed] = useState(false)
   const [playing, setPlaying] = useState(false)
+  const [started, setStarted] = useState(false)
   const selected = chapters.findLastIndex((c) => c.start <= position + 0.001)
   async function seek(seconds: number) {
     const el = video.current
@@ -49,14 +50,32 @@ export function Demo({ open }: { open: () => void }) {
               playsInline
               poster={base('demo.webp')}
               src={base('demo.mp4')}
-              controls
+              controls={started}
               onTimeUpdate={(e) => setPosition(e.currentTarget.currentTime)}
-              onPlay={() => setPlaying(true)}
+              onPlay={() => {
+                setStarted(true)
+                setPlaying(true)
+              }}
               onPause={() => setPlaying(false)}
               onError={() => setFailed(true)}
             >
               <track src={base('demo.vtt')} kind="captions" srcLang="en" label="English" />
             </video>
+            {!started && !failed && (
+              <button
+                type="button"
+                className="start-film"
+                aria-label="Play the film"
+                onClick={() => {
+                  void seek(0)
+                  requestAnimationFrame(() => video.current?.focus({ preventScroll: true }))
+                }}
+              >
+                <span>
+                  <Play aria-hidden="true" fill="currentColor" />
+                </span>
+              </button>
+            )}
             {failed && (
               <div role="alert">
                 Playback is unavailable. Download the video or open the transcript below.
@@ -94,8 +113,20 @@ export function Demo({ open }: { open: () => void }) {
           ))}
         </aside>
       </div>
+      <a className="film-challenge" href="#repair">
+        <span>Can you fix the reward in two checks?</span>
+        <b>
+          Try the repair <ArrowRight size={16} />
+        </b>
+      </a>
       <section className="reading watch-note">
         <h2>Reproduce the timing experiment</h2>
+        <p>
+          In the <a href="#repair">repair challenge</a>, choose <b>Gemini’s pick</b> and apply its
+          suggestion. The next one fails. Open Gemini’s reply to the rejection and compare the two speed
+          traces. The film follows the first saved run with logs. Download <b>Python tests</b> to check
+          your own solution against all 672 simulated attempts.
+        </p>
         <p>
           Open the <a href="#lab">reward lab</a> and choose <b>Open over tray</b>. Pause at the end of
           trial 01 and check the gap below the cube. Switch to <b>Settle for 500 ms</b>, add 180 ms of

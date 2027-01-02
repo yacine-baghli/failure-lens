@@ -97,7 +97,7 @@ export function replayCurve(trace: Sample[], check: Check) {
 }
 
 /** Export only a closed set of operations and validated channel names. */
-export function python(check: Check, withReward = true) {
+export function pythonPredicates(check: Check) {
   if (!check.length) throw new Error('A check needs at least one rule.')
   const lines = [
     '# Input: ordered samples, each a dict with t (seconds) and numeric signals.',
@@ -150,7 +150,12 @@ export function python(check: Check, withReward = true) {
     }
     lines.push('        ' + line + ',')
   }
-  lines.push('    ]', '', 'def success(rows):', '    return all(_checks(rows))')
+  lines.push('    ]')
+  return lines.join('\n') + '\n'
+}
+
+export function python(check: Check, withReward = true) {
+  const lines = [pythonPredicates(check), 'def success(rows):', '    return all(_checks(rows))']
   if (withReward)
     lines.push(
       '',

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Lab, type LabState } from './lab/Lab'
 import { batchFor, signals as labSignals } from './lab/bridge'
 import type { Pair } from './lab/model'
@@ -58,8 +58,10 @@ import { Timeline } from './Timeline'
 import { Evaluation, Method } from './Learn'
 
 const available = EXAMPLES.filter((id) => import.meta.env.VITE_CASES.split(',').includes(id))
+const Repair = lazy(() => import('./repair/Repair'))
 const nav = [
   ['lab', 'Reward lab'],
+  ['repair', 'Repair'],
   ['workspace', 'Inspector'],
   ['field', 'Field test'],
   ['evaluation', 'Evaluation'],
@@ -68,11 +70,13 @@ const nav = [
 function readRoute() {
   const key = window.location.hash.slice(1)
   return {
-    page: (key === 'evaluation' || key === 'method' || key === 'demo' || key === 'field'
-      ? key
-      : key === 'workspace' || available.some((id) => id === key)
-        ? 'workspace'
-        : 'lab') as Page,
+    page: (/^repair(\/\d{1,2})?$/.test(key)
+      ? 'repair'
+      : key === 'evaluation' || key === 'method' || key === 'demo' || key === 'field'
+        ? key
+        : key === 'workspace' || available.some((id) => id === key)
+          ? 'workspace'
+          : 'lab') as Page,
     example: available.find((id) => key === id),
   }
 }
@@ -86,8 +90,20 @@ function Header({ page, open, go }: { page: Page; open: () => void; go: (p: Page
         </button>
         <nav aria-label="Main navigation">
           {nav.map(([id, label]) => (
-            <button key={id} onClick={() => go(id)} aria-current={id === page ? 'page' : undefined}>
-              {label}
+            <button
+              key={id}
+              onClick={() => go(id)}
+              aria-label={label}
+              aria-current={id === page ? 'page' : undefined}
+            >
+              {id === 'lab' ? (
+                <>
+                  <span className="wide-tab">{label}</span>
+                  <span className="short-tab">Lab</span>
+                </>
+              ) : (
+                label
+              )}
             </button>
           ))}
         </nav>
@@ -563,6 +579,7 @@ export default function App() {
     function onRoute() {
       const r = readRoute()
       setPage(r.page)
+      window.scrollTo({ top: 0 })
       if (r.page === 'workspace' && (!session || (r.example && r.example !== session.example?.id)))
         choose(r.example ?? 'place')
     }
@@ -648,6 +665,16 @@ export default function App() {
       <Header page={page} go={go} open={start} />
       {page === 'lab' ? (
         <Lab state={lab} save={setLab} inspect={inspect} />
+      ) : page === 'repair' ? (
+        <Suspense fallback={<main className="shell loading">Opening the challenge…</main>}>
+          <Repair
+            train={(reward) => {
+              setLab({ intent: reward })
+              go('lab')
+            }}
+            inspect={inspect}
+          />
+        </Suspense>
       ) : page === 'field' ? (
         <Field live={live} analyze={analyze} />
       ) : page === 'workspace' ? (

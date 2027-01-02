@@ -2141,3 +2141,71 @@
     font-size: 14px;
   }
 }
+
+/* Second experiment, opened from the paired controller report. */
+.repair-invite {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--rule);
+  padding: 22px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.repair-invite img {
+  width: 102px;
+  height: 76px;
+  object-fit: cover;
+  object-position: left;
+  border-radius: 4px;
+}
+.repair-invite .lab-kicker {
+  margin-bottom: 6px;
+}
+.repair-invite h2 {
+  font-size: 19px;
+  font-weight: 610;
+  letter-spacing: -0.035em;
+}
+.repair-invite p {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--sub);
+  margin: 4px 0 0;
+}
+.repair-invite > span {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 610;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ember);
+}
+.repair-invite:hover h2,
+.repair-invite:focus-visible h2 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 790px) {
+  .repair-invite {
+    gap: 14px;
+    display: grid;
+    grid-template-columns: 76px auto;
+  }
+  .repair-invite img {
+    grid-row: 1/3;
+    width: 76px;
+    height: 96px;
+  }
+  .repair-invite > span {
+    margin: 0;
+    grid-column: 2;
+  }
+  .repair-invite h2 {
+    font-size: 17px;
+  }
+  .repair-invite p {
+    font-size: 13px;
+  }
+}

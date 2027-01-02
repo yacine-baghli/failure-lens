@@ -195,14 +195,14 @@ function lighting(scene: Scene) {
   }
 }
 
-export async function createStage(canvas: HTMLCanvasElement, url: string) {
+export async function createStage(canvas: HTMLCanvasElement, geometry: ArrayBuffer) {
   const context = canvas.getContext('webgl2', {
     antialias: true,
     alpha: false,
     powerPreference: 'low-power',
   })
   if (!context) throw Error('WebGL unavailable')
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometry, '')
   const renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: false })
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = NeutralToneMapping

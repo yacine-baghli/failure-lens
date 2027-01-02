@@ -68,6 +68,29 @@ try {
     'Fresh video votes',
     data.episodes[0].model.receipts.map((r) => JSON.parse(r.raw).verdict),
   )
+  await by('Close').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // This particular pair looks settled at the last instant. Ask for a
+  // single test and let the physics engine decide if it can be used.
+  await page.goto(new URL('#repair/18', target).href)
+  await by('Gemini’s pick').click()
+  await expect(page.locator('.proposal-text').first()).toContainText('saved')
+  await by('Try on this device').click()
+  await waitFor(page.getByText('Chrome · live', { exact: true }))
+  console.log('Live test', await page.locator('.pick-result h3').allTextContents())
+  if (await by('Send rejection back').isVisible()) {
+    await by('Send rejection back').click()
+    await waitFor(page.getByText('Chrome · live · revision', { exact: true }))
+    console.log(
+      'Live correction',
+      await page.locator('.pick-result').last().locator('h3').allTextContents(),
+    )
+  }
+  await page.locator('.advice').screenshot({ path: resolve(dir, 'live-repair.png') })
+  for (const row of await page.locator('.proposal-test').all()) {
+    const rejected = (await row.locator('h3').textContent()).includes('Rejected')
+    await expect(row.locator('button')).toHaveCount(rejected ? 0 : 1)
+  }
   expect(captured).toEqual([])
   console.log('Passed on-device smoke test')
 } finally {

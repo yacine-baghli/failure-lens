@@ -35,7 +35,7 @@ export type Session = {
   source: 'local' | 'live' | 'saved'
 }
 export const activeCheck = (session: Session) => session.manualCheck ?? session.report.audit.check
-export type Page = 'lab' | 'workspace' | 'field' | 'evaluation' | 'method' | 'demo'
+export type Page = 'lab' | 'repair' | 'workspace' | 'field' | 'evaluation' | 'method' | 'demo'
 export type Pane = 'map' | 'audit' | 'curriculum'
 export type Focus = (i: number, t?: number, play?: boolean, incident?: string) => void
 export function download(filename: string, data: string, type = 'text/plain') {

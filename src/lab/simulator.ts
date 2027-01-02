@@ -196,6 +196,8 @@ export function payout(trial: Trial, reward?: Reward) {
   const last = trial.samples.at(-1)!
   if (!reward) return last.reward!
   if (reward.kind === 'release') return last.held ? 0 : last.reward!
+  if (reward.kind === 'guard')
+    return !reward.check.length || replay(trial.samples, reward.check).success ? last.reward! : 0
   return replay(trial.samples, reward.kind === 'program' ? reward.check : savedChecks).reward
 }
 

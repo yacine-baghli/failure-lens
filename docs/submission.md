@@ -1,6 +1,6 @@
 # Failure Lens
 
-[Run the experiment](https://yacine-baghli.github.io/failure-lens/) · [Watch the 100-second film](https://yacine-baghli.github.io/failure-lens/#demo) · [Download MP4](https://yacine-baghli.github.io/failure-lens/demo.mp4) · [Shot list](demo.md) · [Cover](cover.jpg) · [Source](https://github.com/yacine-baghli/failure-lens) · [Human-label study](https://yacine-baghli.github.io/failure-lens/#evaluation)
+[Run the experiment](https://yacine-baghli.github.io/failure-lens/) · [Try the repair challenge](https://yacine-baghli.github.io/failure-lens/#repair) · [Watch the 118-second film](https://yacine-baghli.github.io/failure-lens/#demo) · [Download MP4](https://yacine-baghli.github.io/failure-lens/demo.mp4) · [Shot list](demo.md) · [Cover](cover.jpg) · [Source](https://github.com/yacine-baghli/failure-lens) · [Human-label study](https://yacine-baghli.github.io/failure-lens/#evaluation)
 
 ## Pitch
 
@@ -14,21 +14,27 @@ Try fixing that. Require the robot to open its hand and it learns to wait until 
 
 Failure Lens is a workbench for people who train robots. Run two controllers side by side, inspect a missed release and test a better definition of success. Change the motor delay and retrain. In the simulator, adding 180 milliseconds drops successful placements from 48 to 16. The retrained controller opens earlier and passes 48 fresh tests.
 
+Even a controller that passes all 48 can have a bad reward. In the repair challenge, try shortening the reach. A cube comes to rest on the rim. Can you write a check that catches every paid failure across 672 simulated attempts and keeps all 79 placements?
+
 The same tools work on recorded attempts. Upload a log, mark the moment a failure starts, compare payouts with outcomes and take home a Python test. Two real wrist videos show why a human still needs to check the judge. Both received perfect grades from two published models. Only one task was complete.
 
-The goal is to catch an expensive mistake before a lab spends more time on hardware teaching a robot to repeat it.
+Imagine a robot delivering a cup to someone who can’t reach for it. A cup still in the gripper is no help. Failure Lens lets a robotics team catch that mistake before spending more time on hardware training the robot to repeat it.
 
 ## How we use Gemini
 
-We gave Gemini Nano two jobs. First we asked it to look at a robot gripper. We sent the same unmarked image five times. Four times it said the open jaws were closed. You can inspect every answer beside the original frame.
+We showed Gemini Nano the same unmarked image of an open gripper five times. Four times it said the jaws were closed. You can inspect every answer beside the original frame.
 
 Then we asked it to translate a written goal into a reward we could test. Using Chrome’s Prompt API, Gemini extracts the release requirement, allowed position, height range, speed limit and time at rest. We validate the structured response, convert units and check the rule against 14 recorded attempts. A hundred milliseconds lets two failures through. Half a second matches all 14 labels.
 
 That answer changes what the robot learns. In the browser, MuJoCo simulates 28 possible opening commands under 12 variations each. We select the command that earns the most, then measure 48 new trials with a separate floor contact sensor and a check of the cube’s entire footprint.
 
-Every visitor can run the experiment with saved Gemini Nano answers. Compatible Chrome desktops can run new prompts and inspect private video locally. We publish the inputs and responses from our 24-clip human-label study, including mistakes. The repository also implements a three-stage Gemini video and log analysis using Google’s official GenAI SDK. That separate cloud service remains off on the public site because the project requires paid access.
+In the repair challenge, Gemini sees a labeled miss and a successful placement, then chooses one extra test. In the first recorded run with sensor logs, its height check cuts paid failures from 191 to 11. Its next idea fails. We tell it both cubes passed the position check. It switches to speed, catching all eleven and keeping every placement.
+
+Every visitor can train with saved replies. Compatible Chrome desktops can run fresh prompts and inspect private video locally. We publish the full set of responses, including mistakes. The repository also implements video and log analysis using Google’s official GenAI SDK. That cloud service remains off on the public site because the project requires paid access.
 
 ## Evaluation summary
+
+Gemini’s suggested test separated the failed trial from the success in 17 of 25 image-only requests and 20 of 25 with sensor logs. We repeated the same five simulation cases. Only one of the five runs with logs solved the entire challenge without a second request. After feedback, the model corrected 5 of 13 rejected answers across both conditions. [Cases and replies](../eval/repair.md)
 
 The on-device video study used 24 real RoboReward tasks. The final frame and a sequence of four frames agreed in 16 cases. Ten decisions matched the human-verified label. Six completed tasks were wrongly rejected and eight cases went to review. The two views accepted only one task.
 

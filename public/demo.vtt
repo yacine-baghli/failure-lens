@@ -113,12 +113,35 @@ and fifty milliseconds earlier.
 00:01:27.542 --> 00:01:29.958
 All forty-eight fresh trials pass.
 
-00:01:29.958 --> 00:01:32.667
+00:01:29.958 --> 00:01:31.958
+Can Gemini fix the reward?
+
+00:01:31.958 --> 00:01:36.125
+Checking height cuts a hundred and
+ninety-one false wins to eleven.
+
+00:01:36.125 --> 00:01:37.542
+These look identical.
+
+00:01:37.542 --> 00:01:39.458
+Gemini blames position.
+
+00:01:39.458 --> 00:01:42.167
+Both cubes pass, so I send that back.
+
+00:01:42.167 --> 00:01:43.875
+One cube’s still moving.
+
+00:01:43.875 --> 00:01:47.708
+A speed check catches all eleven
+and keeps every placement.
+
+00:01:47.708 --> 00:01:50.417
 Download the reward and its Python tests.
 
-00:01:32.667 --> 00:01:35.042
+00:01:50.417 --> 00:01:52.792
 Try them on your own robot logs.
 
-00:01:35.042 --> 00:01:40.042
+00:01:52.792 --> 00:01:57.792
 Find the shortcut before you
 train it into a real robot.

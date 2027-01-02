@@ -151,7 +151,7 @@ export function ReceiptView({
         </p>
         {attempt.receipts.map(({ text, raw, elapsedMs, image }, i) => (
           <div key={i} className="receipt-entry">
-            {image?.startsWith('field/') && (
+            {(image?.startsWith('field/') || image?.startsWith('repair/')) && (
               <img loading="lazy" src={base(image)} alt={'Input to prompt ' + (i + 1)} />
             )}
             {(!i || attempt.receipts[i - 1].text !== text) && <p>{text}</p>}

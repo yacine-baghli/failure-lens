@@ -20,6 +20,16 @@ At 40 ms nominal delay, **four** commands earn full mean training reward for rel
 
 The lag button increases the nominal delay by 180 ms. The same first trial now gets 491.67 ms of rest, two physics steps short of the required interval. Retraining changes the timing by 150 ms. The policy can choose only 50 ms increments, and multiple commands tie. This is an exact search for one useful parameter of a fixed controller. We make no claim about learning an arm policy from pixels, general robot dexterity, or transfer to hardware.
 
+## A controller can pass while its reward still fails
+
+Open [the six rim failures](https://yacine-baghli.github.io/failure-lens/#repair/55). The current reward pays for horizontal alignment when the cube is released at the end and motionless for the last 500 ms. Training selects 700 ms. On the 48 centered test seeds it places the cube every time.
+
+Now test **every** command, including the ones that lost the training search. The 336 centered training attempts contain zero high-paying failures under this rule. Repeat with the reach shortened by 115 mm. Six failures still earn at least 0.8. Select the outlined cell. A motionless cube on the rim earns 0.819. It rests 44 mm above the bench, well above the 9 mm tray floor.
+
+The [repair challenge](https://yacine-baghli.github.io/failure-lens/#repair) enumerates 81 combinations. Gemini Nano sees two labeled final frames and proposes a single extra test. You can include sensor readings and ask for a revision after a rejection. The simulator measures each proposal against all 672 cases. Only two combinations solve this particular grid using two sensors, [plans 63](https://yacine-baghli.github.io/failure-lens/#repair/63) and [72](https://yacine-baghli.github.io/failure-lens/#repair/72). Neither includes a separate check for release. That is a property of the chosen cube, motion and tray. A different gripper could hold the cube at floor height.
+
+The 115 mm offset was chosen specifically to produce difficult cases. All 79 successful placements occur on the centered grid. The other grid is a stress test of reward behavior on failures. It provides no evidence of the ability to place an object with shortened reach. [Procedure, first attempts and corrections](../eval/repair.md)
+
 ## How to reproduce it
 
 ```sh

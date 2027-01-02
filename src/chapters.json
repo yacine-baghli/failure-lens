@@ -30,13 +30,18 @@
     "text": "Slow the gripper by a hundred and eighty milliseconds. Only sixteen pass. This one missed the deadline by eight milliseconds. Retrain with the delay. It sends the command a hundred and fifty milliseconds earlier. All forty-eight fresh trials pass."
   },
   {
-    "title": "Take the test with you",
+    "title": "A second try for Gemini",
     "start": 89.9583,
+    "text": "Can Gemini fix the reward? Checking height cuts a hundred and ninety-one false wins to eleven. These look identical. Gemini blames position. Both cubes pass, so I send that back. One cube’s still moving. A speed check catches all eleven and keeps every placement."
+  },
+  {
+    "title": "Take the test with you",
+    "start": 107.7083,
     "text": "Download the reward and its Python tests. Try them on your own robot logs."
   },
   {
     "title": "Failure Lens",
-    "start": 95.0417,
+    "start": 112.7917,
     "text": "Find the shortcut before you train it into a real robot."
   }
 ]
