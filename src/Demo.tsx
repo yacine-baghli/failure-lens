@@ -5,7 +5,7 @@ import chapters from './chapters.json'
 import film from './film.json'
 const length = Math.round(film.frames / film.fps)
 // Keep cached movies and their cue sheets on the same edit.
-const filmFile = (name: string) => base(name) + '?cut=' + film.frames
+const filmFile = (name: string) => base(name) + '?cut=' + film.revision
 
 function clock(seconds: number) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')

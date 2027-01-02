@@ -16,10 +16,10 @@ This robot got a perfect score 48 times.
 It never put the cube down.
 
 00:00:17.000 --> 00:00:19.500
-Failure Lens trains two controllers.
+Failure Lens lets you test and fix
 
 00:00:19.500 --> 00:00:22.000
-Gemini helped write the rule on the right.
+a robot’s scoring rules with Gemini.
 
 00:00:22.000 --> 00:00:24.708
 On the left, we measure horizontal distance.

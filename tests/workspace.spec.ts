@@ -296,7 +296,7 @@ for (const width of [320, 1440]) {
       return [clip.videoWidth, clip.videoHeight, clip.textTracks[0].language]
     })
     expect(meta).toEqual([1920, 1080, 'en'])
-    const cut = '?cut=' + film.frames
+    const cut = '?cut=' + film.revision
     expect((await video.getAttribute('src'))?.endsWith('demo-clean.mp4' + cut)).toBe(true)
     const mp4 = page.getByRole('link', { name: 'Subtitled MP4' })
     expect((await mp4.getAttribute('href'))?.endsWith('demo.mp4' + cut)).toBe(true)
@@ -336,6 +336,15 @@ for (const width of [320, 1440]) {
     await page.locator('.chapters button').filter({ hasText: 'A perfect failure' }).click()
     await expect(current).toContainText('0:10')
     await expect.poll(caption).toEqual(['showing', 47, 'This robot got a perfect score 48 times.'])
+    await page.locator('.chapters button').filter({ hasText: 'How Failure Lens works' }).click()
+    await expect(current).toContainText('0:17')
+    const definition = ['Failure Lens lets you test and fix', 'a robot’s scoring rules with Gemini.']
+    await expect.poll(caption).toEqual(['showing', 47, definition[0]])
+    await video.evaluate((v) => {
+      const clip = v as HTMLVideoElement
+      clip.currentTime = 20
+    })
+    await expect.poll(caption).toEqual(['showing', 47, definition[1]])
     await video.evaluate((v) => {
       const clip = v as HTMLVideoElement
       clip.pause()
@@ -350,6 +359,7 @@ for (const width of [320, 1440]) {
     expect((await caption())[0]).toBe('disabled')
     await page.getByText('Read the transcript').click()
     await expect(page.locator('.watch-note details')).toContainText('bring you water')
+    await expect(page.locator('.watch-note details')).toContainText(definition.join(' '))
     await expect(page.locator('.watch-note details')).toContainText('real robot')
     await expect(page.locator('.film-challenge')).toHaveAttribute('href', '#repair')
     await expect(page.getByRole('link', { name: 'Let the gripper move down' })).toHaveAttribute(

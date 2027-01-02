@@ -13,7 +13,7 @@ METADATA = RUN if EXTENDED else Path("src")
 OUTPUT = RUN if EXTENDED else Path("public")
 # Frame counts for the six shorter voice takes. All other shots keep their full duration.
 SCHEDULE = (
-    {}
+    {"lab": 160}
     if EXTENDED
     else {
         "lab": 120,

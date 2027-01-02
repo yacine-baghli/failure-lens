@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 import soundfile as sf
-from editions import EXTENDED, FPS, INTRO_FRAMES, METADATA, RUN, SCHEDULE, WORK
+from editions import EXTENDED, FPS, INTRO_FRAMES, METADATA, OUTPUT, RUN, SCHEDULE, WORK
 from editions import story as read_story
 from kokoro_onnx import Kokoro
 from subtitles import emit
@@ -118,9 +118,12 @@ def main():
         else:
             chapters[-1]["text"] += " " + cue["caption"]
     (METADATA / "chapters.json").write_text(json.dumps(chapters, indent=2, ensure_ascii=False) + "\n")
-    (METADATA / "film.json").write_text(json.dumps({"frames": cursor, "fps": FPS}, indent=2) + "\n")
     sf.write(RUN / "narration.wav", np.concatenate(segments), RATE)
     emit(timeline)
+    # A new voice take or caption edit may leave the frame count unchanged.
+    revision = hashlib.sha256((RUN / "narration.wav").read_bytes() + (OUTPUT / "demo.vtt").read_bytes())
+    film = {"frames": cursor, "fps": FPS, "revision": revision.hexdigest()[:12]}
+    (METADATA / "film.json").write_text(json.dumps(film, indent=2) + "\n")
 
 
 if __name__ == "__main__":

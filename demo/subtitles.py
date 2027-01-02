@@ -33,17 +33,22 @@ STARTS = {
     "export": (0, 62),
     "outro": (0,),
 }
-BREAKS = {"problem": "it may never", "gemini": "I could run", "revise": "and keeps every placement."}
+BREAKS = {
+    "problem": "it may never",
+    "lab": "a robot’s scoring rules",
+    "gemini": "I could run",
+    "revise": "and keeps every placement.",
+}
 if EXTENDED:
     STARTS.update(
-        lab=(0, 47, 94),
+        lab=(0, 55, 117),
         inspect=(0, 32, 99),
         grades=(0, 39, 117),
         uncertain=(0, 77),
         gemini=(0, 46, 96),
         export=(0, 65),
     )
-    BREAKS.update(lab="learn when to open", grades="two Gemini models", gemini="I can run")
+    BREAKS.update(grades="two Gemini models", gemini="I can run")
 
 
 def written(message):

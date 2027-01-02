@@ -10,9 +10,9 @@
     "text": "This robot got a perfect score forty-eight times. It never put the cube down."
   },
   {
-    "title": "The reward loophole",
+    "title": "How Failure Lens works",
     "start": 17.0,
-    "text": "Failure Lens trains two controllers. Gemini helped write the rule on the right. On the left, we measure horizontal distance. Hovering is enough. Easy fix, right? Only pay if the fingers open. It waits until the last instant. The cube’s still falling."
+    "text": "Failure Lens lets you test and fix a robot’s scoring rules with Gemini. On the left, we measure horizontal distance. Hovering is enough. Easy fix, right? Only pay if the fingers open. It waits until the last instant. The cube’s still falling."
   },
   {
     "title": "A real near miss",

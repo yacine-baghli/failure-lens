@@ -14,7 +14,7 @@ The **119-second film** opens with that handoff. Ten seconds in, we run the same
 | --- | --- | --- |
 | 00:00–00:10 | Bring a cup toward a saucer, then cut close to the fingers still gripping it. | The robot can earn full credit while the person still waits for a drink. |
 | 00:10–00:17 | Move from the complete arm to its closed jaws. Mark the 103 mm gap. | Controller A gets 1.000 on all 48 tests. Zero placements. |
-| 00:17–00:22 | Play both controllers in the browser. | Both follow one path and choose when to open. Gemini helped write B’s reward. |
+| 00:17–00:22 | Introduce Failure Lens as the arms run side by side. | Failure Lens lets you test and fix a robot’s scoring rules with Gemini. |
 | 00:22–00:26 | Inspect the two traces. Open the reward audit. | Centering over the tray satisfies the distance reward. |
 | 00:26–00:30 | Click **Open over tray**. | What if we also require the jaws to open? |
 | 00:30–00:34 | Count down the last milliseconds in slow motion. | The cube is still 34 mm above the tray floor at the deadline. B averages 0.999. |
@@ -114,7 +114,7 @@ The [media checks](../demo/check.py) verify both 2,856-frame copies at 24 fps, 1
 
 ### Extended cut
 
-To keep the original narration and timing after the new opening, run these commands after building the short film. This cut is 2:07.79 long and stays out of the two-minute submission package. Its 51 cues and the subtitled MP4 are in `.work/demo/extended/`.
+Both cuts introduce Failure Lens with the same sentence at 00:17. To keep the longer explanations and original shot timings, run these commands after building the short film. This cut is 2:07.79 long and stays out of the two-minute submission package. Its 51 cues and the subtitled MP4 are in `.work/demo/extended/`.
 
 ```sh
 "$voice" demo/voice.py --extended
